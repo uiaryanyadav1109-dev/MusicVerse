@@ -26,6 +26,9 @@
 | SEC-05 | Missing file size caps on `.lrc` lyrics and cover art could allow memory exhaustion on malformed files | **Medium** | **Fixed** |
 | SEC-06 | Dev-only npm advisories in `vitest` (`tinypool` critical, `@vitest/mocker` moderate) and `workbox-build` (`glob`/`minimatch` moderate) | **Medium (Dev-Only)** | **Documented** (0 prod vulns) |
 | SEC-07 | No GitHub Actions CI security workflow or pre-commit secret guard existed | **Low** | **Fixed** |
+| SEC-08 | Artwork caching lacked raster-only magic-byte validation (`image/svg+xml` risk) | **Medium** | **Fixed** (`isValidRasterImage`) |
+| SEC-09 | Recursive folder walk and `parseBlob` lacked depth/count/timeout bounds | **Medium** | **Fixed** (`MAX_FOLDER_DEPTH=20`, `15s` timeout) |
+| SEC-10 | Filenames lacked Unicode BiDi override stripping & backup restore lacked pre-confirm content preview | **Low** | **Fixed** (`sanitizeFileName`, `previewBackupJson`) |
 
 ---
 

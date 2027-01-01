@@ -1,21 +1,58 @@
 export const MAX_SINGLE_AUDIO_FILE_BYTES = 500 * 1024 * 1024; // 500 MB
 export const MAX_LRC_FILE_BYTES = 512 * 1024; // 512 KB
 export const MAX_COVER_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_FOLDER_DEPTH = 20;
+export const MAX_IMPORT_FILES = 15_000;
+export const METADATA_PARSE_TIMEOUT_MS = 15_000;
 
 export function sanitizeText(value: unknown, maxLen = 300): string {
   if (typeof value !== 'string') return '';
-  // Strip ASCII control chars except newline/tab where needed, and clamp length
   return value
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g, '')
     .trim()
     .slice(0, maxLen);
+}
+
+export function sanitizeFileName(value: unknown, maxLen = 260): string {
+  const clean = sanitizeText(value, maxLen)
+    .replace(/[\\/]+/g, '_')
+    .replace(/\.\.+/g, '.');
+  return clean || 'untitled';
 }
 
 export function sanitizeMultilineText(value: unknown, maxLen = 100_000): string {
   if (typeof value !== 'string') return '';
   return value
-    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g, '')
     .slice(0, maxLen);
+}
+
+export function isValidRasterImage(bytes: Uint8Array, mimeType?: string): boolean {
+  if (bytes.byteLength < 8 || bytes.byteLength > MAX_COVER_BYTES) return false;
+  if (mimeType && mimeType.toLowerCase().includes('svg')) return false;
+
+  // JPEG: FF D8 FF
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return true;
+  // PNG: 89 50 4E 47
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) return true;
+  // GIF: 47 49 46 38
+  if (bytes[0] === 0x47 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x38) return true;
+  // WebP: RIFF....WEBP
+  if (
+    bytes.byteLength >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 export async function hasValidAudioSignature(file: Blob): Promise<boolean> {

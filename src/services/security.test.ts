@@ -6,6 +6,8 @@ import { db } from '@/db/database';
 import { libraryService } from '@/services/libraryService';
 import {
   hasValidAudioSignature,
+  isValidRasterImage,
+  sanitizeFileName,
   sanitizeMultilineText,
   sanitizeText
 } from '@/utils/security';
@@ -119,5 +121,35 @@ describe('MusicVault Security Hardening Tests', () => {
     expect(headersFile).toContain('Strict-Transport-Security');
     expect(headersFile).toContain('X-Content-Type-Options: nosniff');
     expect(headersFile).toContain("frame-ancestors 'none'");
+  });
+
+  it('rejects SVG/script artwork and strips BiDi/path-traversal characters from filenames', () => {
+    const svgPayload = new TextEncoder().encode('<svg onload="alert(1)"></svg>');
+    expect(isValidRasterImage(svgPayload, 'image/svg+xml')).toBe(false);
+
+    const pngHeader = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+    expect(isValidRasterImage(pngHeader, 'image/png')).toBe(true);
+
+    const maliciousName = '../../\u202Eevil\x00/song.mp3';
+    const safeName = sanitizeFileName(maliciousName);
+    expect(safeName).not.toContain('\u202E');
+    expect(safeName).not.toContain('..');
+    expect(safeName).not.toContain('/');
+  });
+
+  it('previews valid backups before restoring and rejects malformed backups', () => {
+    const valid = JSON.stringify({
+      version: 1,
+      exportedAt: 1700000000000,
+      playlists: [{ name: 'A' }],
+      playlistTracks: [{ playlistId: 1, trackId: 1, position: 0, addedAt: 1 }],
+      settings: [{ key: 'theme', value: 'dark' }]
+    });
+    const preview = libraryService.previewBackupJson(valid);
+    expect(preview.playlistCount).toBe(1);
+    expect(preview.playlistTrackCount).toBe(1);
+    expect(preview.settingCount).toBe(1);
+
+    expect(() => libraryService.previewBackupJson('{"version":2}')).toThrow();
   });
 });

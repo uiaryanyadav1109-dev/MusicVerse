@@ -4,12 +4,31 @@ import { db, type DbFolder, type DbTrack } from '@/db/database';
 import {
   computeFastFileHash,
   hasValidAudioSignature,
+  isValidRasterImage,
   MAX_COVER_BYTES,
+  MAX_FOLDER_DEPTH,
+  MAX_IMPORT_FILES,
   MAX_LRC_FILE_BYTES,
   MAX_SINGLE_AUDIO_FILE_BYTES,
+  METADATA_PARSE_TIMEOUT_MS,
+  sanitizeFileName,
   sanitizeMultilineText,
   sanitizeText
 } from '@/utils/security';
+
+async function parseBlobWithTimeout(file: Blob) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      parseBlob(file, { duration: true }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Metadata parsing timed out')), METADATA_PARSE_TIMEOUT_MS);
+      })
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 export const SUPPORTED_AUDIO_EXTS = new Set([
   '.mp3',
@@ -83,9 +102,10 @@ async function walkDirectoryHandle(
   dirHandle: FileSystemDirectoryHandle,
   prefix: string,
   out: DiscoveredHandle[],
-  signal: AbortSignal
+  signal: AbortSignal,
+  depth = 0
 ): Promise<void> {
-  if (signal.aborted) return;
+  if (signal.aborted || depth > MAX_FOLDER_DEPTH || out.length >= MAX_IMPORT_FILES) return;
 
   const filesInDir: Array<{ name: string; handle: FileSystemFileHandle }> = [];
   const subDirs: Array<{ name: string; handle: FileSystemDirectoryHandle }> = [];
@@ -121,7 +141,8 @@ async function walkDirectoryHandle(
   }
 
   for (const sub of subDirs) {
-    await walkDirectoryHandle(sub.handle, `${prefix}/${sub.name}`, out, signal);
+    if (out.length >= MAX_IMPORT_FILES) break;
+    await walkDirectoryHandle(sub.handle, `${prefix}/${sub.name}`, out, signal, depth + 1);
   }
 }
 
@@ -317,23 +338,27 @@ export async function scanDirectoryFolders(
           continue;
         }
 
-        const meta = await parseBlob(file, { duration: true });
+        const meta = await parseBlobWithTimeout(file);
         const common = meta.common;
         const format = meta.format;
 
         let artworkHash: string | null = null;
         const picture = common.picture?.[0];
-        if (picture && picture.data.length > 0 && picture.data.length <= MAX_COVER_BYTES) {
+        if (
+          picture &&
+          picture.data.length > 0 &&
+          picture.data.length <= MAX_COVER_BYTES &&
+          isValidRasterImage(picture.data, picture.format)
+        ) {
           artworkHash = await cacheArtworkBlob(picture.data, picture.format || 'image/jpeg');
         } else if (item.coverHandle) {
           try {
             const coverFile = await item.coverHandle.getFile();
             if (coverFile.size <= MAX_COVER_BYTES) {
-              const coverBuf = await coverFile.arrayBuffer();
-              artworkHash = await cacheArtworkBlob(
-                new Uint8Array(coverBuf),
-                coverFile.type || 'image/jpeg'
-              );
+              const coverBytes = new Uint8Array(await coverFile.arrayBuffer());
+              if (isValidRasterImage(coverBytes, coverFile.type)) {
+                artworkHash = await cacheArtworkBlob(coverBytes, coverFile.type || 'image/jpeg');
+              }
             }
           } catch {
             // Ignore unreadable cover
@@ -362,10 +387,10 @@ export async function scanDirectoryFolders(
           folderId,
           fileKey: item.fileKey,
           contentHash,
-          fileName: sanitizeText(item.fileName, 260),
+          fileName: sanitizeFileName(item.fileName, 260),
           fileSize: file.size,
           mtimeMs: file.lastModified,
-          title: sanitizeText(common.title, 300) || sanitizeText(getStem(item.fileName), 300),
+          title: sanitizeText(common.title, 300) || sanitizeFileName(getStem(item.fileName), 300),
           artistName:
             sanitizeText(common.artist, 300) ||
             sanitizeText(common.albumartist, 300) ||
@@ -491,7 +516,9 @@ export async function importFileList(
   activeAbortController = controller;
 
   const allFiles = Array.from(fileList);
-  const audioFiles = allFiles.filter((f) => SUPPORTED_AUDIO_EXTS.has(getExt(f.name)));
+  const audioFiles = allFiles
+    .filter((f) => SUPPORTED_AUDIO_EXTS.has(getExt(f.name)))
+    .slice(0, MAX_IMPORT_FILES);
   const unsupportedCount = allFiles.length - audioFiles.length;
 
   const failedFiles: FailedImportItem[] = [];
@@ -600,13 +627,18 @@ export async function importFileList(
         const relPath = file.webkitRelativePath || `${contentHash.slice(0, 12)}-${file.name}`;
         const fileKey = `${key}/${relPath}`;
 
-        const meta = await parseBlob(file, { duration: true });
+        const meta = await parseBlobWithTimeout(file);
         const common = meta.common;
         const format = meta.format;
 
         let artworkHash: string | null = null;
         const picture = common.picture?.[0];
-        if (picture && picture.data.length > 0 && picture.data.length <= MAX_COVER_BYTES) {
+        if (
+          picture &&
+          picture.data.length > 0 &&
+          picture.data.length <= MAX_COVER_BYTES &&
+          isValidRasterImage(picture.data, picture.format)
+        ) {
           artworkHash = await cacheArtworkBlob(picture.data, picture.format || 'image/jpeg');
         }
 
@@ -622,10 +654,10 @@ export async function importFileList(
           folderId,
           fileKey,
           contentHash,
-          fileName: sanitizeText(file.name, 260),
+          fileName: sanitizeFileName(file.name, 260),
           fileSize: file.size,
           mtimeMs: file.lastModified,
-          title: sanitizeText(common.title, 300) || sanitizeText(getStem(file.name), 300),
+          title: sanitizeText(common.title, 300) || sanitizeFileName(getStem(file.name), 300),
           artistName:
             sanitizeText(common.artist, 300) ||
             sanitizeText(common.albumartist, 300) ||
@@ -721,12 +753,13 @@ export async function importFileList(
   }
 }
 
-async function readEntryFiles(entry: FileSystemEntry, out: File[]): Promise<void> {
+async function readEntryFiles(entry: FileSystemEntry, out: File[], depth = 0): Promise<void> {
+  if (depth > MAX_FOLDER_DEPTH || out.length >= MAX_IMPORT_FILES) return;
   if (entry.isFile) {
     await new Promise<void>((resolve) => {
       (entry as FileSystemFileEntry).file(
         (file) => {
-          out.push(file);
+          if (out.length < MAX_IMPORT_FILES) out.push(file);
           resolve();
         },
         () => resolve()
@@ -738,12 +771,12 @@ async function readEntryFiles(entry: FileSystemEntry, out: File[]): Promise<void
       const readBatch = () => {
         reader.readEntries(
           async (entries) => {
-            if (entries.length === 0) {
+            if (entries.length === 0 || out.length >= MAX_IMPORT_FILES) {
               resolve();
               return;
             }
             for (const child of entries) {
-              await readEntryFiles(child, out);
+              await readEntryFiles(child, out, depth + 1);
             }
             readBatch();
           },

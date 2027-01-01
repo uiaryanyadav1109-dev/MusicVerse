@@ -111,10 +111,22 @@ export function SettingsView() {
     if (!file) return;
     const text = await file.text();
     e.target.value = '';
+
+    let preview;
+    try {
+      preview = libraryService.previewBackupJson(text);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Invalid backup file.', 'error');
+      return;
+    }
+
+    const exportedStr = preview.exportedAt
+      ? ` (exported ${new Date(preview.exportedAt).toLocaleString()})`
+      : '';
+
     openConfirm({
       title: 'Restore Metadata Backup',
-      message:
-        'Restoring this backup replaces your current playlists and settings (your imported audio files remain intact). Continue?',
+      message: `Restore ${preview.playlistCount} playlist(s), ${preview.playlistTrackCount} playlist track link(s), and ${preview.settingCount} setting(s)${exportedStr}? Current playlists and settings will be replaced (imported audio files remain untouched).`,
       confirmLabel: 'Restore Backup',
       destructive: true,
       onConfirm: async () => {

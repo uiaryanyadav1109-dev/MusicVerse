@@ -539,6 +539,33 @@ export const libraryService = {
     return JSON.stringify({ version: 1, exportedAt: Date.now(), playlists, playlistTracks, settings }, null, 2);
   },
 
+  previewBackupJson(jsonText: string): {
+    exportedAt: number | null;
+    playlistCount: number;
+    playlistTrackCount: number;
+    settingCount: number;
+  } {
+    if (jsonText.length > 5_000_000) {
+      throw new Error('Backup file exceeds 5 MB limit.');
+    }
+    const parsed = JSON.parse(jsonText) as {
+      version?: unknown;
+      exportedAt?: unknown;
+      playlists?: unknown;
+      playlistTracks?: unknown;
+      settings?: unknown;
+    };
+    if (parsed.version !== 1) {
+      throw new Error('Unsupported MusicVault backup format.');
+    }
+    return {
+      exportedAt: typeof parsed.exportedAt === 'number' ? parsed.exportedAt : null,
+      playlistCount: Array.isArray(parsed.playlists) ? parsed.playlists.length : 0,
+      playlistTrackCount: Array.isArray(parsed.playlistTracks) ? parsed.playlistTracks.length : 0,
+      settingCount: Array.isArray(parsed.settings) ? parsed.settings.length : 0
+    };
+  },
+
   async importBackupJson(jsonText: string): Promise<void> {
     if (jsonText.length > 5_000_000) {
       throw new Error('Backup file is too large.');
