@@ -29,6 +29,27 @@
   background-color: var(--accent-hover);
 }
 
+.network-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border: 1px solid var(--border-subtle);
+}
+
+.network-pill.online {
+  color: #34d399;
+  background-color: rgba(52, 211, 153, 0.08);
+}
+
+.network-pill.offline {
+  color: #fbbf24;
+  background-color: rgba(251, 191, 36, 0.12);
+}
+
 @media (max-width: 860px) {
   .mobile-menu-btn {
     display: flex;

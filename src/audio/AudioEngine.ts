@@ -212,7 +212,14 @@ class AudioEngine {
     });
     deck.addEventListener('error', () => {
       if (index !== this.activeDeckIndex) return;
-      this.callbacks?.onError('Failed to decode or play the selected local audio file.');
+      const code = deck.error?.code;
+      if (code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED) {
+        this.callbacks?.onError('This audio format or codec is not supported by your browser.');
+      } else if (code === MediaError.MEDIA_ERR_DECODE) {
+        this.callbacks?.onError('This audio file appears corrupted or could not be decoded.');
+      } else {
+        this.callbacks?.onError('Failed to play the selected local audio file.');
+      }
     });
   }
 
@@ -328,8 +335,14 @@ class AudioEngine {
     this.callbacks?.onCrossfadeComplete?.(nextTrack.id);
 
     this.crossfadeTimer = setTimeout(() => {
+      const outgoingIdx = incomingIdx === 0 ? 1 : 0;
       outgoingDeck.pause();
       outgoingDeck.currentTime = 0;
+      outgoingDeck.removeAttribute('src');
+      if (this.deckObjectUrls[outgoingIdx]) {
+        URL.revokeObjectURL(this.deckObjectUrls[outgoingIdx]!);
+        this.deckObjectUrls[outgoingIdx] = null;
+      }
       this.isCrossfading = false;
       this.crossfadeTimer = null;
     }, durationSec * 1000 + 50);
@@ -371,9 +384,14 @@ class AudioEngine {
 
   public stop(): void {
     this.cancelPendingCrossfade();
-    this.decks.forEach((deck) => {
+    this.decks.forEach((deck, idx) => {
       deck.pause();
       if (Number.isFinite(deck.duration)) deck.currentTime = 0;
+      deck.removeAttribute('src');
+      if (this.deckObjectUrls[idx]) {
+        URL.revokeObjectURL(this.deckObjectUrls[idx]!);
+        this.deckObjectUrls[idx] = null;
+      }
     });
     this.preloadedTrackId = null;
     if ('mediaSession' in navigator) {

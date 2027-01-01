@@ -41,6 +41,8 @@ interface LibraryState {
   removeFolder: (folderId: number) => Promise<void>;
   scanAll: () => Promise<void>;
   scanFolder: (folderId: number) => Promise<void>;
+  reauthorizeFolder: (folderId: number) => Promise<void>;
+  reauthorizeAllFolders: () => Promise<void>;
   cancelScan: () => void;
   purgeMissing: () => Promise<void>;
 }
@@ -137,6 +139,16 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     if (!folder) return;
     await scanDirectoryFolders([folder], (progress) => set({ scanProgress: progress }));
     await get().loadLibrary();
+  },
+
+  reauthorizeFolder: async (folderId) => {
+    await libraryService.reauthorizeFolder(folderId);
+    await get().refreshFolders();
+  },
+
+  reauthorizeAllFolders: async () => {
+    await libraryService.reauthorizeAllFolders();
+    await get().refreshFolders();
   },
 
   cancelScan: () => {

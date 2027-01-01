@@ -50,14 +50,44 @@ function mapTrack(row: DbTrack): Track {
 export const libraryService = {
   async getFolders(): Promise<MusicFolder[]> {
     const rows = await db.folders.orderBy('addedAt').toArray();
-    return rows.map((f) => ({
-      id: f.id!,
-      key: f.key,
-      name: f.name,
-      addedAt: f.addedAt,
-      lastScannedAt: f.lastScannedAt,
-      dirHandle: f.dirHandle
-    }));
+    const out: MusicFolder[] = [];
+    for (const f of rows) {
+      let permissionState: MusicFolder['permissionState'] = 'fallback';
+      if (f.dirHandle) {
+        try {
+          permissionState = await f.dirHandle.queryPermission({ mode: 'read' });
+        } catch {
+          permissionState = 'prompt';
+        }
+      }
+      out.push({
+        id: f.id!,
+        key: f.key,
+        name: f.name,
+        addedAt: f.addedAt,
+        lastScannedAt: f.lastScannedAt,
+        dirHandle: f.dirHandle,
+        permissionState
+      });
+    }
+    return out;
+  },
+
+  async reauthorizeFolder(folderId: number): Promise<PermissionState> {
+    const folder = await db.folders.get(folderId);
+    if (!folder?.dirHandle) return 'granted';
+    return folder.dirHandle.requestPermission({ mode: 'read' });
+  },
+
+  async reauthorizeAllFolders(): Promise<void> {
+    const rows = await db.folders.toArray();
+    for (const f of rows) {
+      if (!f.dirHandle) continue;
+      const state = await f.dirHandle.queryPermission({ mode: 'read' });
+      if (state !== 'granted') {
+        await f.dirHandle.requestPermission({ mode: 'read' });
+      }
+    }
   },
 
   async removeFolder(folderId: number): Promise<void> {

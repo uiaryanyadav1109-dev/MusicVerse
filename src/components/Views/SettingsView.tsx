@@ -27,6 +27,7 @@ export function SettingsView() {
   const removeFolder = useLibraryStore((s) => s.removeFolder);
   const scanAll = useLibraryStore((s) => s.scanAll);
   const scanFolder = useLibraryStore((s) => s.scanFolder);
+  const reauthorizeFolder = useLibraryStore((s) => s.reauthorizeFolder);
   const cancelScan = useLibraryStore((s) => s.cancelScan);
   const purgeMissing = useLibraryStore((s) => s.purgeMissing);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
@@ -40,6 +41,7 @@ export function SettingsView() {
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const backupFileRef = useRef<HTMLInputElement>(null);
   const folderFallbackRef = useRef<HTMLInputElement>(null);
+  const multiFileFallbackRef = useRef<HTMLInputElement>(null);
 
   const isScanning = scanProgress.status === 'scanning';
 
@@ -174,6 +176,9 @@ export function SettingsView() {
                   <RefreshCw size={14} /> Rescan All
                 </button>
               )}
+              <button type="button" className="secondary-btn" onClick={() => multiFileFallbackRef.current?.click()}>
+                <Upload size={14} /> Import Audio Files
+              </button>
               <button type="button" className="primary-btn" onClick={() => void handleImportFolder()}>
                 <FolderPlus size={15} /> Import Music Folder
               </button>
@@ -192,12 +197,28 @@ export function SettingsView() {
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div className="folder-path">{folder.name}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
+                      {folder.permissionState === 'granted'
+                        ? 'Read access granted'
+                        : folder.permissionState === 'fallback'
+                          ? 'Stored locally in IndexedDB'
+                          : 'Permission required after restart'}{' '}
+                      •{' '}
                       {folder.lastScannedAt
                         ? `Last scanned: ${new Date(folder.lastScannedAt).toLocaleString()}`
                         : 'Not scanned yet'}
                     </div>
                   </div>
                   <div className="view-actions">
+                    {folder.dirHandle && folder.permissionState !== 'granted' && (
+                      <button
+                        type="button"
+                        className="primary-btn"
+                        style={{ padding: '6px 12px', fontSize: 12 }}
+                        onClick={() => void reauthorizeFolder(folder.id)}
+                      >
+                        Grant Access
+                      </button>
+                    )}
                     {folder.dirHandle && (
                       <button
                         type="button"
@@ -335,6 +356,19 @@ export function SettingsView() {
         multiple
         // @ts-expect-error webkitdirectory is supported in Chromium/Edge
         webkitdirectory=""
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            void importFilesFallback(e.target.files);
+            e.target.value = '';
+          }
+        }}
+      />
+      <input
+        ref={multiFileFallbackRef}
+        type="file"
+        accept="audio/*,.mp3,.flac,.wav,.ogg,.opus,.m4a,.aac,.webm"
+        multiple
+        style={{ display: 'none' }}
         onChange={(e) => {
           if (e.target.files && e.target.files.length > 0) {
             void importFilesFallback(e.target.files);

@@ -6,11 +6,15 @@ import {
   Loader2,
   Menu,
   Palette,
+  RefreshCw,
   Search,
   Settings,
+  Wifi,
+  WifiOff,
   X
 } from 'lucide-react';
 import { useLibraryStore } from '@/store/libraryStore';
+import { usePwaStore } from '@/store/pwaStore';
 import { useUiStore } from '@/store/uiStore';
 import './TitleBar.css';
 
@@ -36,6 +40,9 @@ export function TitleBar() {
   const toggleTheme = useUiStore((s) => s.toggleTheme);
   const toggleMobileNav = useUiStore((s) => s.toggleMobileNav);
   const theme = useUiStore((s) => s.theme);
+  const isOnline = usePwaStore((s) => s.isOnline);
+  const needRefresh = usePwaStore((s) => s.needRefresh);
+  const applyUpdate = usePwaStore((s) => s.applyUpdate);
 
   const canGoBack = historyIndex > 0;
   const canGoForward = historyIndex < historyLength - 1;
@@ -149,6 +156,26 @@ export function TitleBar() {
       </div>
 
       <div className="titlebar-right">
+        <div
+          className={`network-pill ${isOnline ? 'online' : 'offline'}`}
+          title={isOnline ? 'Online' : 'Offline Mode — Local playback active'}
+        >
+          {isOnline ? <Wifi size={12} /> : <WifiOff size={12} />}
+          <span>{isOnline ? 'Online' : 'Offline'}</span>
+        </div>
+
+        {needRefresh && (
+          <button
+            type="button"
+            className="install-pwa-btn"
+            onClick={() => void applyUpdate()}
+            title="A new version of MusicVault is ready"
+          >
+            <RefreshCw size={13} />
+            <span>Update</span>
+          </button>
+        )}
+
         {installPrompt && (
           <button
             type="button"

@@ -7,6 +7,7 @@ export interface MusicFolder {
   addedAt: number;
   lastScannedAt: number | null;
   dirHandle?: FileSystemDirectoryHandle;
+  permissionState: 'granted' | 'prompt' | 'denied' | 'fallback';
 }
 
 export interface Track {

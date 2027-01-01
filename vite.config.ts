@@ -19,10 +19,10 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
+      registerType: 'prompt',
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'offline.html'],
       manifest: {
-        name: 'MusicVault — Offline Music Player',
+        name: 'MusicVault',
         short_name: 'MusicVault',
         description: 'Premium 100% offline local music player PWA.',
         theme_color: '#09090d',
@@ -52,9 +52,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-        cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true
+        navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true
       }
     })
   ]

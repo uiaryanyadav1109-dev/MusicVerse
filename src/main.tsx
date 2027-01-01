@@ -4,8 +4,17 @@ import { registerSW } from 'virtual:pwa-register';
 import '@/styles/tokens.css';
 import '@/styles/global.css';
 import { App } from '@/App';
+import { usePwaStore } from '@/store/pwaStore';
 
-registerSW({ immediate: true });
+const updateSW = registerSW({
+  immediate: true,
+  onNeedRefresh() {
+    usePwaStore.getState().setNeedRefresh(true, updateSW);
+  },
+  onOfflineReady() {
+    usePwaStore.getState().setOfflineReady(true);
+  }
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

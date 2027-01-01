@@ -17,6 +17,7 @@ import { GenreDetailView } from '@/components/Views/GenreDetailView';
 import { GenresView } from '@/components/Views/GenresView';
 import { HomeView } from '@/components/Views/HomeView';
 import { NowPlayingView } from '@/components/Views/NowPlayingView';
+import { PermissionBanner } from '@/components/Views/PermissionBanner';
 import { PlaylistDetailView } from '@/components/Views/PlaylistDetailView';
 import { SettingsView } from '@/components/Views/SettingsView';
 import { StatsView } from '@/components/Views/StatsView';
@@ -233,6 +234,7 @@ export function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
       <TitleBar />
+      <PermissionBanner />
       <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
         <Sidebar />
         <main style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0 }}>
