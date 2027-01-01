@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileText, X } from 'lucide-react';
 import type { LyricsData } from '@shared/types/music';
 import { usePlayerStore } from '@/store/playerStore';
@@ -33,6 +33,7 @@ export function LyricsPanel() {
 
   const [lyrics, setLyrics] = useState<LyricsData | null>(null);
   const [loading, setLoading] = useState(false);
+  const activeLineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!currentTrack) {
@@ -61,6 +62,10 @@ export function LyricsPanel() {
     }
     return active;
   }, [parsedLines, positionSec]);
+
+  useEffect(() => {
+    activeLineRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [activeLineIdx]);
 
   return (
     <aside className="lyrics-panel">
@@ -96,6 +101,7 @@ export function LyricsPanel() {
             {parsedLines.map((line, idx) => (
               <div
                 key={idx}
+                ref={idx === activeLineIdx ? activeLineRef : undefined}
                 className={`lyrics-line ${idx === activeLineIdx ? 'active' : ''} ${
                   line.timeSec !== null ? 'clickable' : ''
                 }`}

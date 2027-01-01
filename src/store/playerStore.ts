@@ -17,6 +17,12 @@ interface PlayerState {
   shuffleEnabled: boolean;
   eqPreset: string;
   eqGains: number[];
+  crossfadeSec: number;
+  gaplessEnabled: boolean;
+  playbackSpeed: number;
+  stereoBalance: number;
+  normalizationEnabled: boolean;
+  sleepTimerEndsAt: number | null;
   errorMessage: string | null;
 
   hydrate: (allTracks: Track[]) => Promise<void>;
@@ -34,6 +40,12 @@ interface PlayerState {
   toggleShuffle: () => void;
   setEqPreset: (presetKey: string) => void;
   setEqBand: (index: number, gainDb: number) => void;
+  setCrossfadeSec: (sec: number) => void;
+  setGaplessEnabled: (enabled: boolean) => void;
+  setPlaybackSpeed: (speed: number) => void;
+  setStereoBalance: (pan: number) => void;
+  setNormalizationEnabled: (enabled: boolean) => void;
+  setSleepTimer: (minutes: number | null) => void;
   addToQueue: (track: Track) => void;
   playNext: (track: Track) => void;
   removeFromQueue: (index: number) => void;
@@ -46,6 +58,8 @@ interface PlayerState {
 let lastSavedAt = 0;
 let playRecordedForTrackId: number | null = null;
 let consecutiveErrors = 0;
+let sleepTimerHandle: ReturnType<typeof setTimeout> | null = null;
+let crossfadeTriggeredForTrackId: number | null = null;
 
 function shuffleWithCurrentFirst(tracks: Track[], currentId: number | null): Track[] {
   const copy = [...tracks];
@@ -87,7 +101,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       }
       set({ positionSec: pos, durationSec: dur || state.currentTrack?.durationSec || 0 });
 
-      // Record play count once per track after 5s or 50%
       if (
         state.currentTrack &&
         playRecordedForTrackId !== state.currentTrack.id &&
@@ -97,12 +110,46 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         void window.vibeplay.library.recordPlay(state.currentTrack.id);
       }
 
-      // Preload next track 8 seconds before end
-      if (dur > 0 && dur - pos <= 8 && state.queueIndex + 1 < state.queue.length) {
-        audioEngine.preloadNext(state.queue[state.queueIndex + 1].id);
+      // Preload next track for gapless/crossfade 8s before end
+      const nextTrack =
+        state.queueIndex + 1 < state.queue.length
+          ? state.queue[state.queueIndex + 1]
+          : state.repeatMode === 'all' && state.queue.length > 1
+            ? state.queue[0]
+            : null;
+
+      if (dur > 0 && dur - pos <= Math.max(8, state.crossfadeSec + 2) && nextTrack && (state.gaplessEnabled || state.crossfadeSec > 0)) {
+        audioEngine.preloadNext(nextTrack.id);
       }
 
-      // Persist position every 5s
+      // Trigger real Web Audio crossfade before track end
+      if (
+        state.crossfadeSec > 0 &&
+        state.repeatMode !== 'one' &&
+        nextTrack &&
+        state.currentTrack &&
+        dur > state.crossfadeSec + 1 &&
+        dur - pos <= state.crossfadeSec &&
+        crossfadeTriggeredForTrackId !== state.currentTrack.id &&
+        !audioEngine.getIsCrossfading()
+      ) {
+        crossfadeTriggeredForTrackId = state.currentTrack.id;
+        const nextIdx =
+          state.queueIndex + 1 < state.queue.length ? state.queueIndex + 1 : 0;
+        void audioEngine.crossfadeToTrack(nextTrack, state.crossfadeSec).then((started) => {
+          if (started) {
+            playRecordedForTrackId = null;
+            set({
+              currentTrack: nextTrack,
+              queueIndex: nextIdx,
+              positionSec: 0,
+              durationSec: nextTrack.durationSec
+            });
+            persistState(get());
+          }
+        });
+      }
+
       const now = Date.now();
       if (now - lastSavedAt > 5000) {
         lastSavedAt = now;
@@ -155,10 +202,20 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     shuffleEnabled: false,
     eqPreset: 'flat',
     eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    crossfadeSec: 0,
+    gaplessEnabled: true,
+    playbackSpeed: 1,
+    stereoBalance: 0,
+    normalizationEnabled: false,
+    sleepTimerEndsAt: null,
     errorMessage: null,
 
     hydrate: async (allTracks) => {
-      const saved = await window.vibeplay.playerState.get();
+      const [saved, appSettings] = await Promise.all([
+        window.vibeplay.playerState.get(),
+        window.vibeplay.settings.getAll()
+      ]);
+
       const byId = new Map(allTracks.map((t) => [t.id, t]));
       const restoredQueue = saved.queue.map((id) => byId.get(id)).filter((t): t is Track => Boolean(t));
       const currentTrack = saved.currentTrackId ? byId.get(saved.currentTrackId) ?? null : null;
@@ -166,9 +223,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         ? Math.max(0, restoredQueue.findIndex((t) => t.id === currentTrack.id))
         : -1;
 
+      const crossfadeSec = typeof appSettings.crossfadeSec === 'number' ? appSettings.crossfadeSec : 0;
+      const gaplessEnabled =
+        typeof appSettings.gaplessEnabled === 'boolean' ? appSettings.gaplessEnabled : true;
+      const playbackSpeed =
+        typeof appSettings.playbackSpeed === 'number' ? appSettings.playbackSpeed : 1;
+      const stereoBalance =
+        typeof appSettings.stereoBalance === 'number' ? appSettings.stereoBalance : 0;
+      const normalizationEnabled =
+        typeof appSettings.normalizationEnabled === 'boolean'
+          ? appSettings.normalizationEnabled
+          : false;
+
       audioEngine.setVolume(saved.volume);
       audioEngine.setMuted(saved.isMuted);
       audioEngine.setEqGains(saved.eqGains);
+      audioEngine.setPlaybackSpeed(playbackSpeed);
+      audioEngine.setStereoBalance(stereoBalance);
+      audioEngine.setNormalization(normalizationEnabled);
 
       set({
         currentTrack,
@@ -182,7 +254,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         repeatMode: saved.repeatMode,
         shuffleEnabled: saved.shuffleEnabled,
         eqPreset: saved.eqPreset,
-        eqGains: saved.eqGains
+        eqGains: saved.eqGains,
+        crossfadeSec,
+        gaplessEnabled,
+        playbackSpeed,
+        stereoBalance,
+        normalizationEnabled
       });
 
       if (currentTrack) {
@@ -197,6 +274,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const idx = nextQueue.findIndex((t) => t.id === track.id);
 
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: track,
         queue: nextQueue,
@@ -215,6 +293,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       const first = tracks[Math.floor(Math.random() * tracks.length)];
       const shuffled = shuffleWithCurrentFirst(tracks, first.id);
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: first,
         queue: shuffled,
@@ -235,6 +314,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       if (!target) return;
 
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: target,
         queueIndex: index,
@@ -356,6 +436,55 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       audioEngine.setEqGains(nextGains);
       set({ eqPreset: 'custom', eqGains: nextGains });
       persistState(get());
+    },
+
+    setCrossfadeSec: (sec) => {
+      const clamped = Math.max(0, Math.min(12, Math.round(sec)));
+      set({ crossfadeSec: clamped });
+      void window.vibeplay.settings.set('crossfadeSec', clamped);
+    },
+
+    setGaplessEnabled: (enabled) => {
+      set({ gaplessEnabled: enabled });
+      void window.vibeplay.settings.set('gaplessEnabled', enabled);
+    },
+
+    setPlaybackSpeed: (speed) => {
+      const clamped = Math.max(0.5, Math.min(2, Number(speed.toFixed(2))));
+      audioEngine.setPlaybackSpeed(clamped);
+      set({ playbackSpeed: clamped });
+      void window.vibeplay.settings.set('playbackSpeed', clamped);
+    },
+
+    setStereoBalance: (pan) => {
+      const clamped = Math.max(-1, Math.min(1, Number(pan.toFixed(2))));
+      audioEngine.setStereoBalance(clamped);
+      set({ stereoBalance: clamped });
+      void window.vibeplay.settings.set('stereoBalance', clamped);
+    },
+
+    setNormalizationEnabled: (enabled) => {
+      audioEngine.setNormalization(enabled);
+      set({ normalizationEnabled: enabled });
+      void window.vibeplay.settings.set('normalizationEnabled', enabled);
+    },
+
+    setSleepTimer: (minutes) => {
+      if (sleepTimerHandle) {
+        clearTimeout(sleepTimerHandle);
+        sleepTimerHandle = null;
+      }
+      if (!minutes || minutes <= 0) {
+        set({ sleepTimerEndsAt: null });
+        return;
+      }
+      const endsAt = Date.now() + minutes * 60 * 1000;
+      set({ sleepTimerEndsAt: endsAt });
+      sleepTimerHandle = setTimeout(() => {
+        audioEngine.pause();
+        set({ sleepTimerEndsAt: null });
+        sleepTimerHandle = null;
+      }, minutes * 60 * 1000);
     },
 
     addToQueue: (track) => {

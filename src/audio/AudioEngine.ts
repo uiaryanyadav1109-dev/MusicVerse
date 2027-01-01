@@ -8,19 +8,31 @@ export interface AudioEngineCallbacks {
   onError: (message: string) => void;
   onMediaNext: () => void;
   onMediaPrevious: () => void;
+  onCrossfadeComplete?: (newTrackId: number) => void;
 }
 
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private decks: [HTMLAudioElement, HTMLAudioElement];
   private sources: [MediaElementAudioSourceNode | null, MediaElementAudioSourceNode | null] = [null, null];
+  private deckGains: [GainNode | null, GainNode | null] = [null, null];
   private activeDeckIndex: 0 | 1 = 0;
   private filters: BiquadFilterNode[] = [];
-  private gainNode: GainNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
+  private normalizationGain: GainNode | null = null;
+  private masterGain: GainNode | null = null;
+  private panner: StereoPannerNode | null = null;
   private analyser: AnalyserNode | null = null;
+
   private preloadedTrackId: number | null = null;
+  private isCrossfading = false;
+  private crossfadeTimer: ReturnType<typeof setTimeout> | null = null;
+
   private volume = 1;
   private isMuted = false;
+  private playbackSpeed = 1;
+  private stereoBalance = 0;
+  private normalizationEnabled = false;
   private eqGains: number[] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   private callbacks: AudioEngineCallbacks | null = null;
 
@@ -29,6 +41,8 @@ class AudioEngine {
     const deckB = new Audio();
     deckA.preload = 'auto';
     deckB.preload = 'auto';
+    deckA.preservesPitch = true;
+    deckB.preservesPitch = true;
     this.decks = [deckA, deckB];
     this.bindDeckEvents(0);
     this.bindDeckEvents(1);
@@ -47,9 +61,14 @@ class AudioEngine {
     return this.decks[this.activeDeckIndex === 0 ? 1 : 0];
   }
 
+  private get standbyIndex(): 0 | 1 {
+    return this.activeDeckIndex === 0 ? 1 : 0;
+  }
+
   private ensureAudioGraph(): void {
     if (!this.ctx) {
       this.ctx = new AudioContext();
+
       this.filters = EQ_FREQUENCIES.map((freq, idx) => {
         const filter = this.ctx!.createBiquadFilter();
         filter.type = 'peaking';
@@ -59,8 +78,15 @@ class AudioEngine {
         return filter;
       });
 
-      this.gainNode = this.ctx.createGain();
-      this.gainNode.gain.value = this.isMuted ? 0 : this.volume;
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.normalizationGain = this.ctx.createGain();
+      this.applyNormalizationParams();
+
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
+
+      this.panner = this.ctx.createStereoPanner();
+      this.panner.pan.value = this.stereoBalance;
 
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
@@ -69,21 +95,62 @@ class AudioEngine {
       for (let i = 0; i < this.filters.length - 1; i++) {
         this.filters[i].connect(this.filters[i + 1]);
       }
-      this.filters[this.filters.length - 1].connect(this.gainNode);
-      this.gainNode.connect(this.analyser);
+      this.filters[this.filters.length - 1].connect(this.compressor);
+      this.compressor.connect(this.normalizationGain);
+      this.normalizationGain.connect(this.masterGain);
+      this.masterGain.connect(this.panner);
+      this.panner.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
     }
 
     for (let i = 0; i < 2; i++) {
       if (!this.sources[i]) {
         const src = this.ctx.createMediaElementSource(this.decks[i]);
-        src.connect(this.filters[0]);
+        const dGain = this.ctx.createGain();
+        dGain.gain.value = i === this.activeDeckIndex ? 1 : 0;
+        src.connect(dGain);
+        dGain.connect(this.filters[0]);
         this.sources[i] = src;
+        this.deckGains[i] = dGain;
       }
     }
 
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
+    }
+  }
+
+  private applyNormalizationParams(): void {
+    if (!this.compressor || !this.normalizationGain || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.normalizationEnabled) {
+      this.compressor.threshold.setTargetAtTime(-20, now, 0.02);
+      this.compressor.knee.setTargetAtTime(14, now, 0.02);
+      this.compressor.ratio.setTargetAtTime(4, now, 0.02);
+      this.compressor.attack.setTargetAtTime(0.005, now, 0.02);
+      this.compressor.release.setTargetAtTime(0.15, now, 0.02);
+      this.normalizationGain.gain.setTargetAtTime(1.25, now, 0.02);
+    } else {
+      // Bypass compression transparently
+      this.compressor.threshold.setTargetAtTime(0, now, 0.02);
+      this.compressor.ratio.setTargetAtTime(1, now, 0.02);
+      this.normalizationGain.gain.setTargetAtTime(1, now, 0.02);
+    }
+  }
+
+  private cancelPendingCrossfade(): void {
+    if (this.crossfadeTimer) {
+      clearTimeout(this.crossfadeTimer);
+      this.crossfadeTimer = null;
+    }
+    this.isCrossfading = false;
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.deckGains.forEach((g, idx) => {
+        if (!g) return;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(idx === this.activeDeckIndex ? 1 : 0, now);
+      });
     }
   }
 
@@ -95,6 +162,8 @@ class AudioEngine {
     });
     deck.addEventListener('loadedmetadata', () => {
       if (index !== this.activeDeckIndex) return;
+      deck.playbackRate = this.playbackSpeed;
+      deck.preservesPitch = true;
       this.callbacks?.onTimeUpdate(deck.currentTime || 0, Number.isFinite(deck.duration) ? deck.duration : 0);
     });
     deck.addEventListener('play', () => {
@@ -112,7 +181,7 @@ class AudioEngine {
       }
     });
     deck.addEventListener('ended', () => {
-      if (index !== this.activeDeckIndex) return;
+      if (index !== this.activeDeckIndex || this.isCrossfading) return;
       this.callbacks?.onEnded();
     });
     deck.addEventListener('error', () => {
@@ -156,20 +225,24 @@ class AudioEngine {
 
   public async loadTrack(track: Track, autoPlay: boolean, startPositionSec = 0): Promise<void> {
     this.ensureAudioGraph();
+    this.cancelPendingCrossfade();
     this.updateMediaMetadata(track);
 
     const targetUrl = `vibeplay-media://track/${track.id}`;
 
-    // Use preloaded standby deck if it already has this track buffered
     if (this.preloadedTrackId === track.id && this.standbyDeck.src.endsWith(`/track/${track.id}`)) {
       this.activeDeck.pause();
-      this.activeDeckIndex = this.activeDeckIndex === 0 ? 1 : 0;
+      this.activeDeckIndex = this.standbyIndex;
       this.preloadedTrackId = null;
+      this.cancelPendingCrossfade();
     } else {
       this.activeDeck.pause();
       this.activeDeck.src = targetUrl;
       this.activeDeck.load();
     }
+
+    this.activeDeck.playbackRate = this.playbackSpeed;
+    this.activeDeck.preservesPitch = true;
 
     if (startPositionSec > 0) {
       const deck = this.activeDeck;
@@ -190,8 +263,66 @@ class AudioEngine {
     }
   }
 
+  public async crossfadeToTrack(nextTrack: Track, durationSec: number): Promise<boolean> {
+    if (this.isCrossfading || durationSec <= 0) return false;
+    this.ensureAudioGraph();
+    if (!this.ctx) return false;
+
+    const outgoingDeck = this.activeDeck;
+    const outgoingGain = this.deckGains[this.activeDeckIndex];
+    const incomingIdx = this.standbyIndex;
+    const incomingDeck = this.standbyDeck;
+    const incomingGain = this.deckGains[incomingIdx];
+
+    if (!outgoingGain || !incomingGain) return false;
+
+    if (this.preloadedTrackId !== nextTrack.id || !incomingDeck.src.endsWith(`/track/${nextTrack.id}`)) {
+      incomingDeck.src = `vibeplay-media://track/${nextTrack.id}`;
+      incomingDeck.load();
+    }
+    this.preloadedTrackId = null;
+    incomingDeck.currentTime = 0;
+    incomingDeck.playbackRate = this.playbackSpeed;
+    incomingDeck.preservesPitch = true;
+
+    this.isCrossfading = true;
+    const now = this.ctx.currentTime;
+    outgoingGain.gain.cancelScheduledValues(now);
+    incomingGain.gain.cancelScheduledValues(now);
+    outgoingGain.gain.setValueAtTime(1, now);
+    incomingGain.gain.setValueAtTime(0, now);
+
+    try {
+      await incomingDeck.play();
+    } catch {
+      this.cancelPendingCrossfade();
+      return false;
+    }
+
+    outgoingGain.gain.linearRampToValueAtTime(0, now + durationSec);
+    incomingGain.gain.linearRampToValueAtTime(1, now + durationSec);
+
+    // Switch active deck immediately so UI/seekbar tracks the incoming song
+    this.activeDeckIndex = incomingIdx;
+    this.updateMediaMetadata(nextTrack);
+    this.callbacks?.onCrossfadeComplete?.(nextTrack.id);
+
+    this.crossfadeTimer = setTimeout(() => {
+      outgoingDeck.pause();
+      outgoingDeck.currentTime = 0;
+      this.isCrossfading = false;
+      this.crossfadeTimer = null;
+    }, durationSec * 1000 + 50);
+
+    return true;
+  }
+
+  public getIsCrossfading(): boolean {
+    return this.isCrossfading;
+  }
+
   public preloadNext(trackId: number | null): void {
-    if (!trackId || this.preloadedTrackId === trackId) return;
+    if (!trackId || this.preloadedTrackId === trackId || this.isCrossfading) return;
     const standby = this.standbyDeck;
     standby.src = `vibeplay-media://track/${trackId}`;
     standby.load();
@@ -216,6 +347,7 @@ class AudioEngine {
   }
 
   public stop(): void {
+    this.cancelPendingCrossfade();
     this.decks.forEach((deck) => {
       deck.pause();
       if (Number.isFinite(deck.duration)) {
@@ -238,18 +370,38 @@ class AudioEngine {
 
   public setVolume(value: number): void {
     this.volume = Math.max(0, Math.min(1, value));
-    if (this.gainNode && this.ctx) {
+    if (this.masterGain && this.ctx) {
       const target = this.isMuted ? 0 : this.volume;
-      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
     }
   }
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
-    if (this.gainNode && this.ctx) {
+    if (this.masterGain && this.ctx) {
       const target = this.isMuted ? 0 : this.volume;
-      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
     }
+  }
+
+  public setPlaybackSpeed(speed: number): void {
+    this.playbackSpeed = Math.max(0.5, Math.min(2, speed));
+    this.decks.forEach((deck) => {
+      deck.playbackRate = this.playbackSpeed;
+      deck.preservesPitch = true;
+    });
+  }
+
+  public setStereoBalance(pan: number): void {
+    this.stereoBalance = Math.max(-1, Math.min(1, pan));
+    if (this.panner && this.ctx) {
+      this.panner.pan.setTargetAtTime(this.stereoBalance, this.ctx.currentTime, 0.015);
+    }
+  }
+
+  public setNormalization(enabled: boolean): void {
+    this.normalizationEnabled = enabled;
+    this.applyNormalizationParams();
   }
 
   public setEqGains(gains: number[]): void {
@@ -264,6 +416,12 @@ class AudioEngine {
   public getFrequencyData(target: Uint8Array<ArrayBuffer>): boolean {
     if (!this.analyser) return false;
     this.analyser.getByteFrequencyData(target);
+    return true;
+  }
+
+  public getTimeDomainData(target: Uint8Array<ArrayBuffer>): boolean {
+    if (!this.analyser) return false;
+    this.analyser.getByteTimeDomainData(target);
     return true;
   }
 }
