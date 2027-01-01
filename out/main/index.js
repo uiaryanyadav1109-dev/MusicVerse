@@ -3,8 +3,9 @@ const electron = require("electron");
 const path = require("path");
 const Database = require("better-sqlite3");
 const fs = require("fs");
-const zod = require("zod");
 const promises = require("fs/promises");
+const musicMetadata = require("music-metadata");
+const zod = require("zod");
 const stream = require("stream");
 const chokidar = require("chokidar");
 const worker_threads = require("worker_threads");
@@ -420,6 +421,25 @@ const libraryRepo = {
       `).all(artistId);
     const tracks = this.getTracks({ artistId });
     return { artist, albums, tracks };
+  },
+  getGenres() {
+    const sql = `
+      SELECT
+        COALESCE(NULLIF(TRIM(genre), ''), 'Unknown Genre') AS name,
+        COUNT(id) AS trackCount,
+        COALESCE(SUM(duration_sec), 0) AS totalDurationSec
+      FROM tracks
+      WHERE is_missing = 0
+      GROUP BY name
+      ORDER BY trackCount DESC, name COLLATE NOCASE ASC
+    `;
+    return getDb().prepare(sql).all();
+  },
+  getGenreDetail(genre) {
+    const isUnknown = genre === "Unknown Genre";
+    const sql = isUnknown ? `${BASE_TRACK_SELECT} WHERE t.is_missing = 0 AND (t.genre IS NULL OR TRIM(t.genre) = '') ORDER BY t.title COLLATE NOCASE ASC` : `${BASE_TRACK_SELECT} WHERE t.is_missing = 0 AND TRIM(t.genre) = ? ORDER BY t.title COLLATE NOCASE ASC`;
+    const rows = isUnknown ? getDb().prepare(sql).all() : getDb().prepare(sql).all(genre);
+    return { genre, tracks: rows.map(mapTrack) };
   },
   toggleFavorite(trackId) {
     const db = getDb();
@@ -940,6 +960,39 @@ function registerIpcHandlers(deps) {
   handleSecure("library:get-artist-detail", (_event, rawArtistId) => {
     const artistId = positiveIntSchema.parse(rawArtistId);
     return libraryRepo.getArtistDetail(artistId);
+  });
+  handleSecure("library:get-genres", () => libraryRepo.getGenres());
+  handleSecure("library:get-genre-detail", (_event, rawGenre) => {
+    const genre = searchQuerySchema.parse(rawGenre);
+    return libraryRepo.getGenreDetail(genre);
+  });
+  handleSecure("library:get-lyrics", async (_event, rawTrackId) => {
+    const trackId = positiveIntSchema.parse(rawTrackId);
+    const trackFile = libraryRepo.getTrackFileForStreaming(trackId);
+    if (!trackFile) {
+      return { trackId, text: null, source: "none" };
+    }
+    const stem = path.basename(trackFile.filePath, path.extname(trackFile.filePath));
+    const lrcPath = path.join(path.dirname(trackFile.filePath), `${stem}.lrc`);
+    if (fs.existsSync(lrcPath)) {
+      try {
+        const lrcText = await promises.readFile(lrcPath, "utf-8");
+        if (lrcText.trim().length > 0) {
+          return { trackId, text: lrcText, source: "sidecar-lrc" };
+        }
+      } catch {
+      }
+    }
+    try {
+      const meta = await musicMetadata.parseFile(trackFile.filePath, { skipCovers: true });
+      const rawLyrics = meta.common.lyrics?.[0];
+      const text = typeof rawLyrics === "string" ? rawLyrics : rawLyrics?.text;
+      if (text && text.trim().length > 0) {
+        return { trackId, text, source: "embedded" };
+      }
+    } catch {
+    }
+    return { trackId, text: null, source: "none" };
   });
   handleSecure("library:search", (_event, rawQuery) => {
     const query = searchQuerySchema.parse(rawQuery);

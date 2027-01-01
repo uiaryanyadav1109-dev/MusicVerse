@@ -7106,7 +7106,7 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$v = [
+const __iconNode$E = [
   [
     "path",
     {
@@ -7115,7 +7115,103 @@ const __iconNode$v = [
     }
   ]
 ];
-const Activity = createLucideIcon("Activity", __iconNode$v);
+const Activity = createLucideIcon("Activity", __iconNode$E);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$D = [
+  ["path", { d: "M12 5v14", key: "s699le" }],
+  ["path", { d: "m19 12-7 7-7-7", key: "1idqje" }]
+];
+const ArrowDown = createLucideIcon("ArrowDown", __iconNode$D);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$C = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$C);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$B = [
+  ["path", { d: "m5 12 7-7 7 7", key: "hav0vg" }],
+  ["path", { d: "M12 19V5", key: "x0mq9r" }]
+];
+const ArrowUp = createLucideIcon("ArrowUp", __iconNode$B);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$A = [["path", { d: "m15 18-6-6 6-6", key: "1wnfg3" }]];
+const ChevronLeft = createLucideIcon("ChevronLeft", __iconNode$A);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$z = [["path", { d: "m9 18 6-6-6-6", key: "mthhwq" }]];
+const ChevronRight = createLucideIcon("ChevronRight", __iconNode$z);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$y = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M8 12h8", key: "1wcyev" }],
+  ["path", { d: "M12 8v8", key: "napkw2" }]
+];
+const CirclePlus = createLucideIcon("CirclePlus", __iconNode$y);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$x = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+];
+const Clock = createLucideIcon("Clock", __iconNode$x);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$w = [
+  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
+  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
+];
+const Copy = createLucideIcon("Copy", __iconNode$w);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$v = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M6 12c0-1.7.7-3.2 1.8-4.2", key: "oqkarx" }],
+  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
+  ["path", { d: "M18 12c0 1.7-.7 3.2-1.8 4.2", key: "1eah9h" }]
+];
+const Disc3 = createLucideIcon("Disc3", __iconNode$v);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7123,10 +7219,10 @@ const Activity = createLucideIcon("Activity", __iconNode$v);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$u = [
-  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
-  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }]
 ];
-const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$u);
+const Disc = createLucideIcon("Disc", __iconNode$u);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7134,11 +7230,13 @@ const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$u);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$t = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M8 12h8", key: "1wcyev" }],
-  ["path", { d: "M12 8v8", key: "napkw2" }]
+  ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
+  ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
+  ["path", { d: "M10 9H8", key: "b1mrlr" }],
+  ["path", { d: "M16 13H8", key: "t4e002" }],
+  ["path", { d: "M16 17H8", key: "z1uh3a" }]
 ];
-const CirclePlus = createLucideIcon("CirclePlus", __iconNode$t);
+const FileText = createLucideIcon("FileText", __iconNode$t);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7146,52 +7244,6 @@ const CirclePlus = createLucideIcon("CirclePlus", __iconNode$t);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$s = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
-];
-const Clock = createLucideIcon("Clock", __iconNode$s);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$r = [
-  ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
-  ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
-];
-const Copy = createLucideIcon("Copy", __iconNode$r);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$q = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M6 12c0-1.7.7-3.2 1.8-4.2", key: "oqkarx" }],
-  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
-  ["path", { d: "M18 12c0 1.7-.7 3.2-1.8 4.2", key: "1eah9h" }]
-];
-const Disc3 = createLucideIcon("Disc3", __iconNode$q);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$p = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }]
-];
-const Disc = createLucideIcon("Disc", __iconNode$p);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$o = [
   ["path", { d: "M12 10v6", key: "1bos4e" }],
   ["path", { d: "M9 13h6", key: "1uhe8q" }],
   [
@@ -7202,14 +7254,29 @@ const __iconNode$o = [
     }
   ]
 ];
-const FolderPlus = createLucideIcon("FolderPlus", __iconNode$o);
+const FolderPlus = createLucideIcon("FolderPlus", __iconNode$s);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$n = [
+const __iconNode$r = [
+  ["circle", { cx: "9", cy: "12", r: "1", key: "1vctgf" }],
+  ["circle", { cx: "9", cy: "5", r: "1", key: "hp0tcf" }],
+  ["circle", { cx: "9", cy: "19", r: "1", key: "fkjjf6" }],
+  ["circle", { cx: "15", cy: "12", r: "1", key: "1tmaij" }],
+  ["circle", { cx: "15", cy: "5", r: "1", key: "19l28e" }],
+  ["circle", { cx: "15", cy: "19", r: "1", key: "f4zoj3" }]
+];
+const GripVertical = createLucideIcon("GripVertical", __iconNode$r);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$q = [
   [
     "path",
     {
@@ -7218,21 +7285,60 @@ const __iconNode$n = [
     }
   ]
 ];
-const Heart = createLucideIcon("Heart", __iconNode$n);
+const Heart = createLucideIcon("Heart", __iconNode$q);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$m = [
+const __iconNode$p = [
+  ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8", key: "5wwlr5" }],
+  [
+    "path",
+    {
+      d: "M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+      key: "1d0kgt"
+    }
+  ]
+];
+const House = createLucideIcon("House", __iconNode$p);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$o = [
   ["path", { d: "M21 15V6", key: "h1cx4g" }],
   ["path", { d: "M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z", key: "8saifv" }],
   ["path", { d: "M12 12H3", key: "18klou" }],
   ["path", { d: "M16 6H3", key: "1wxfjs" }],
   ["path", { d: "M12 18H3", key: "11ftsu" }]
 ];
-const ListMusic = createLucideIcon("ListMusic", __iconNode$m);
+const ListMusic = createLucideIcon("ListMusic", __iconNode$o);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$n = [
+  ["path", { d: "M11 12H3", key: "51ecnj" }],
+  ["path", { d: "M16 6H3", key: "1wxfjs" }],
+  ["path", { d: "M16 18H3", key: "12xzn7" }],
+  ["path", { d: "M18 9v6", key: "1twb98" }],
+  ["path", { d: "M21 12h-6", key: "bt1uis" }]
+];
+const ListPlus = createLucideIcon("ListPlus", __iconNode$n);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$m = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("LoaderCircle", __iconNode$m);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7240,28 +7346,6 @@ const ListMusic = createLucideIcon("ListMusic", __iconNode$m);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$l = [
-  ["path", { d: "M11 12H3", key: "51ecnj" }],
-  ["path", { d: "M16 6H3", key: "1wxfjs" }],
-  ["path", { d: "M16 18H3", key: "12xzn7" }],
-  ["path", { d: "M18 9v6", key: "1twb98" }],
-  ["path", { d: "M21 12h-6", key: "bt1uis" }]
-];
-const ListPlus = createLucideIcon("ListPlus", __iconNode$l);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$k = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
-const LoaderCircle = createLucideIcon("LoaderCircle", __iconNode$k);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$j = [
   [
     "path",
     {
@@ -7278,15 +7362,47 @@ const __iconNode$j = [
   ],
   ["circle", { cx: "16", cy: "7", r: "5", key: "d08jfb" }]
 ];
-const MicVocal = createLucideIcon("MicVocal", __iconNode$j);
+const MicVocal = createLucideIcon("MicVocal", __iconNode$l);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$i = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("Minus", __iconNode$i);
+const __iconNode$k = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("Minus", __iconNode$k);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$j = [
+  ["path", { d: "M9 18V5l12-2v13", key: "1jmyc2" }],
+  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
+  ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }]
+];
+const Music = createLucideIcon("Music", __iconNode$j);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$i = [
+  ["circle", { cx: "13.5", cy: "6.5", r: ".5", fill: "currentColor", key: "1okk4w" }],
+  ["circle", { cx: "17.5", cy: "10.5", r: ".5", fill: "currentColor", key: "f64h9f" }],
+  ["circle", { cx: "8.5", cy: "7.5", r: ".5", fill: "currentColor", key: "fotxhn" }],
+  ["circle", { cx: "6.5", cy: "12.5", r: ".5", fill: "currentColor", key: "qy21gx" }],
+  [
+    "path",
+    {
+      d: "M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z",
+      key: "12rzf8"
+    }
+  ]
+];
+const Palette = createLucideIcon("Palette", __iconNode$i);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7294,30 +7410,29 @@ const Minus = createLucideIcon("Minus", __iconNode$i);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$h = [
-  ["path", { d: "M9 18V5l12-2v13", key: "1jmyc2" }],
-  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
-  ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }]
-];
-const Music = createLucideIcon("Music", __iconNode$h);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$g = [
   ["rect", { x: "14", y: "4", width: "4", height: "16", rx: "1", key: "zuxfzm" }],
   ["rect", { x: "6", y: "4", width: "4", height: "16", rx: "1", key: "1okwgv" }]
 ];
-const Pause = createLucideIcon("Pause", __iconNode$g);
+const Pause = createLucideIcon("Pause", __iconNode$h);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$f = [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]];
-const Play = createLucideIcon("Play", __iconNode$f);
+const __iconNode$g = [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]];
+const Play = createLucideIcon("Play", __iconNode$g);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$f = [
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
+];
+const Plus = createLucideIcon("Plus", __iconNode$f);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7325,10 +7440,12 @@ const Play = createLucideIcon("Play", __iconNode$f);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$e = [
-  ["path", { d: "M5 12h14", key: "1ays0h" }],
-  ["path", { d: "M12 5v14", key: "s699le" }]
+  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+  ["path", { d: "M8 16H3v5", key: "1cv678" }]
 ];
-const Plus = createLucideIcon("Plus", __iconNode$e);
+const RefreshCw = createLucideIcon("RefreshCw", __iconNode$e);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7336,12 +7453,13 @@ const Plus = createLucideIcon("Plus", __iconNode$e);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$d = [
-  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
-  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
-  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
-  ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
+  ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
+  ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
+  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }],
+  ["path", { d: "M11 10h1v4", key: "70cz1p" }]
 ];
-const RefreshCw = createLucideIcon("RefreshCw", __iconNode$d);
+const Repeat1 = createLucideIcon("Repeat1", __iconNode$d);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7352,10 +7470,9 @@ const __iconNode$c = [
   ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
   ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
   ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
-  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }],
-  ["path", { d: "M11 10h1v4", key: "70cz1p" }]
+  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }]
 ];
-const Repeat1 = createLucideIcon("Repeat1", __iconNode$c);
+const Repeat = createLucideIcon("Repeat", __iconNode$c);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7363,12 +7480,10 @@ const Repeat1 = createLucideIcon("Repeat1", __iconNode$c);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$b = [
-  ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
-  ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
-  ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
-  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }]
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
+  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
 ];
-const Repeat = createLucideIcon("Repeat", __iconNode$b);
+const Search = createLucideIcon("Search", __iconNode$b);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7376,17 +7491,6 @@ const Repeat = createLucideIcon("Repeat", __iconNode$b);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$a = [
-  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
-  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
-];
-const Search = createLucideIcon("Search", __iconNode$a);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$9 = [
   [
     "path",
     {
@@ -7396,7 +7500,21 @@ const __iconNode$9 = [
   ],
   ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
 ];
-const Settings = createLucideIcon("Settings", __iconNode$9);
+const Settings = createLucideIcon("Settings", __iconNode$a);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$9 = [
+  ["path", { d: "m18 14 4 4-4 4", key: "10pe0f" }],
+  ["path", { d: "m18 2 4 4-4 4", key: "pucp1d" }],
+  ["path", { d: "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22", key: "1ailkh" }],
+  ["path", { d: "M2 6h1.972a4 4 0 0 1 3.6 2.2", key: "km57vx" }],
+  ["path", { d: "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45", key: "os18l9" }]
+];
+const Shuffle = createLucideIcon("Shuffle", __iconNode$9);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7404,13 +7522,10 @@ const Settings = createLucideIcon("Settings", __iconNode$9);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$8 = [
-  ["path", { d: "m18 14 4 4-4 4", key: "10pe0f" }],
-  ["path", { d: "m18 2 4 4-4 4", key: "pucp1d" }],
-  ["path", { d: "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22", key: "1ailkh" }],
-  ["path", { d: "M2 6h1.972a4 4 0 0 1 3.6 2.2", key: "km57vx" }],
-  ["path", { d: "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45", key: "os18l9" }]
+  ["polygon", { points: "19 20 9 12 19 4 19 20", key: "o2sva" }],
+  ["line", { x1: "5", x2: "5", y1: "19", y2: "5", key: "1ocqjk" }]
 ];
-const Shuffle = createLucideIcon("Shuffle", __iconNode$8);
+const SkipBack = createLucideIcon("SkipBack", __iconNode$8);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7418,10 +7533,10 @@ const Shuffle = createLucideIcon("Shuffle", __iconNode$8);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$7 = [
-  ["polygon", { points: "19 20 9 12 19 4 19 20", key: "o2sva" }],
-  ["line", { x1: "5", x2: "5", y1: "19", y2: "5", key: "1ocqjk" }]
+  ["polygon", { points: "5 4 15 12 5 20 5 4", key: "16p6eg" }],
+  ["line", { x1: "19", x2: "19", y1: "5", y2: "19", key: "futhcm" }]
 ];
-const SkipBack = createLucideIcon("SkipBack", __iconNode$7);
+const SkipForward = createLucideIcon("SkipForward", __iconNode$7);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7429,17 +7544,6 @@ const SkipBack = createLucideIcon("SkipBack", __iconNode$7);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$6 = [
-  ["polygon", { points: "5 4 15 12 5 20 5 4", key: "16p6eg" }],
-  ["line", { x1: "19", x2: "19", y1: "5", y2: "19", key: "futhcm" }]
-];
-const SkipForward = createLucideIcon("SkipForward", __iconNode$6);
-/**
- * @license lucide-react v0.475.0 - ISC
- *
- * This source code is licensed under the ISC license.
- * See the LICENSE file in the root directory of this source tree.
- */
-const __iconNode$5 = [
   ["line", { x1: "21", x2: "14", y1: "4", y2: "4", key: "obuewd" }],
   ["line", { x1: "10", x2: "3", y1: "4", y2: "4", key: "1q6298" }],
   ["line", { x1: "21", x2: "12", y1: "12", y2: "12", key: "1iu8h1" }],
@@ -7450,7 +7554,17 @@ const __iconNode$5 = [
   ["line", { x1: "8", x2: "8", y1: "10", y2: "14", key: "1i6ji0" }],
   ["line", { x1: "16", x2: "16", y1: "18", y2: "22", key: "1lctlv" }]
 ];
-const SlidersHorizontal = createLucideIcon("SlidersHorizontal", __iconNode$5);
+const SlidersHorizontal = createLucideIcon("SlidersHorizontal", __iconNode$6);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+];
+const Square = createLucideIcon("Square", __iconNode$5);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7458,9 +7572,16 @@ const SlidersHorizontal = createLucideIcon("SlidersHorizontal", __iconNode$5);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$4 = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+  [
+    "path",
+    {
+      d: "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z",
+      key: "vktsd0"
+    }
+  ],
+  ["circle", { cx: "7.5", cy: "7.5", r: ".5", fill: "currentColor", key: "kqv944" }]
 ];
-const Square = createLucideIcon("Square", __iconNode$4);
+const Tag = createLucideIcon("Tag", __iconNode$4);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7522,46 +7643,6 @@ const __iconNode = [
   ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
 ];
 const X = createLucideIcon("X", __iconNode);
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const total = Math.floor(seconds);
-  const hrs = Math.floor(total / 3600);
-  const mins = Math.floor(total % 3600 / 60);
-  const secs = total % 60;
-  if (hrs > 0) {
-    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-  }
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-function formatTotalDuration(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return "0m";
-  const totalMins = Math.round(seconds / 60);
-  const hrs = Math.floor(totalMins / 60);
-  const mins = totalMins % 60;
-  if (hrs > 0) return `${hrs}h ${mins}m`;
-  return `${mins}m`;
-}
-function getArtworkUrl(hash) {
-  if (!hash) return null;
-  return `vibeplay-media://art/${hash}`;
-}
-function Artwork({ hash, alt = "Album artwork", size = 40, radius = 6 }) {
-  const src = getArtworkUrl(hash);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx(
-    "div",
-    {
-      className: "artwork-box",
-      style: {
-        width: size,
-        height: size,
-        borderRadius: radius,
-        minWidth: size,
-        minHeight: size
-      },
-      children: src ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt, loading: "lazy", className: "artwork-img" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: Math.max(14, Math.round(size * 0.42)), className: "artwork-fallback" })
-    }
-  );
-}
 const createStoreImpl = (createState) => {
   let state;
   const listeners = /* @__PURE__ */ new Set();
@@ -7601,81 +7682,6 @@ const createImpl = (createState) => {
   return useBoundStore;
 };
 const create = ((createState) => createState ? createImpl(createState) : createImpl);
-const useLibraryStore = create((set, get) => ({
-  tracks: [],
-  albums: [],
-  artists: [],
-  playlists: [],
-  folders: [],
-  stats: null,
-  scanProgress: {
-    status: "idle",
-    totalFiles: 0,
-    processedFiles: 0,
-    addedCount: 0,
-    updatedCount: 0,
-    missingCount: 0
-  },
-  searchQuery: "",
-  searchResults: null,
-  isLoading: true,
-  loadLibrary: async () => {
-    set({ isLoading: true });
-    const [tracks, albums, artists, playlists, folders, stats] = await Promise.all([
-      window.vibeplay.library.getTracks(),
-      window.vibeplay.library.getAlbums(),
-      window.vibeplay.library.getArtists(),
-      window.vibeplay.playlists.list(),
-      window.vibeplay.folders.list(),
-      window.vibeplay.library.getStats()
-    ]);
-    set({ tracks, albums, artists, playlists, folders, stats, isLoading: false });
-    return tracks;
-  },
-  refreshPlaylists: async () => {
-    const playlists = await window.vibeplay.playlists.list();
-    set({ playlists });
-  },
-  refreshFolders: async () => {
-    const folders = await window.vibeplay.folders.list();
-    set({ folders });
-  },
-  setSearchQuery: async (query) => {
-    set({ searchQuery: query });
-    const trimmed = query.trim();
-    if (!trimmed) {
-      set({ searchResults: null });
-      return;
-    }
-    const results = await window.vibeplay.library.search(trimmed);
-    set({ searchResults: results });
-  },
-  toggleFavorite: async (trackId) => {
-    const nextFav = await window.vibeplay.library.toggleFavorite(trackId);
-    set((state) => ({
-      tracks: state.tracks.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t),
-      searchResults: state.searchResults ? state.searchResults.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t) : null
-    }));
-  },
-  addFolderViaDialog: async () => {
-    const added = await window.vibeplay.folders.addViaDialog();
-    if (added) {
-      await get().refreshFolders();
-    }
-  },
-  removeFolder: async (folderId) => {
-    await window.vibeplay.folders.remove(folderId);
-    await get().loadLibrary();
-  },
-  scanAll: async () => {
-    await window.vibeplay.library.scanAll();
-  },
-  purgeMissing: async () => {
-    await window.vibeplay.library.purgeMissing();
-    await get().loadLibrary();
-  },
-  setScanProgress: (progress) => set({ scanProgress: progress })
-}));
 const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1e3, 2e3, 4e3, 8e3, 16e3];
 const EQ_BAND_LABELS = ["32", "64", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"];
 const EQ_PRESETS = {
@@ -8158,24 +8164,300 @@ const usePlayerStore = create((set, get) => {
       set({ queue: nextQueue, queueIndex: nextIdx });
       persistState(get());
     },
+    reorderQueue: (fromIndex, toIndex) => {
+      const state = get();
+      if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= state.queue.length || toIndex >= state.queue.length) {
+        return;
+      }
+      const nextQueue = [...state.queue];
+      const [moved] = nextQueue.splice(fromIndex, 1);
+      nextQueue.splice(toIndex, 0, moved);
+      let nextIdx = state.queueIndex;
+      if (state.queueIndex === fromIndex) {
+        nextIdx = toIndex;
+      } else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) {
+        nextIdx -= 1;
+      } else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) {
+        nextIdx += 1;
+      }
+      set({ queue: nextQueue, queueIndex: nextIdx });
+      persistState(get());
+    },
     clearError: () => set({ errorMessage: null })
   };
 });
+function pushNav(state, entry) {
+  const current = state.history[state.historyIndex];
+  if (current && current.view === entry.view && current.albumId === entry.albumId && current.artistId === entry.artistId && current.playlistId === entry.playlistId && current.genreName === entry.genreName) {
+    return {};
+  }
+  const sliced = state.history.slice(0, state.historyIndex + 1);
+  const nextHistory = [...sliced, entry];
+  return {
+    history: nextHistory,
+    historyIndex: nextHistory.length - 1,
+    activeView: entry.view,
+    selectedAlbumId: entry.albumId ?? null,
+    selectedArtistId: entry.artistId ?? null,
+    selectedPlaylistId: entry.playlistId ?? null,
+    selectedGenre: entry.genreName ?? null
+  };
+}
 const useUiStore = create((set) => ({
-  activeView: "tracks",
+  activeView: "home",
   selectedAlbumId: null,
   selectedArtistId: null,
   selectedPlaylistId: null,
-  isQueueOpen: false,
+  selectedGenre: null,
+  history: [{ view: "home" }],
+  historyIndex: 0,
+  rightPanel: "none",
   isEqOpen: false,
   isVisualizerOpen: false,
-  setView: (activeView) => set({ activeView }),
-  openAlbum: (selectedAlbumId) => set({ activeView: "album-detail", selectedAlbumId }),
-  openArtist: (selectedArtistId) => set({ activeView: "artist-detail", selectedArtistId }),
-  openPlaylist: (selectedPlaylistId) => set({ activeView: "playlist", selectedPlaylistId }),
-  toggleQueue: () => set((s) => ({ isQueueOpen: !s.isQueueOpen })),
+  theme: "obsidian",
+  setView: (view) => set((s) => pushNav(s, { view })),
+  openAlbum: (albumId) => set((s) => pushNav(s, { view: "album-detail", albumId })),
+  openArtist: (artistId) => set((s) => pushNav(s, { view: "artist-detail", artistId })),
+  openGenre: (genreName) => set((s) => pushNav(s, { view: "genre-detail", genreName })),
+  openPlaylist: (playlistId) => set((s) => pushNav(s, { view: "playlist", playlistId })),
+  goBack: () => set((s) => {
+    if (s.historyIndex <= 0) return {};
+    const nextIdx = s.historyIndex - 1;
+    const entry = s.history[nextIdx];
+    return {
+      historyIndex: nextIdx,
+      activeView: entry.view,
+      selectedAlbumId: entry.albumId ?? null,
+      selectedArtistId: entry.artistId ?? null,
+      selectedPlaylistId: entry.playlistId ?? null,
+      selectedGenre: entry.genreName ?? null
+    };
+  }),
+  goForward: () => set((s) => {
+    if (s.historyIndex >= s.history.length - 1) return {};
+    const nextIdx = s.historyIndex + 1;
+    const entry = s.history[nextIdx];
+    return {
+      historyIndex: nextIdx,
+      activeView: entry.view,
+      selectedAlbumId: entry.albumId ?? null,
+      selectedArtistId: entry.artistId ?? null,
+      selectedPlaylistId: entry.playlistId ?? null,
+      selectedGenre: entry.genreName ?? null
+    };
+  }),
+  toggleQueue: () => set((s) => ({ rightPanel: s.rightPanel === "queue" ? "none" : "queue" })),
+  toggleLyrics: () => set((s) => ({ rightPanel: s.rightPanel === "lyrics" ? "none" : "lyrics" })),
+  closeRightPanel: () => set({ rightPanel: "none" }),
   toggleEq: () => set((s) => ({ isEqOpen: !s.isEqOpen })),
-  toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen }))
+  toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen })),
+  toggleTheme: () => set((s) => {
+    const next = s.theme === "obsidian" ? "midnight" : "obsidian";
+    document.documentElement.setAttribute("data-theme", next);
+    void window.vibeplay.settings.set("theme", next);
+    return { theme: next };
+  }),
+  setTheme: (theme) => {
+    document.documentElement.setAttribute("data-theme", theme);
+    set({ theme });
+  }
+}));
+function parseLyricsLines(raw) {
+  const lines = raw.split(/\r?\n/);
+  const timeRegex = /^\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\](.*)$/;
+  return lines.map((line) => {
+    const match = timeRegex.exec(line.trim());
+    if (!match) {
+      return { timeSec: null, text: line };
+    }
+    const mins = Number(match[1]);
+    const secs = Number(match[2]);
+    const ms = match[3] ? Number(match[3].padEnd(3, "0")) / 1e3 : 0;
+    return { timeSec: mins * 60 + secs + ms, text: match[4].trim() };
+  });
+}
+function LyricsPanel() {
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const positionSec = usePlayerStore((s) => s.positionSec);
+  const seek = usePlayerStore((s) => s.seek);
+  const closeRightPanel = useUiStore((s) => s.closeRightPanel);
+  const [lyrics, setLyrics] = reactExports.useState(null);
+  const [loading, setLoading] = reactExports.useState(false);
+  reactExports.useEffect(() => {
+    if (!currentTrack) {
+      setLyrics(null);
+      return;
+    }
+    setLoading(true);
+    void window.vibeplay.library.getLyrics(currentTrack.id).then((data) => {
+      setLyrics(data);
+      setLoading(false);
+    });
+  }, [currentTrack]);
+  const parsedLines = reactExports.useMemo(() => {
+    if (!lyrics?.text) return [];
+    return parseLyricsLines(lyrics.text);
+  }, [lyrics]);
+  const activeLineIdx = reactExports.useMemo(() => {
+    let active = -1;
+    for (let i = 0; i < parsedLines.length; i++) {
+      const t = parsedLines[i].timeSec;
+      if (t !== null && t <= positionSec) {
+        active = i;
+      }
+    }
+    return active;
+  }, [parsedLines, positionSec]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "lyrics-panel", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-title-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { size: 15 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Lyrics" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "lyrics-close-btn", onClick: closeRightPanel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 16 }) })
+    ] }),
+    !currentTrack ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-empty", children: "Play a song to view its offline lyrics." }) : loading ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-empty", children: "Checking embedded tags and .lrc file..." }) : !lyrics?.text ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-empty", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0, fontWeight: 600, color: "var(--text-primary)" }, children: "No lyrics found" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { style: { margin: "8px 0 0", fontSize: 12 }, children: [
+        "VibePlay checks embedded audio tags and matching ",
+        /* @__PURE__ */ jsxRuntimeExports.jsx("code", { children: ".lrc" }),
+        " files in the same folder."
+      ] })
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-body", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-track-banner", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-track-name", children: currentTrack.title }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-track-artist", children: currentTrack.artistName })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-lines", children: parsedLines.map((line, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "div",
+        {
+          className: `lyrics-line ${idx === activeLineIdx ? "active" : ""} ${line.timeSec !== null ? "clickable" : ""}`,
+          onClick: () => {
+            if (line.timeSec !== null) seek(line.timeSec);
+          },
+          children: line.text || " "
+        },
+        idx
+      )) })
+    ] })
+  ] });
+}
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor(total % 3600 / 60);
+  const secs = total % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+function formatTotalDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0m";
+  const totalMins = Math.round(seconds / 60);
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
+}
+function getArtworkUrl(hash) {
+  if (!hash) return null;
+  return `vibeplay-media://art/${hash}`;
+}
+function Artwork({ hash, alt = "Album artwork", size = 40, radius = 6 }) {
+  const src = getArtworkUrl(hash);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "div",
+    {
+      className: "artwork-box",
+      style: {
+        width: size,
+        height: size,
+        borderRadius: radius,
+        minWidth: size,
+        minHeight: size
+      },
+      children: src ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt, loading: "lazy", className: "artwork-img" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: Math.max(14, Math.round(size * 0.42)), className: "artwork-fallback" })
+    }
+  );
+}
+const useLibraryStore = create((set, get) => ({
+  tracks: [],
+  albums: [],
+  artists: [],
+  genres: [],
+  playlists: [],
+  folders: [],
+  stats: null,
+  scanProgress: {
+    status: "idle",
+    totalFiles: 0,
+    processedFiles: 0,
+    addedCount: 0,
+    updatedCount: 0,
+    missingCount: 0
+  },
+  searchQuery: "",
+  searchResults: null,
+  isLoading: true,
+  loadLibrary: async () => {
+    set({ isLoading: true });
+    const [tracks, albums, artists, genres, playlists, folders, stats] = await Promise.all([
+      window.vibeplay.library.getTracks(),
+      window.vibeplay.library.getAlbums(),
+      window.vibeplay.library.getArtists(),
+      window.vibeplay.library.getGenres(),
+      window.vibeplay.playlists.list(),
+      window.vibeplay.folders.list(),
+      window.vibeplay.library.getStats()
+    ]);
+    set({ tracks, albums, artists, genres, playlists, folders, stats, isLoading: false });
+    return tracks;
+  },
+  refreshPlaylists: async () => {
+    const playlists = await window.vibeplay.playlists.list();
+    set({ playlists });
+  },
+  refreshFolders: async () => {
+    const folders = await window.vibeplay.folders.list();
+    set({ folders });
+  },
+  setSearchQuery: async (query) => {
+    set({ searchQuery: query });
+    const trimmed = query.trim();
+    if (!trimmed) {
+      set({ searchResults: null });
+      return;
+    }
+    const results = await window.vibeplay.library.search(trimmed);
+    set({ searchResults: results });
+  },
+  toggleFavorite: async (trackId) => {
+    const nextFav = await window.vibeplay.library.toggleFavorite(trackId);
+    set((state) => ({
+      tracks: state.tracks.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t),
+      searchResults: state.searchResults ? state.searchResults.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t) : null
+    }));
+  },
+  addFolderViaDialog: async () => {
+    const added = await window.vibeplay.folders.addViaDialog();
+    if (added) {
+      await get().refreshFolders();
+    }
+  },
+  removeFolder: async (folderId) => {
+    await window.vibeplay.folders.remove(folderId);
+    await get().loadLibrary();
+  },
+  scanAll: async () => {
+    await window.vibeplay.library.scanAll();
+  },
+  purgeMissing: async () => {
+    await window.vibeplay.library.purgeMissing();
+    await get().loadLibrary();
+  },
+  setScanProgress: (progress) => set({ scanProgress: progress })
 }));
 function EqualizerPopover() {
   const eqPreset = usePlayerStore((s) => s.eqPreset);
@@ -8271,10 +8553,11 @@ function PlayerBar() {
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const tracks = useLibraryStore((s) => s.tracks);
-  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const rightPanel = useUiStore((s) => s.rightPanel);
   const isEqOpen = useUiStore((s) => s.isEqOpen);
   const isVisualizerOpen = useUiStore((s) => s.isVisualizerOpen);
   const toggleQueue = useUiStore((s) => s.toggleQueue);
+  const toggleLyrics = useUiStore((s) => s.toggleLyrics);
   const toggleEq = useUiStore((s) => s.toggleEq);
   const toggleVisualizer = useUiStore((s) => s.toggleVisualizer);
   const liveTrack = currentTrack ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack : null;
@@ -8397,7 +8680,17 @@ function PlayerBar() {
           "button",
           {
             type: "button",
-            className: `player-icon-btn ${isQueueOpen ? "active" : ""}`,
+            className: `player-icon-btn ${rightPanel === "lyrics" ? "active" : ""}`,
+            title: "Lyrics",
+            onClick: toggleLyrics,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(FileText, { size: 16 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: `player-icon-btn ${rightPanel === "queue" ? "active" : ""}`,
             title: "Up Next Queue",
             onClick: toggleQueue,
             children: /* @__PURE__ */ jsxRuntimeExports.jsx(ListMusic, { size: 16 })
@@ -8435,46 +8728,96 @@ function PlayerBar() {
 function QueueDrawer() {
   const queue = usePlayerStore((s) => s.queue);
   const queueIndex = usePlayerStore((s) => s.queueIndex);
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
   const playQueueIndex = usePlayerStore((s) => s.playQueueIndex);
   const removeFromQueue = usePlayerStore((s) => s.removeFromQueue);
-  const toggleQueue = useUiStore((s) => s.toggleQueue);
+  const reorderQueue = usePlayerStore((s) => s.reorderQueue);
+  const closeRightPanel = useUiStore((s) => s.closeRightPanel);
+  const [dragIndex, setDragIndex] = reactExports.useState(null);
+  const upcomingCount = Math.max(0, queue.length - Math.max(0, queueIndex + 1));
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "queue-drawer", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-header", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
-        "Up Next (",
-        queue.length,
-        ")"
-      ] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "queue-close-btn", onClick: toggleQueue, children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 16 }) })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Play Queue" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "queue-close-btn", onClick: closeRightPanel, children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 16 }) })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-list", children: queue.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-empty", children: "Queue is empty" }) : queue.map((track, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "div",
-      {
-        className: `queue-item ${idx === queueIndex ? "active" : ""}`,
-        onClick: () => void playQueueIndex(idx),
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 34, radius: 4 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item-meta", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-title", children: track.title }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-artist", children: track.artistName })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx(
-            "button",
-            {
-              type: "button",
-              className: "queue-remove-btn",
-              title: "Remove from queue",
-              onClick: (e) => {
-                e.stopPropagation();
-                removeFromQueue(idx);
-              },
-              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 13 })
+    currentTrack && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-section-label", children: "Now Playing" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item active", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: currentTrack.artworkHash, size: 36, radius: 5 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item-meta", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-title", children: currentTrack.title }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-artist", children: currentTrack.artistName })
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-section-label", style: { padding: "10px 14px 4px" }, children: [
+      "Upcoming Songs (",
+      upcomingCount,
+      ")"
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-list", children: queue.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-empty", children: "Queue is empty" }) : queue.map((track, idx) => {
+      const isCurrent = idx === queueIndex;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          draggable: true,
+          onDragStart: () => setDragIndex(idx),
+          onDragOver: (e) => e.preventDefault(),
+          onDrop: () => {
+            if (dragIndex !== null && dragIndex !== idx) {
+              reorderQueue(dragIndex, idx);
             }
-          )
-        ]
-      },
-      `${track.id}-${idx}`
-    )) })
+            setDragIndex(null);
+          },
+          onDragEnd: () => setDragIndex(null),
+          className: `queue-item ${isCurrent ? "active" : ""}`,
+          onClick: () => void playQueueIndex(idx),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(GripVertical, { size: 13, className: "queue-drag-handle" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 34, radius: 4 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item-meta", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-title", children: track.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-artist", children: track.artistName })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item-actions", onClick: (e) => e.stopPropagation(), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "queue-action-btn",
+                  title: "Move Up",
+                  disabled: idx === 0,
+                  onClick: () => reorderQueue(idx, idx - 1),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUp, { size: 12 })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "queue-action-btn",
+                  title: "Move Down",
+                  disabled: idx === queue.length - 1,
+                  onClick: () => reorderQueue(idx, idx + 1),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowDown, { size: 12 })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "queue-action-btn danger",
+                  title: "Remove from queue",
+                  onClick: () => removeFromQueue(idx),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 12 })
+                }
+              )
+            ] })
+          ]
+        },
+        `${track.id}-${idx}`
+      );
+    }) })
   ] });
 }
 function Sidebar() {
@@ -8502,8 +8845,27 @@ function Sidebar() {
     openPlaylist(created.id);
   };
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "sidebar", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-logo", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-logo-badge", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Disc3, { size: 20 }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-logo-text", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-brand-name", children: "VibePlay" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-brand-tag", children: "Offline Audio" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-section", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: `sidebar-item ${activeView === "home" ? "active" : ""}`,
+        onClick: () => navigate("home"),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(House, { size: 16 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Home" })
+        ]
+      }
+    ) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-section", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-heading", children: "Library" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-heading", children: "Music Library" }),
       /* @__PURE__ */ jsxRuntimeExports.jsxs(
         "button",
         {
@@ -8512,7 +8874,7 @@ function Sidebar() {
           onClick: () => navigate("tracks"),
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: 16 }),
-            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "All Tracks" })
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Songs" })
           ]
         }
       ),
@@ -8537,6 +8899,18 @@ function Sidebar() {
           children: [
             /* @__PURE__ */ jsxRuntimeExports.jsx(MicVocal, { size: 16 }),
             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Artists" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "genres" || activeView === "genre-detail" ? "active" : ""}`,
+          onClick: () => navigate("genres"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Genres" })
           ]
         }
       ),
@@ -8625,7 +8999,7 @@ function Sidebar() {
         onClick: () => navigate("settings"),
         children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Folders & Settings" })
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Settings" })
         ]
       }
     ) })
@@ -8637,6 +9011,15 @@ function TitleBar() {
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
+  const historyIndex = useUiStore((s) => s.historyIndex);
+  const historyLength = useUiStore((s) => s.history.length);
+  const goBack = useUiStore((s) => s.goBack);
+  const goForward = useUiStore((s) => s.goForward);
+  const setView = useUiStore((s) => s.setView);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
+  const theme = useUiStore((s) => s.theme);
+  const canGoBack = historyIndex > 0;
+  const canGoForward = historyIndex < historyLength - 1;
   reactExports.useEffect(() => {
     void window.vibeplay.window.isMaximized().then(setIsMaximized);
     const unsub = window.vibeplay.window.onMaximizedChange(setIsMaximized);
@@ -8654,9 +9037,31 @@ function TitleBar() {
   }, []);
   const isScanning = scanProgress.status === "scanning";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "titlebar", children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-brand", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(Disc3, { size: 18, className: "titlebar-icon" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "titlebar-title", children: "VibePlay" })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-nav", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "nav-circle-btn",
+          disabled: !canGoBack,
+          onClick: goBack,
+          title: "Back",
+          "aria-label": "Back",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronLeft, { size: 16 })
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: "nav-circle-btn",
+          disabled: !canGoForward,
+          onClick: goForward,
+          title: "Forward",
+          "aria-label": "Forward",
+          children: /* @__PURE__ */ jsxRuntimeExports.jsx(ChevronRight, { size: 16 })
+        }
+      )
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-center", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-search", children: [
@@ -8668,7 +9073,7 @@ function TitleBar() {
             type: "text",
             value: searchQuery,
             onChange: (e) => void setSearchQuery(e.target.value),
-            placeholder: "Search tracks, artists, albums... (Ctrl+K)",
+            placeholder: "Search songs, artists, albums, genres... (Ctrl+K)",
             className: "titlebar-search-input"
           }
         ),
@@ -8692,37 +9097,64 @@ function TitleBar() {
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-controls", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          className: "titlebar-btn",
-          "aria-label": "Minimize",
-          onClick: () => void window.vibeplay.window.minimize(),
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 15 })
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          className: "titlebar-btn",
-          "aria-label": isMaximized ? "Restore" : "Maximize",
-          onClick: () => void window.vibeplay.window.toggleMaximize(),
-          children: isMaximized ? /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { size: 13 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Square, { size: 13 })
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "button",
-        {
-          type: "button",
-          className: "titlebar-btn titlebar-btn--close",
-          "aria-label": "Close",
-          onClick: () => void window.vibeplay.window.close(),
-          children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 15 })
-        }
-      )
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-right", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-shortcuts", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "shortcut-btn",
+            title: `Switch Theme (Current: ${theme})`,
+            onClick: toggleTheme,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Palette, { size: 15 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "shortcut-btn",
+            title: "Settings & Folders",
+            onClick: () => {
+              void setSearchQuery("");
+              setView("settings");
+            },
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 15 })
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-controls", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "titlebar-btn",
+            "aria-label": "Minimize",
+            onClick: () => void window.vibeplay.window.minimize(),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Minus, { size: 15 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "titlebar-btn",
+            "aria-label": isMaximized ? "Restore" : "Maximize",
+            onClick: () => void window.vibeplay.window.toggleMaximize(),
+            children: isMaximized ? /* @__PURE__ */ jsxRuntimeExports.jsx(Copy, { size: 13 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Square, { size: 13 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "titlebar-btn titlebar-btn--close",
+            "aria-label": "Close",
+            onClick: () => void window.vibeplay.window.close(),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 15 })
+          }
+        )
+      ] })
     ] })
   ] });
 }
@@ -11651,6 +12083,275 @@ function ArtistsView() {
     )) }) })
   ] });
 }
+function GenreDetailView({ genreName }) {
+  const [tracks, setTracks] = reactExports.useState([]);
+  const setView = useUiStore((s) => s.setView);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  reactExports.useEffect(() => {
+    void window.vibeplay.library.getGenreDetail(genreName).then((res) => setTracks(res.tracks));
+  }, [genreName]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "back-btn", onClick: () => setView("genres"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 14 }),
+          " Genres"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: genreName }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+          tracks.length,
+          " tracks"
+        ] })
+      ] }),
+      tracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "primary-btn",
+          onClick: () => void playTrack(tracks[0], tracks),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+            " Play All"
+          ]
+        }
+      ) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks })
+  ] });
+}
+function GenresView() {
+  const genres = useLibraryStore((s) => s.genres);
+  const openGenre = useUiStore((s) => s.openGenre);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Genres" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+        genres.length,
+        " genres in your library"
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid-scroll", children: genres.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", padding: "24px 0" }, children: "No genres yet. Import your music folders in Settings." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "genre-grid", children: genres.map((genre) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "genre-card",
+        onClick: () => openGenre(genre.name),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "genre-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Tag, { size: 18 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "genre-name", children: genre.name }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "genre-meta", children: [
+            genre.trackCount,
+            " tracks • ",
+            formatTotalDuration(genre.totalDurationSec)
+          ] })
+        ]
+      },
+      genre.name
+    )) }) })
+  ] });
+}
+function getGreeting() {
+  const hour = (/* @__PURE__ */ new Date()).getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+function HomeView() {
+  const tracks = useLibraryStore((s) => s.tracks);
+  const albums = useLibraryStore((s) => s.albums);
+  const artists = useLibraryStore((s) => s.artists);
+  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const setView = useUiStore((s) => s.setView);
+  const openAlbum = useUiStore((s) => s.openAlbum);
+  const openArtist = useUiStore((s) => s.openArtist);
+  const recentlyPlayed = reactExports.useMemo(
+    () => tracks.filter((t) => t.lastPlayedAt !== null).sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)).slice(0, 8),
+    [tracks]
+  );
+  const recentlyAdded = reactExports.useMemo(
+    () => [...tracks].sort((a, b) => b.dateAdded - a.dateAdded).slice(0, 8),
+    [tracks]
+  );
+  const favoriteSongs = reactExports.useMemo(
+    () => tracks.filter((t) => t.isFavorite).slice(0, 6),
+    [tracks]
+  );
+  const featuredAlbums = reactExports.useMemo(() => albums.slice(0, 6), [albums]);
+  const featuredArtists = reactExports.useMemo(() => artists.slice(0, 6), [artists]);
+  const handleShufflePlayAll = () => {
+    if (tracks.length === 0) return;
+    const randomTrack = tracks[Math.floor(Math.random() * tracks.length)];
+    void playTrack(randomTrack, tracks);
+  };
+  if (tracks.length === 0) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-empty-state", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-empty-icon", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: 36 }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "home-empty-title", children: "Welcome to VibePlay" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "home-empty-desc", children: "Your private, 100% offline desktop music player. Import a local folder of MP3, FLAC, WAV, OGG, or M4A files to build your library." }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-empty-actions", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "primary-btn", onClick: () => void addFolderViaDialog(), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 16 }),
+          " Import Music Folder"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "secondary-btn", onClick: () => setView("settings"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 15 }),
+          " Open Settings"
+        ] })
+      ] })
+    ] }) });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-container", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-scroll", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-hero", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "home-hero-title", children: getGreeting() }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "home-hero-subtitle", children: [
+          tracks.length,
+          " songs • ",
+          albums.length,
+          " albums • ",
+          artists.length,
+          " artists ready offline"
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: "primary-btn",
+            onClick: () => void playTrack(tracks[0], tracks),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+              " Play Library"
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "secondary-btn", onClick: handleShufflePlayAll, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Shuffle, { size: 15 }),
+          " Surprise Me"
+        ] })
+      ] })
+    ] }),
+    recentlyPlayed.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-section-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "home-section-title", children: "Recently Played" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "home-see-all", onClick: () => setView("recent"), children: "See all" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-card-row", children: recentlyPlayed.map((track) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "album-card",
+          onClick: () => void playTrack(track, recentlyPlayed),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 142, radius: 8 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: track.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-sub", children: track.artistName })
+            ] })
+          ]
+        },
+        track.id
+      )) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-section-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "home-section-title", children: "Recently Added" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "home-see-all", onClick: () => setView("tracks"), children: "See all songs" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-card-row", children: recentlyAdded.map((track) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "album-card",
+          onClick: () => void playTrack(track, recentlyAdded),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 142, radius: 8 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: track.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-sub", children: track.artistName })
+            ] })
+          ]
+        },
+        track.id
+      )) })
+    ] }),
+    favoriteSongs.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-section-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "home-section-title", children: "Favorite Songs" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "home-see-all", onClick: () => setView("favorites"), children: "See all" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-fav-grid", children: favoriteSongs.map((track) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "home-fav-row",
+          onClick: () => void playTrack(track, favoriteSongs),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 42, radius: 6 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-fav-meta", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: track.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-sub", children: track.artistName })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 14, className: "home-fav-heart", fill: "currentColor" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "home-fav-dur", children: formatDuration(track.durationSec) })
+          ]
+        },
+        track.id
+      )) })
+    ] }),
+    featuredAlbums.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-section-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "home-section-title", children: "Albums" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "home-see-all", onClick: () => setView("albums"), children: "See all" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "home-card-row", children: featuredAlbums.map((album) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "album-card",
+          onClick: () => openAlbum(album.id),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: album.artworkHash, size: 142, radius: 8 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: album.title }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-sub", children: album.artistName })
+            ] })
+          ]
+        },
+        album.id
+      )) })
+    ] }),
+    featuredArtists.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "home-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "home-section-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "home-section-title", children: "Artists" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "home-see-all", onClick: () => setView("artists"), children: "See all" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "artist-list", children: featuredArtists.map((artist) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "artist-card",
+          onClick: () => openArtist(artist.id),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "artist-avatar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(MicVocal, { size: 18 }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { minWidth: 0 }, children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: artist.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "album-card-sub", children: [
+                artist.albumCount,
+                " albums • ",
+                artist.trackCount,
+                " tracks"
+              ] })
+            ] })
+          ]
+        },
+        artist.id
+      )) })
+    ] })
+  ] }) });
+}
 function PlaylistDetailView({ playlistId }) {
   const [playlist, setPlaylist] = reactExports.useState(null);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
@@ -11804,7 +12505,9 @@ function App() {
   const selectedAlbumId = useUiStore((s) => s.selectedAlbumId);
   const selectedArtistId = useUiStore((s) => s.selectedArtistId);
   const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
-  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const selectedGenre = useUiStore((s) => s.selectedGenre);
+  const rightPanel = useUiStore((s) => s.rightPanel);
+  const setTheme = useUiStore((s) => s.setTheme);
   const tracks = useLibraryStore((s) => s.tracks);
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const searchResults = useLibraryStore((s) => s.searchResults);
@@ -11819,6 +12522,11 @@ function App() {
   const positionSec = usePlayerStore((s) => s.positionSec);
   reactExports.useEffect(() => {
     let mounted = true;
+    void window.vibeplay.settings.getAll().then((settings) => {
+      if (mounted && (settings.theme === "obsidian" || settings.theme === "midnight")) {
+        setTheme(settings.theme);
+      }
+    });
     void loadLibrary().then((loadedTracks) => {
       if (mounted) {
         void hydratePlayer(loadedTracks);
@@ -11835,7 +12543,7 @@ function App() {
       unsubProgress();
       unsubUpdated();
     };
-  }, [hydratePlayer, loadLibrary, setScanProgress]);
+  }, [hydratePlayer, loadLibrary, setScanProgress, setTheme]);
   reactExports.useEffect(() => {
     const onKeyDown = (e) => {
       const target = e.target;
@@ -11874,6 +12582,7 @@ function App() {
         /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks: searchResults, emptyMessage: "No matching tracks found." })
       ] });
     }
+    if (activeView === "home") return /* @__PURE__ */ jsxRuntimeExports.jsx(HomeView, {});
     if (activeView === "albums") return /* @__PURE__ */ jsxRuntimeExports.jsx(AlbumsView, {});
     if (activeView === "album-detail" && selectedAlbumId !== null) {
       return /* @__PURE__ */ jsxRuntimeExports.jsx(AlbumDetailView, { albumId: selectedAlbumId });
@@ -11881,6 +12590,10 @@ function App() {
     if (activeView === "artists") return /* @__PURE__ */ jsxRuntimeExports.jsx(ArtistsView, {});
     if (activeView === "artist-detail" && selectedArtistId !== null) {
       return /* @__PURE__ */ jsxRuntimeExports.jsx(ArtistDetailView, { artistId: selectedArtistId });
+    }
+    if (activeView === "genres") return /* @__PURE__ */ jsxRuntimeExports.jsx(GenresView, {});
+    if (activeView === "genre-detail" && selectedGenre !== null) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(GenreDetailView, { genreName: selectedGenre });
     }
     if (activeView === "playlist" && selectedPlaylistId !== null) {
       return /* @__PURE__ */ jsxRuntimeExports.jsx(PlaylistDetailView, { playlistId: selectedPlaylistId });
@@ -11913,7 +12626,7 @@ function App() {
           TrackList,
           {
             tracks: favoriteTracks,
-            emptyMessage: "No favorites yet. Click the heart icon on any track."
+            emptyMessage: "No favorites yet. Click the heart icon on any song."
           }
         )
       ] });
@@ -11933,10 +12646,10 @@ function App() {
     return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "All Tracks" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Songs" }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
             tracks.length,
-            " tracks in your offline library"
+            " songs in your offline library"
           ] })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
@@ -11972,7 +12685,8 @@ function App() {
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flex: 1, minHeight: 0 }, children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Sidebar, {}),
       /* @__PURE__ */ jsxRuntimeExports.jsx("main", { style: { flex: 1, display: "flex", minWidth: 0, minHeight: 0 }, children: renderMainContent() }),
-      isQueueOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(QueueDrawer, {})
+      rightPanel === "queue" && /* @__PURE__ */ jsxRuntimeExports.jsx(QueueDrawer, {}),
+      rightPanel === "lyrics" && /* @__PURE__ */ jsxRuntimeExports.jsx(LyricsPanel, {})
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsx(PlayerBar, {})
   ] });
