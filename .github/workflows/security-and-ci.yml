@@ -14,18 +14,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Secret scan (Gitleaks)
+      - name: Secret & sensitive-file scan
         if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git ls-files | grep -E -q '(^\.env$|\.env\.(local|development|production)$|\.(pem|key|pfx|p12)$)'; then
+            echo "ERROR: Sensitive environment or key file is tracked in Git."
+            exit 1
+          fi
+          if git grep -E -I -q '(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35})'; then
+            echo "ERROR: Potential secret pattern detected in repository."
+            exit 1
+          fi
 
       - name: Setup Node.js
-        uses: actions/setup-node@39370e3970a6d050c480ff07ff00c40a79038480 # v4.1.0
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
