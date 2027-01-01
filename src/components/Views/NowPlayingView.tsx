@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import {
+  ChevronDown,
   FileText,
   Heart,
   ListMusic,
@@ -13,6 +15,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
+import { VisualizerBar } from '@/components/PlayerBar/VisualizerBar';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
@@ -36,8 +39,35 @@ export function NowPlayingView() {
   const tracks = useLibraryStore((s) => s.tracks);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const setView = useUiStore((s) => s.setView);
+  const goBack = useUiStore((s) => s.goBack);
   const toggleLyrics = useUiStore((s) => s.toggleLyrics);
   const toggleQueue = useUiStore((s) => s.toggleQueue);
+
+  const touchStartRef = useRef<{ x: number; y: number; ignore: boolean } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const target = e.target as HTMLElement | null;
+    const isSlider = target?.tagName === 'INPUT';
+    const t = e.touches[0];
+    touchStartRef.current = { x: t.clientX, y: t.clientY, ignore: Boolean(isSlider) };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || start.ignore) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+
+    if (dy > 70 && Math.abs(dy) > Math.abs(dx)) {
+      goBack();
+    } else if (dx < -70 && Math.abs(dx) > Math.abs(dy)) {
+      void next();
+    } else if (dx > 70 && Math.abs(dx) > Math.abs(dy)) {
+      void previous();
+    }
+  };
 
   const liveTrack = currentTrack
     ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack
@@ -64,30 +94,43 @@ export function NowPlayingView() {
   }
 
   return (
-    <div className="view-container">
+    <div className="view-container" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
+      <div className="view-header" style={{ paddingBottom: 4 }}>
+        <button type="button" className="back-btn" onClick={goBack}>
+          <ChevronDown size={16} /> Minimize
+        </button>
+        <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+          Swipe left/right to skip • Swipe down to minimize
+        </span>
+      </div>
+
       <div
         className="home-scroll"
         style={{
           alignItems: 'center',
           justifyContent: 'center',
           textAlign: 'center',
-          gap: 20
+          gap: 16
         }}
       >
-        <Artwork hash={liveTrack.artworkHash} size={240} radius={16} />
+        <Artwork hash={liveTrack.artworkHash} size={220} radius={16} />
 
         <div>
-          <h1 className="view-title" style={{ fontSize: 24 }}>
+          <h1 className="view-title" style={{ fontSize: 22 }}>
             {liveTrack.title}
           </h1>
-          <p className="view-subtitle" style={{ fontSize: 15 }}>
+          <p className="view-subtitle" style={{ fontSize: 14 }}>
             {liveTrack.artistName} • {liveTrack.albumTitle}
           </p>
-          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+          <p style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 4 }}>
             {liveTrack.codec ?? 'Audio'}
             {liveTrack.bitrate ? ` • ${Math.round(liveTrack.bitrate / 1000)} kbps` : ''}
             {liveTrack.lossless ? ' • Lossless' : ''}
           </p>
+        </div>
+
+        <div style={{ width: '100%', maxWidth: 480 }}>
+          <VisualizerBar />
         </div>
 
         <div className="player-seek-row" style={{ maxWidth: 480, width: '100%' }}>
@@ -104,7 +147,7 @@ export function NowPlayingView() {
           <span className="player-time">{formatDuration(durationSec)}</span>
         </div>
 
-        <div className="player-controls" style={{ gap: 20 }}>
+        <div className="player-controls" style={{ gap: 18 }}>
           <button
             type="button"
             className={`player-icon-btn ${shuffleEnabled ? 'active' : ''}`}
@@ -119,7 +162,7 @@ export function NowPlayingView() {
           <button
             type="button"
             className="player-play-btn"
-            style={{ width: 48, height: 48 }}
+            style={{ width: 50, height: 50 }}
             onClick={() => void togglePlay()}
           >
             {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
@@ -137,7 +180,7 @@ export function NowPlayingView() {
           </button>
         </div>
 
-        <div className="view-actions">
+        <div className="view-actions" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
           <button
             type="button"
             className="secondary-btn"

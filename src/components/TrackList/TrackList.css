@@ -306,3 +306,29 @@
   font-size: 14px;
   padding: 32px;
 }
+
+@media (max-width: 780px) {
+  .tracklist-header {
+    grid-template-columns: 36px 1fr 72px 52px;
+    padding: 8px 10px;
+  }
+
+  .track-row {
+    grid-template-columns: 36px 1fr 72px 52px;
+    padding: 0 6px;
+  }
+
+  .col-album,
+  .col-genre {
+    display: none;
+  }
+
+  .col-actions {
+    opacity: 1;
+  }
+
+  .row-action-btn {
+    width: 34px;
+    height: 44px;
+  }
+}

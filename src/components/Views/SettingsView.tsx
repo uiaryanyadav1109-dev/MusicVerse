@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CopyCheck,
   DatabaseBackup,
   FolderPlus,
   HardDrive,
   RefreshCw,
+  ShieldCheck,
+  Smartphone,
   Trash2,
   Upload,
   X
@@ -39,9 +41,43 @@ export function SettingsView() {
 
   const [duplicates, setDuplicates] = useState<DuplicateGroup[] | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
+  const [storageEstimate, setStorageEstimate] = useState<{ usageMb: number; quotaMb: number } | null>(null);
+  const [isPersisted, setIsPersisted] = useState<boolean | null>(null);
   const backupFileRef = useRef<HTMLInputElement>(null);
   const folderFallbackRef = useRef<HTMLInputElement>(null);
   const multiFileFallbackRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (navigator.storage?.estimate) {
+      void navigator.storage.estimate().then((est) => {
+        setStorageEstimate({
+          usageMb: Math.round(((est.usage ?? 0) / (1024 * 1024)) * 10) / 10,
+          quotaMb: Math.round(((est.quota ?? 0) / (1024 * 1024)) * 10) / 10
+        });
+      });
+    }
+    if (navigator.storage?.persisted) {
+      void navigator.storage.persisted().then(setIsPersisted);
+    }
+  }, [stats]);
+
+  const handleRequestPersistence = async () => {
+    if (!navigator.storage?.persist) {
+      setStatusNote('Persistent storage API is not supported in this browser.');
+      return;
+    }
+    const granted = await navigator.storage.persist();
+    setIsPersisted(granted);
+    setStatusNote(
+      granted
+        ? 'Persistent storage granted by browser.'
+        : 'Browser declined persistent storage; OS may clear data under low disk space.'
+    );
+  };
+
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const isIos = /iPad|iPhone|iPod/.test(ua);
+  const isAndroid = /Android/.test(ua);
 
   const isScanning = scanProgress.status === 'scanning';
 
@@ -308,8 +344,30 @@ export function SettingsView() {
             <HardDrive size={15} />
             <span>
               Storage: <strong>Browser IndexedDB (Dexie.js) + Workbox Offline Cache</strong>
+              {storageEstimate &&
+                ` • Used: ${storageEstimate.usageMb} MB / ${storageEstimate.quotaMb} MB`}
             </span>
           </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+            <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              Persistent Storage:{' '}
+              <strong>
+                {isPersisted === null ? 'Unknown' : isPersisted ? 'Granted' : 'Best-Effort'}
+              </strong>
+            </span>
+            <button type="button" className="secondary-btn" onClick={() => void handleRequestPersistence()}>
+              <ShieldCheck size={14} /> Request Persistent Storage
+            </button>
+          </div>
+
+          {isIos && (
+            <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Note for iPhone/iPad: iOS Safari does not support directory-handle browsing. Use{' '}
+              <strong>Import Audio Files</strong> to select songs from Apple Files into MusicVault&apos;s
+              private IndexedDB storage (removing them later never deletes your original files).
+            </div>
+          )}
 
           {stats && (
             <div className="stats-grid">
@@ -338,6 +396,33 @@ export function SettingsView() {
                 Purge {stats.missingTracks} Missing Tracks
               </button>
             </div>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Smartphone size={16} />
+            <h2 className="settings-card-title">Install MusicVault App</h2>
+          </div>
+          {isIos ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              In <strong>Safari</strong>, tap the <strong>Share</strong> button at the bottom of the
+              screen, then choose <strong>Add to Home Screen</strong> to install MusicVault as a
+              standalone offline app.
+            </p>
+          ) : isAndroid ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              In <strong>Chrome</strong> or <strong>Samsung Internet</strong>, tap the browser menu
+              (<strong>⋮</strong>) and choose <strong>Install app</strong> /{' '}
+              <strong>Add to Home screen</strong>, or tap <strong>Install App</strong> in the top
+              bar.
+            </p>
+          ) : (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+              In <strong>Chrome</strong> or <strong>Microsoft Edge</strong> on Windows, click{' '}
+              <strong>Install App</strong> in the top bar or the install icon in the address bar to
+              install MusicVault as a standalone desktop PWA.
+            </p>
           )}
         </section>
       </div>

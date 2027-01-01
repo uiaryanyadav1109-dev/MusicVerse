@@ -96,3 +96,21 @@
   font-size: 13px;
   line-height: 1.5;
 }
+
+@media (max-width: 780px) {
+  .lyrics-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    min-width: 100%;
+    max-height: 78vh;
+    z-index: 85;
+    border-left: none;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
+  }
+}

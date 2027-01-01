@@ -280,6 +280,16 @@
     order: -1;
   }
 
+  .player-icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .player-play-btn {
+    width: 44px;
+    height: 44px;
+  }
+
   .player-volume {
     display: none;
   }

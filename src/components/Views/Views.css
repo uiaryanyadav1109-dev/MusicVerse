@@ -464,3 +464,38 @@
   font-size: 12px;
   color: var(--text-secondary);
 }
+
+@media (max-width: 780px) {
+  .view-header {
+    padding: 14px 16px 10px;
+    flex-wrap: wrap;
+  }
+
+  .grid-scroll,
+  .home-scroll,
+  .settings-scroll {
+    padding: 12px 16px 24px;
+  }
+
+  .album-grid,
+  .home-card-row {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .home-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .primary-btn,
+  .secondary-btn,
+  .danger-btn {
+    min-height: 44px;
+  }
+}
