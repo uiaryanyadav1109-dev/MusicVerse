@@ -1,0 +1,15 @@
+:root {
+  --bg-base: #0e0f13;
+  --bg-elevated: #15171e;
+  --bg-surface: #1c1f29;
+  --bg-hover: #252936;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --accent: #7c5cff;
+  --accent-hover: #8f74ff;
+  --danger: #ef4444;
+  --titlebar-height: 40px;
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
