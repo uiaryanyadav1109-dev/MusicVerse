@@ -9,6 +9,14 @@ import type {
   ScanProgress,
   Track
 } from '@shared/types/music';
+import { db } from '@/db/database';
+import { libraryService } from '@/services/libraryService';
+import {
+  cancelActiveScan,
+  importFileListFallback,
+  importFolderViaPicker,
+  scanDirectoryFolders
+} from '@/services/scanner';
 
 interface LibraryState {
   tracks: Track[];
@@ -29,12 +37,12 @@ interface LibraryState {
   setSearchQuery: (query: string) => Promise<void>;
   toggleFavorite: (trackId: number) => Promise<void>;
   addFolderViaDialog: () => Promise<void>;
+  importFilesFallback: (files: FileList) => Promise<void>;
   removeFolder: (folderId: number) => Promise<void>;
   scanAll: () => Promise<void>;
   scanFolder: (folderId: number) => Promise<void>;
-  cancelScan: () => Promise<void>;
+  cancelScan: () => void;
   purgeMissing: () => Promise<void>;
-  setScanProgress: (progress: ScanProgress) => void;
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
@@ -60,25 +68,25 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   loadLibrary: async () => {
     set({ isLoading: true });
     const [tracks, albums, artists, genres, playlists, folders, stats] = await Promise.all([
-      window.vibeplay.library.getTracks(),
-      window.vibeplay.library.getAlbums(),
-      window.vibeplay.library.getArtists(),
-      window.vibeplay.library.getGenres(),
-      window.vibeplay.playlists.list(),
-      window.vibeplay.folders.list(),
-      window.vibeplay.library.getStats()
+      libraryService.getTracks(),
+      libraryService.getAlbums(),
+      libraryService.getArtists(),
+      libraryService.getGenres(),
+      libraryService.getPlaylists(),
+      libraryService.getFolders(),
+      libraryService.getStats()
     ]);
     set({ tracks, albums, artists, genres, playlists, folders, stats, isLoading: false });
     return tracks;
   },
 
   refreshPlaylists: async () => {
-    const playlists = await window.vibeplay.playlists.list();
+    const playlists = await libraryService.getPlaylists();
     set({ playlists });
   },
 
   refreshFolders: async () => {
-    const folders = await window.vibeplay.folders.list();
+    const folders = await libraryService.getFolders();
     set({ folders });
   },
 
@@ -89,12 +97,12 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
       set({ searchResults: null });
       return;
     }
-    const results = await window.vibeplay.library.search(trimmed);
+    const results = await libraryService.search(trimmed);
     set({ searchResults: results });
   },
 
   toggleFavorite: async (trackId) => {
-    const nextFav = await window.vibeplay.library.toggleFavorite(trackId);
+    const nextFav = await libraryService.toggleFavorite(trackId);
     set((state) => ({
       tracks: state.tracks.map((t) => (t.id === trackId ? { ...t, isFavorite: nextFav } : t)),
       searchResults: state.searchResults
@@ -104,33 +112,39 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   },
 
   addFolderViaDialog: async () => {
-    const added = await window.vibeplay.folders.addViaDialog();
-    if (added.length > 0) {
-      await get().refreshFolders();
-    }
+    await importFolderViaPicker((progress) => set({ scanProgress: progress }));
+    await get().loadLibrary();
+  },
+
+  importFilesFallback: async (files) => {
+    await importFileListFallback(files, (progress) => set({ scanProgress: progress }));
+    await get().loadLibrary();
   },
 
   removeFolder: async (folderId) => {
-    await window.vibeplay.folders.remove(folderId);
+    await libraryService.removeFolder(folderId);
     await get().loadLibrary();
   },
 
   scanAll: async () => {
-    await window.vibeplay.library.scanAll();
-  },
-
-  scanFolder: async (folderId) => {
-    await window.vibeplay.library.scanFolder(folderId);
-  },
-
-  cancelScan: async () => {
-    await window.vibeplay.library.cancelScan();
-  },
-
-  purgeMissing: async () => {
-    await window.vibeplay.library.purgeMissing();
+    const folders = await db.folders.toArray();
+    await scanDirectoryFolders(folders, (progress) => set({ scanProgress: progress }));
     await get().loadLibrary();
   },
 
-  setScanProgress: (progress) => set({ scanProgress: progress })
+  scanFolder: async (folderId) => {
+    const folder = await db.folders.get(folderId);
+    if (!folder) return;
+    await scanDirectoryFolders([folder], (progress) => set({ scanProgress: progress }));
+    await get().loadLibrary();
+  },
+
+  cancelScan: () => {
+    cancelActiveScan();
+  },
+
+  purgeMissing: async () => {
+    await libraryService.purgeMissing();
+    await get().loadLibrary();
+  }
 }));

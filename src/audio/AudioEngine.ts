@@ -1,4 +1,5 @@
 import type { Track } from '@shared/types/music';
+import { getCachedArtworkUrl } from '@/services/artworkCache';
 import { EQ_FREQUENCIES } from './Equalizer';
 
 export interface AudioEngineCallbacks {
@@ -14,6 +15,7 @@ export interface AudioEngineCallbacks {
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private decks: [HTMLAudioElement, HTMLAudioElement];
+  private deckObjectUrls: [string | null, string | null] = [null, null];
   private sources: [MediaElementAudioSourceNode | null, MediaElementAudioSourceNode | null] = [null, null];
   private deckGains: [GainNode | null, GainNode | null] = [null, null];
   private activeDeckIndex: 0 | 1 = 0;
@@ -63,6 +65,31 @@ class AudioEngine {
 
   private get standbyIndex(): 0 | 1 {
     return this.activeDeckIndex === 0 ? 1 : 0;
+  }
+
+  private async resolveTrackUrl(track: Track, deckIndex: 0 | 1): Promise<string> {
+    let fileOrBlob: Blob | undefined = track.audioBlob;
+    if (!fileOrBlob && track.fileHandle) {
+      const perm = await track.fileHandle.queryPermission({ mode: 'read' });
+      if (perm !== 'granted') {
+        const req = await track.fileHandle.requestPermission({ mode: 'read' });
+        if (req !== 'granted') {
+          throw new Error('Read permission denied for this music folder.');
+        }
+      }
+      fileOrBlob = await track.fileHandle.getFile();
+    }
+
+    if (!fileOrBlob) {
+      throw new Error('Audio file handle is unavailable. Re-import the folder.');
+    }
+
+    if (this.deckObjectUrls[deckIndex]) {
+      URL.revokeObjectURL(this.deckObjectUrls[deckIndex]!);
+    }
+    const url = URL.createObjectURL(fileOrBlob);
+    this.deckObjectUrls[deckIndex] = url;
+    return url;
   }
 
   private ensureAudioGraph(): void {
@@ -131,7 +158,6 @@ class AudioEngine {
       this.compressor.release.setTargetAtTime(0.15, now, 0.02);
       this.normalizationGain.gain.setTargetAtTime(1.25, now, 0.02);
     } else {
-      // Bypass compression transparently
       this.compressor.threshold.setTargetAtTime(0, now, 0.02);
       this.compressor.ratio.setTargetAtTime(1, now, 0.02);
       this.normalizationGain.gain.setTargetAtTime(1, now, 0.02);
@@ -186,40 +212,29 @@ class AudioEngine {
     });
     deck.addEventListener('error', () => {
       if (index !== this.activeDeckIndex) return;
-      this.callbacks?.onError('Failed to decode or stream the selected audio file.');
+      this.callbacks?.onError('Failed to decode or play the selected local audio file.');
     });
   }
 
   private setupMediaSession(): void {
     if (!('mediaSession' in navigator)) return;
-    navigator.mediaSession.setActionHandler('play', () => {
-      void this.play();
-    });
-    navigator.mediaSession.setActionHandler('pause', () => {
-      this.pause();
-    });
-    navigator.mediaSession.setActionHandler('previoustrack', () => {
-      this.callbacks?.onMediaPrevious();
-    });
-    navigator.mediaSession.setActionHandler('nexttrack', () => {
-      this.callbacks?.onMediaNext();
-    });
+    navigator.mediaSession.setActionHandler('play', () => void this.play());
+    navigator.mediaSession.setActionHandler('pause', () => this.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', () => this.callbacks?.onMediaPrevious());
+    navigator.mediaSession.setActionHandler('nexttrack', () => this.callbacks?.onMediaNext());
     navigator.mediaSession.setActionHandler('seekto', (details) => {
-      if (details.seekTime !== undefined) {
-        this.seek(details.seekTime);
-      }
+      if (details.seekTime !== undefined) this.seek(details.seekTime);
     });
   }
 
   public updateMediaMetadata(track: Track | null): void {
     if (!('mediaSession' in navigator) || !track) return;
+    const artUrl = getCachedArtworkUrl(track.artworkHash);
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.artistName,
       album: track.albumTitle,
-      artwork: track.artworkHash
-        ? [{ src: `vibeplay-media://art/${track.artworkHash}`, sizes: '512x512', type: 'image/jpeg' }]
-        : []
+      artwork: artUrl ? [{ src: artUrl, sizes: '512x512', type: 'image/jpeg' }] : []
     });
   }
 
@@ -228,17 +243,21 @@ class AudioEngine {
     this.cancelPendingCrossfade();
     this.updateMediaMetadata(track);
 
-    const targetUrl = `vibeplay-media://track/${track.id}`;
-
-    if (this.preloadedTrackId === track.id && this.standbyDeck.src.endsWith(`/track/${track.id}`)) {
-      this.activeDeck.pause();
-      this.activeDeckIndex = this.standbyIndex;
-      this.preloadedTrackId = null;
-      this.cancelPendingCrossfade();
-    } else {
-      this.activeDeck.pause();
-      this.activeDeck.src = targetUrl;
-      this.activeDeck.load();
+    try {
+      if (this.preloadedTrackId === track.id && this.deckObjectUrls[this.standbyIndex]) {
+        this.activeDeck.pause();
+        this.activeDeckIndex = this.standbyIndex;
+        this.preloadedTrackId = null;
+        this.cancelPendingCrossfade();
+      } else {
+        this.activeDeck.pause();
+        const url = await this.resolveTrackUrl(track, this.activeDeckIndex);
+        this.activeDeck.src = url;
+        this.activeDeck.load();
+      }
+    } catch (err) {
+      this.callbacks?.onError(err instanceof Error ? err.message : 'Unable to open audio file.');
+      return;
     }
 
     this.activeDeck.playbackRate = this.playbackSpeed;
@@ -251,11 +270,8 @@ class AudioEngine {
           deck.currentTime = startPositionSec;
         }
       };
-      if (deck.readyState >= 1) {
-        applyStartPos();
-      } else {
-        deck.addEventListener('loadedmetadata', applyStartPos, { once: true });
-      }
+      if (deck.readyState >= 1) applyStartPos();
+      else deck.addEventListener('loadedmetadata', applyStartPos, { once: true });
     }
 
     if (autoPlay) {
@@ -273,13 +289,18 @@ class AudioEngine {
     const incomingIdx = this.standbyIndex;
     const incomingDeck = this.standbyDeck;
     const incomingGain = this.deckGains[incomingIdx];
-
     if (!outgoingGain || !incomingGain) return false;
 
-    if (this.preloadedTrackId !== nextTrack.id || !incomingDeck.src.endsWith(`/track/${nextTrack.id}`)) {
-      incomingDeck.src = `vibeplay-media://track/${nextTrack.id}`;
-      incomingDeck.load();
+    try {
+      if (this.preloadedTrackId !== nextTrack.id || !this.deckObjectUrls[incomingIdx]) {
+        const url = await this.resolveTrackUrl(nextTrack, incomingIdx);
+        incomingDeck.src = url;
+        incomingDeck.load();
+      }
+    } catch {
+      return false;
     }
+
     this.preloadedTrackId = null;
     incomingDeck.currentTime = 0;
     incomingDeck.playbackRate = this.playbackSpeed;
@@ -302,7 +323,6 @@ class AudioEngine {
     outgoingGain.gain.linearRampToValueAtTime(0, now + durationSec);
     incomingGain.gain.linearRampToValueAtTime(1, now + durationSec);
 
-    // Switch active deck immediately so UI/seekbar tracks the incoming song
     this.activeDeckIndex = incomingIdx;
     this.updateMediaMetadata(nextTrack);
     this.callbacks?.onCrossfadeComplete?.(nextTrack.id);
@@ -321,12 +341,17 @@ class AudioEngine {
     return this.isCrossfading;
   }
 
-  public preloadNext(trackId: number | null): void {
-    if (!trackId || this.preloadedTrackId === trackId || this.isCrossfading) return;
-    const standby = this.standbyDeck;
-    standby.src = `vibeplay-media://track/${trackId}`;
-    standby.load();
-    this.preloadedTrackId = trackId;
+  public async preloadNext(track: Track | null): Promise<void> {
+    if (!track || this.preloadedTrackId === track.id || this.isCrossfading) return;
+    try {
+      const idx = this.standbyIndex;
+      const url = await this.resolveTrackUrl(track, idx);
+      this.decks[idx].src = url;
+      this.decks[idx].load();
+      this.preloadedTrackId = track.id;
+    } catch {
+      // Ignore preload errors
+    }
   }
 
   public async play(): Promise<void> {
@@ -335,9 +360,7 @@ class AudioEngine {
     try {
       await this.activeDeck.play();
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') {
-        return;
-      }
+      if (err instanceof DOMException && err.name === 'AbortError') return;
       this.callbacks?.onError('Unable to play this audio file.');
     }
   }
@@ -350,9 +373,7 @@ class AudioEngine {
     this.cancelPendingCrossfade();
     this.decks.forEach((deck) => {
       deck.pause();
-      if (Number.isFinite(deck.duration)) {
-        deck.currentTime = 0;
-      }
+      if (Number.isFinite(deck.duration)) deck.currentTime = 0;
     });
     this.preloadedTrackId = null;
     if ('mediaSession' in navigator) {
@@ -371,16 +392,14 @@ class AudioEngine {
   public setVolume(value: number): void {
     this.volume = Math.max(0, Math.min(1, value));
     if (this.masterGain && this.ctx) {
-      const target = this.isMuted ? 0 : this.volume;
-      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime, 0.015);
     }
   }
 
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
     if (this.masterGain && this.ctx) {
-      const target = this.isMuted ? 0 : this.volume;
-      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : this.volume, this.ctx.currentTime, 0.015);
     }
   }
 
@@ -427,8 +446,8 @@ class AudioEngine {
 }
 
 declare global {
-  var __vibeplayAudioEngine: AudioEngine | undefined;
+  var __musicVaultAudioEngine: AudioEngine | undefined;
 }
 
 export const audioEngine: AudioEngine =
-  globalThis.__vibeplayAudioEngine ?? (globalThis.__vibeplayAudioEngine = new AudioEngine());
+  globalThis.__musicVaultAudioEngine ?? (globalThis.__musicVaultAudioEngine = new AudioEngine());

@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { RepeatMode, Track } from '@shared/types/music';
 import { audioEngine } from '@/audio/AudioEngine';
 import { EQ_PRESETS } from '@/audio/Equalizer';
+import { libraryService } from '@/services/libraryService';
 
 interface PlayerState {
   currentTrack: Track | null;
@@ -78,7 +79,7 @@ function shuffleWithCurrentFirst(tracks: Track[], currentId: number | null): Tra
 }
 
 function persistState(state: PlayerState): void {
-  void window.vibeplay.playerState.save({
+  void libraryService.savePlaybackState({
     currentTrackId: state.currentTrack?.id ?? null,
     queue: state.queue.map((t) => t.id),
     queueIndex: state.queueIndex,
@@ -96,9 +97,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   audioEngine.setCallbacks({
     onTimeUpdate: (pos, dur) => {
       const state = get();
-      if (pos > 0.2) {
-        consecutiveErrors = 0;
-      }
+      if (pos > 0.2) consecutiveErrors = 0;
       set({ positionSec: pos, durationSec: dur || state.currentTrack?.durationSec || 0 });
 
       if (
@@ -107,10 +106,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         (pos >= 5 || (dur > 0 && pos >= dur * 0.5))
       ) {
         playRecordedForTrackId = state.currentTrack.id;
-        void window.vibeplay.library.recordPlay(state.currentTrack.id);
+        void libraryService.recordPlay(state.currentTrack.id);
       }
 
-      // Preload next track for gapless/crossfade 8s before end
       const nextTrack =
         state.queueIndex + 1 < state.queue.length
           ? state.queue[state.queueIndex + 1]
@@ -118,11 +116,15 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
             ? state.queue[0]
             : null;
 
-      if (dur > 0 && dur - pos <= Math.max(8, state.crossfadeSec + 2) && nextTrack && (state.gaplessEnabled || state.crossfadeSec > 0)) {
-        audioEngine.preloadNext(nextTrack.id);
+      if (
+        dur > 0 &&
+        dur - pos <= Math.max(8, state.crossfadeSec + 2) &&
+        nextTrack &&
+        (state.gaplessEnabled || state.crossfadeSec > 0)
+      ) {
+        void audioEngine.preloadNext(nextTrack);
       }
 
-      // Trigger real Web Audio crossfade before track end
       if (
         state.crossfadeSec > 0 &&
         state.repeatMode !== 'one' &&
@@ -134,8 +136,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         !audioEngine.getIsCrossfading()
       ) {
         crossfadeTriggeredForTrackId = state.currentTrack.id;
-        const nextIdx =
-          state.queueIndex + 1 < state.queue.length ? state.queueIndex + 1 : 0;
+        const nextIdx = state.queueIndex + 1 < state.queue.length ? state.queueIndex + 1 : 0;
         void audioEngine.crossfadeToTrack(nextTrack, state.crossfadeSec).then((started) => {
           if (started) {
             playRecordedForTrackId = null;
@@ -168,9 +169,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     },
     onPlayStateChange: (isPlaying) => {
       set({ isPlaying });
-      if (!isPlaying) {
-        persistState(get());
-      }
+      if (!isPlaying) persistState(get());
     },
     onError: (message) => {
       const state = get();
@@ -180,12 +179,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         void state.next();
       }
     },
-    onMediaNext: () => {
-      void get().next();
-    },
-    onMediaPrevious: () => {
-      void get().previous();
-    }
+    onMediaNext: () => void get().next(),
+    onMediaPrevious: () => void get().previous()
   });
 
   return {
@@ -212,8 +207,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     hydrate: async (allTracks) => {
       const [saved, appSettings] = await Promise.all([
-        window.vibeplay.playerState.get(),
-        window.vibeplay.settings.getAll()
+        libraryService.getPlaybackState(),
+        libraryService.getAllSettings()
       ]);
 
       const byId = new Map(allTracks.map((t) => [t.id, t]));
@@ -261,10 +256,6 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         stereoBalance,
         normalizationEnabled
       });
-
-      if (currentTrack) {
-        await audioEngine.loadTrack(currentTrack, false, saved.positionSec);
-      }
     },
 
     playTrack: async (track, queueTracks) => {
@@ -332,7 +323,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       if (state.isPlaying) {
         audioEngine.pause();
       } else {
-        await audioEngine.play();
+        await audioEngine.loadTrack(state.currentTrack, true, state.positionSec);
       }
     },
 
@@ -348,9 +339,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
       let nextIdx = state.queueIndex + 1;
       if (nextIdx >= state.queue.length) {
-        if (state.repeatMode === 'all') {
-          nextIdx = 0;
-        } else {
+        if (state.repeatMode === 'all') nextIdx = 0;
+        else {
           audioEngine.pause();
           return;
         }
@@ -366,11 +356,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         return;
       }
       if (state.queue.length === 0) return;
-
       let prevIdx = state.queueIndex - 1;
-      if (prevIdx < 0) {
-        prevIdx = state.repeatMode === 'all' ? state.queue.length - 1 : 0;
-      }
+      if (prevIdx < 0) prevIdx = state.repeatMode === 'all' ? state.queue.length - 1 : 0;
       await state.playQueueIndex(prevIdx);
     },
 
@@ -441,32 +428,32 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
     setCrossfadeSec: (sec) => {
       const clamped = Math.max(0, Math.min(12, Math.round(sec)));
       set({ crossfadeSec: clamped });
-      void window.vibeplay.settings.set('crossfadeSec', clamped);
+      void libraryService.setSetting('crossfadeSec', clamped);
     },
 
     setGaplessEnabled: (enabled) => {
       set({ gaplessEnabled: enabled });
-      void window.vibeplay.settings.set('gaplessEnabled', enabled);
+      void libraryService.setSetting('gaplessEnabled', enabled);
     },
 
     setPlaybackSpeed: (speed) => {
       const clamped = Math.max(0.5, Math.min(2, Number(speed.toFixed(2))));
       audioEngine.setPlaybackSpeed(clamped);
       set({ playbackSpeed: clamped });
-      void window.vibeplay.settings.set('playbackSpeed', clamped);
+      void libraryService.setSetting('playbackSpeed', clamped);
     },
 
     setStereoBalance: (pan) => {
       const clamped = Math.max(-1, Math.min(1, Number(pan.toFixed(2))));
       audioEngine.setStereoBalance(clamped);
       set({ stereoBalance: clamped });
-      void window.vibeplay.settings.set('stereoBalance', clamped);
+      void libraryService.setSetting('stereoBalance', clamped);
     },
 
     setNormalizationEnabled: (enabled) => {
       audioEngine.setNormalization(enabled);
       set({ normalizationEnabled: enabled });
-      void window.vibeplay.settings.set('normalizationEnabled', enabled);
+      void libraryService.setSetting('normalizationEnabled', enabled);
     },
 
     setSleepTimer: (minutes) => {
@@ -489,10 +476,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
 
     addToQueue: (track) => {
       const state = get();
-      set({
-        queue: [...state.queue, track],
-        originalQueue: [...state.originalQueue, track]
-      });
+      set({ queue: [...state.queue, track], originalQueue: [...state.originalQueue, track] });
       persistState(get());
     },
 
@@ -541,13 +525,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       nextQueue.splice(toIndex, 0, moved);
 
       let nextIdx = state.queueIndex;
-      if (state.queueIndex === fromIndex) {
-        nextIdx = toIndex;
-      } else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) {
-        nextIdx -= 1;
-      } else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) {
-        nextIdx += 1;
-      }
+      if (state.queueIndex === fromIndex) nextIdx = toIndex;
+      else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) nextIdx -= 1;
+      else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) nextIdx += 1;
 
       set({ queue: nextQueue, queueIndex: nextIdx });
       persistState(get());
@@ -567,10 +547,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       persistState(get());
     },
 
-    persistNow: () => {
-      persistState(get());
-    },
-
+    persistNow: () => persistState(get()),
     clearError: () => set({ errorMessage: null })
   };
 });

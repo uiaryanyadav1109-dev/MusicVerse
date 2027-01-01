@@ -2,19 +2,22 @@ export type RepeatMode = 'off' | 'all' | 'one';
 
 export interface MusicFolder {
   id: number;
-  path: string;
+  key: string;
+  name: string;
   addedAt: number;
   lastScannedAt: number | null;
-  isEnabled: boolean;
+  dirHandle?: FileSystemDirectoryHandle;
 }
 
 export interface Track {
   id: number;
   folderId: number;
+  fileKey: string;
+  fileName: string;
+  fileSize: number;
+  mtimeMs: number;
   title: string;
-  artistId: number | null;
   artistName: string;
-  albumId: number | null;
   albumTitle: string;
   albumArtist: string | null;
   genre: string | null;
@@ -27,17 +30,19 @@ export interface Track {
   codec: string | null;
   lossless: boolean;
   artworkHash: string | null;
+  lyricsText: string | null;
   playCount: number;
   lastPlayedAt: number | null;
   isFavorite: boolean;
   dateAdded: number;
   isMissing: boolean;
+  fileHandle?: FileSystemFileHandle;
+  audioBlob?: Blob;
 }
 
 export interface Album {
-  id: number;
+  id: string;
   title: string;
-  artistId: number | null;
   artistName: string;
   year: number | null;
   artworkHash: string | null;
@@ -46,7 +51,7 @@ export interface Album {
 }
 
 export interface Artist {
-  id: number;
+  id: string;
   name: string;
   albumCount: number;
   trackCount: number;
@@ -56,37 +61,6 @@ export interface Genre {
   name: string;
   trackCount: number;
   totalDurationSec: number;
-}
-
-export interface LyricsData {
-  trackId: number;
-  text: string | null;
-  source: 'sidecar-lrc' | 'embedded' | 'none';
-}
-
-export interface ListeningStats {
-  totalPlays: number;
-  mostPlayedTracks: Track[];
-  mostPlayedArtists: Array<{ id: number; name: string; playCount: number; trackCount: number }>;
-  recentlyAddedTracks: Track[];
-}
-
-export interface DuplicateGroup {
-  key: string;
-  title: string;
-  artistName: string;
-  tracks: Track[];
-}
-
-export interface TrackMetadataUpdate {
-  trackId: number;
-  title: string;
-  artistName: string;
-  albumTitle: string;
-  albumArtist: string | null;
-  genre: string | null;
-  year: number | null;
-  trackNumber: number | null;
 }
 
 export interface Playlist {
@@ -136,13 +110,27 @@ export interface ScanProgress {
   error?: string;
 }
 
-export interface TrackQueryOptions {
-  filter?: 'all' | 'favorites' | 'recent';
-  albumId?: number;
-  artistId?: number;
-  search?: string;
-  sortBy?: 'title' | 'artist' | 'album' | 'duration' | 'dateAdded' | 'playCount';
-  sortDir?: 'asc' | 'desc';
-  limit?: number;
-  offset?: number;
+export interface ListeningStats {
+  totalPlays: number;
+  mostPlayedTracks: Track[];
+  mostPlayedArtists: Array<{ id: string; name: string; playCount: number; trackCount: number }>;
+  recentlyAddedTracks: Track[];
+}
+
+export interface DuplicateGroup {
+  key: string;
+  title: string;
+  artistName: string;
+  tracks: Track[];
+}
+
+export interface TrackMetadataUpdate {
+  trackId: number;
+  title: string;
+  artistName: string;
+  albumTitle: string;
+  albumArtist: string | null;
+  genre: string | null;
+  year: number | null;
+  trackNumber: number | null;
 }

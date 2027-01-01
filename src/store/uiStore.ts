@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { libraryService } from '@/services/libraryService';
 
 export type ActiveView =
   | 'home'
@@ -17,8 +18,8 @@ export type ActiveView =
 
 export interface NavEntry {
   view: ActiveView;
-  albumId?: number | null;
-  artistId?: number | null;
+  albumId?: string | null;
+  artistId?: string | null;
   playlistId?: number | null;
   genreName?: string | null;
 }
@@ -30,7 +31,6 @@ function applyAccentCss(hex: string): void {
   const root = document.documentElement.style;
   root.setProperty('--accent', hex);
   root.setProperty('--accent-hover', hex);
-  // Convert 6-digit hex to soft rgba(r,g,b,0.16)
   const clean = hex.replace('#', '');
   if (/^[0-9a-fA-F]{6}$/.test(clean)) {
     const r = parseInt(clean.slice(0, 2), 16);
@@ -42,8 +42,8 @@ function applyAccentCss(hex: string): void {
 
 interface UiState {
   activeView: ActiveView;
-  selectedAlbumId: number | null;
-  selectedArtistId: number | null;
+  selectedAlbumId: string | null;
+  selectedArtistId: string | null;
   selectedPlaylistId: number | null;
   selectedGenre: string | null;
   history: NavEntry[];
@@ -51,17 +51,13 @@ interface UiState {
   rightPanel: RightPanelMode;
   isEqOpen: boolean;
   isVisualizerOpen: boolean;
+  isMobileNavOpen: boolean;
   theme: ThemeMode;
   accentColor: string;
-  isMiniPlayer: boolean;
-  alwaysOnTop: boolean;
-  notificationsEnabled: boolean;
-  minimizeToTray: boolean;
-  globalShortcutsEnabled: boolean;
 
   setView: (view: ActiveView) => void;
-  openAlbum: (albumId: number) => void;
-  openArtist: (artistId: number) => void;
+  openAlbum: (albumId: string) => void;
+  openArtist: (artistId: string) => void;
   openGenre: (genreName: string) => void;
   openPlaylist: (playlistId: number) => void;
   goBack: () => void;
@@ -71,14 +67,11 @@ interface UiState {
   closeRightPanel: () => void;
   toggleEq: () => void;
   toggleVisualizer: () => void;
+  toggleMobileNav: () => void;
+  closeMobileNav: () => void;
   toggleTheme: () => void;
-  setTheme: (theme: ThemeMode) => void;
+  setTheme: (theme: ThemeMode, persist?: boolean) => void;
   setAccentColor: (hex: string, persist?: boolean) => void;
-  toggleMiniPlayer: () => Promise<void>;
-  toggleAlwaysOnTop: () => Promise<void>;
-  setNotificationsEnabled: (enabled: boolean, persist?: boolean) => void;
-  setMinimizeToTray: (enabled: boolean, persist?: boolean) => void;
-  setGlobalShortcutsEnabled: (enabled: boolean, persist?: boolean) => void;
 }
 
 function pushNav(state: UiState, entry: NavEntry): Partial<UiState> {
@@ -91,7 +84,7 @@ function pushNav(state: UiState, entry: NavEntry): Partial<UiState> {
     current.playlistId === entry.playlistId &&
     current.genreName === entry.genreName
   ) {
-    return {};
+    return { isMobileNavOpen: false };
   }
   const sliced = state.history.slice(0, state.historyIndex + 1);
   const nextHistory = [...sliced, entry];
@@ -102,11 +95,12 @@ function pushNav(state: UiState, entry: NavEntry): Partial<UiState> {
     selectedAlbumId: entry.albumId ?? null,
     selectedArtistId: entry.artistId ?? null,
     selectedPlaylistId: entry.playlistId ?? null,
-    selectedGenre: entry.genreName ?? null
+    selectedGenre: entry.genreName ?? null,
+    isMobileNavOpen: false
   };
 }
 
-export const useUiStore = create<UiState>((set, get) => ({
+export const useUiStore = create<UiState>((set) => ({
   activeView: 'home',
   selectedAlbumId: null,
   selectedArtistId: null,
@@ -117,13 +111,9 @@ export const useUiStore = create<UiState>((set, get) => ({
   rightPanel: 'none',
   isEqOpen: false,
   isVisualizerOpen: false,
+  isMobileNavOpen: false,
   theme: 'dark',
   accentColor: '#8b5cf6',
-  isMiniPlayer: false,
-  alwaysOnTop: false,
-  notificationsEnabled: true,
-  minimizeToTray: false,
-  globalShortcutsEnabled: true,
 
   setView: (view) => set((s) => pushNav(s, { view })),
   openAlbum: (albumId) => set((s) => pushNav(s, { view: 'album-detail', albumId })),
@@ -166,57 +156,27 @@ export const useUiStore = create<UiState>((set, get) => ({
   closeRightPanel: () => set({ rightPanel: 'none' }),
   toggleEq: () => set((s) => ({ isEqOpen: !s.isEqOpen })),
   toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen })),
+  toggleMobileNav: () => set((s) => ({ isMobileNavOpen: !s.isMobileNavOpen })),
+  closeMobileNav: () => set({ isMobileNavOpen: false }),
 
   toggleTheme: () =>
     set((s) => {
       const order: ThemeMode[] = ['dark', 'amoled', 'light'];
       const next = order[(order.indexOf(s.theme) + 1) % order.length];
       document.documentElement.setAttribute('data-theme', next);
-      void window.vibeplay.settings.set('theme', next);
+      void libraryService.setSetting('theme', next);
       return { theme: next };
     }),
 
-  setTheme: (theme) => {
+  setTheme: (theme, persist = true) => {
     document.documentElement.setAttribute('data-theme', theme);
-    void window.vibeplay.settings.set('theme', theme);
+    if (persist) void libraryService.setSetting('theme', theme);
     set({ theme });
   },
 
   setAccentColor: (hex, persist = true) => {
     applyAccentCss(hex);
-    if (persist) {
-      void window.vibeplay.settings.set('accentColor', hex);
-    }
+    if (persist) void libraryService.setSetting('accentColor', hex);
     set({ accentColor: hex });
-  },
-
-  toggleMiniPlayer: async () => {
-    const next = !get().isMiniPlayer;
-    await window.vibeplay.window.setMiniMode(next);
-    if (next && get().alwaysOnTop) {
-      await window.vibeplay.window.setAlwaysOnTop(true);
-    }
-    set({ isMiniPlayer: next });
-  },
-
-  toggleAlwaysOnTop: async () => {
-    const next = !get().alwaysOnTop;
-    await window.vibeplay.window.setAlwaysOnTop(next);
-    set({ alwaysOnTop: next });
-  },
-
-  setNotificationsEnabled: (enabled, persist = true) => {
-    if (persist) void window.vibeplay.settings.set('notificationsEnabled', enabled);
-    set({ notificationsEnabled: enabled });
-  },
-
-  setMinimizeToTray: (enabled, persist = true) => {
-    if (persist) void window.vibeplay.settings.set('minimizeToTray', enabled);
-    set({ minimizeToTray: enabled });
-  },
-
-  setGlobalShortcutsEnabled: (enabled, persist = true) => {
-    if (persist) void window.vibeplay.settings.set('globalShortcutsEnabled', enabled);
-    set({ globalShortcutsEnabled: enabled });
   }
 }));

@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Music } from 'lucide-react';
-import { getArtworkUrl } from '@/utils/format';
+import { getCachedArtworkUrl, resolveArtworkUrl } from '@/services/artworkCache';
 import './Artwork.css';
 
 interface ArtworkProps {
@@ -10,7 +11,24 @@ interface ArtworkProps {
 }
 
 export function Artwork({ hash, alt = 'Album artwork', size = 40, radius = 6 }: ArtworkProps) {
-  const src = getArtworkUrl(hash);
+  const [src, setSrc] = useState<string | null>(() => getCachedArtworkUrl(hash));
+
+  useEffect(() => {
+    let active = true;
+    const cached = getCachedArtworkUrl(hash);
+    if (cached) {
+      setSrc(cached);
+      return;
+    }
+    setSrc(null);
+    if (!hash) return;
+    void resolveArtworkUrl(hash).then((url) => {
+      if (active) setSrc(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [hash]);
 
   return (
     <div
