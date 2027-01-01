@@ -13,6 +13,7 @@ import type {
   TrackMetadataUpdate
 } from '@shared/types/music';
 import { db, type DbTrack } from '@/db/database';
+import { sanitizeText } from '@/utils/security';
 
 function mapTrack(row: DbTrack): Track {
   return {
@@ -288,11 +289,11 @@ export const libraryService = {
 
   async updateTrackMetadata(update: TrackMetadataUpdate): Promise<void> {
     await db.tracks.update(update.trackId, {
-      title: update.title,
-      artistName: update.artistName,
-      albumTitle: update.albumTitle,
-      albumArtist: update.albumArtist,
-      genre: update.genre,
+      title: sanitizeText(update.title, 300) || 'Untitled',
+      artistName: sanitizeText(update.artistName, 300) || 'Unknown Artist',
+      albumTitle: sanitizeText(update.albumTitle, 300) || 'Unknown Album',
+      albumArtist: sanitizeText(update.albumArtist, 300) || null,
+      genre: sanitizeText(update.genre, 120) || null,
       year: update.year,
       trackNumber: update.trackNumber
     });
@@ -356,9 +357,10 @@ export const libraryService = {
   },
 
   async createPlaylist(name: string): Promise<Playlist> {
+    const cleanName = sanitizeText(name, 120) || 'Untitled Playlist';
     const now = Date.now();
     const id = await db.playlists.add({
-      name: name.trim(),
+      name: cleanName,
       description: null,
       artworkHash: null,
       createdAt: now,
@@ -366,7 +368,7 @@ export const libraryService = {
     });
     return {
       id,
-      name: name.trim(),
+      name: cleanName,
       description: null,
       artworkHash: null,
       trackCount: 0,
@@ -377,7 +379,9 @@ export const libraryService = {
   },
 
   async renamePlaylist(playlistId: number, name: string): Promise<void> {
-    await db.playlists.update(playlistId, { name: name.trim(), updatedAt: Date.now() });
+    const cleanName = sanitizeText(name, 120);
+    if (!cleanName) return;
+    await db.playlists.update(playlistId, { name: cleanName, updatedAt: Date.now() });
   },
 
   async deletePlaylist(playlistId: number): Promise<void> {

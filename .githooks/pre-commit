@@ -1,0 +1,19 @@
+#!/bin/sh
+# Pre-commit secret & private-file guard for MusicVault
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+for FILE in $STAGED_FILES; do
+  case "$FILE" in
+    .env|.env.local|.env.development|.env.production|*.pem|*.key|*.pfx|*.p12)
+      echo "ERROR: Refusing to commit sensitive file: $FILE"
+      exit 1
+      ;;
+  esac
+done
+
+if git diff --cached -U0 | grep -E -q '(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35})'; then
+  echo "ERROR: Potential secret pattern detected in staged diff. Commit aborted."
+  exit 1
+fi
+
+exit 0

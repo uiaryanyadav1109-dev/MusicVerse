@@ -1,1 +1,36 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Build & coverage outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment & secret files
+.env
+.env.*
+!.env.example
+
+# Keys, certificates & local databases
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs & temporary/backup files
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+
+# OS & IDE artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

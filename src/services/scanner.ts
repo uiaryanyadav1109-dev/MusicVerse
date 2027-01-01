@@ -1,6 +1,14 @@
 import { parseBlob } from 'music-metadata';
 import type { ScanProgress } from '@shared/types/music';
 import { db, type DbFolder, type DbTrack } from '@/db/database';
+import {
+  hasValidAudioSignature,
+  MAX_COVER_BYTES,
+  MAX_LRC_FILE_BYTES,
+  MAX_SINGLE_AUDIO_FILE_BYTES,
+  sanitizeMultilineText,
+  sanitizeText
+} from '@/utils/security';
 
 const SUPPORTED_EXTS = new Set(['.mp3', '.flac', '.wav', '.ogg', '.opus', '.m4a', '.aac', '.webm']);
 const COVER_NAMES = new Set([
@@ -228,6 +236,10 @@ export async function scanDirectoryFolders(
 
       try {
         const file = await item.handle.getFile();
+        if (file.size > MAX_SINGLE_AUDIO_FILE_BYTES || !(await hasValidAudioSignature(file))) {
+          processedFiles += 1;
+          continue;
+        }
         const existing = await db.tracks.where('fileKey').equals(item.fileKey).first();
 
         if (
@@ -260,16 +272,18 @@ export async function scanDirectoryFolders(
 
         let artworkHash: string | null = null;
         const picture = common.picture?.[0];
-        if (picture && picture.data.length > 0) {
+        if (picture && picture.data.length > 0 && picture.data.length <= MAX_COVER_BYTES) {
           artworkHash = await cacheArtworkBlob(picture.data, picture.format || 'image/jpeg');
         } else if (item.coverHandle) {
           try {
             const coverFile = await item.coverHandle.getFile();
-            const coverBuf = await coverFile.arrayBuffer();
-            artworkHash = await cacheArtworkBlob(
-              new Uint8Array(coverBuf),
-              coverFile.type || 'image/jpeg'
-            );
+            if (coverFile.size <= MAX_COVER_BYTES) {
+              const coverBuf = await coverFile.arrayBuffer();
+              artworkHash = await cacheArtworkBlob(
+                new Uint8Array(coverBuf),
+                coverFile.type || 'image/jpeg'
+              );
+            }
           } catch {
             // Ignore unreadable cover
           }
@@ -279,29 +293,34 @@ export async function scanDirectoryFolders(
         if (item.lrcHandle) {
           try {
             const lrcFile = await item.lrcHandle.getFile();
-            const txt = await lrcFile.text();
-            if (txt.trim()) lyricsText = txt;
+            if (lrcFile.size <= MAX_LRC_FILE_BYTES) {
+              const txt = sanitizeMultilineText(await lrcFile.text());
+              if (txt.trim()) lyricsText = txt;
+            }
           } catch {
             // Ignore
           }
         }
         if (!lyricsText && common.lyrics?.[0]) {
           const raw = common.lyrics[0];
-          const txt = typeof raw === 'string' ? raw : raw.text;
-          if (txt?.trim()) lyricsText = txt;
+          const txt = sanitizeMultilineText(typeof raw === 'string' ? raw : raw.text);
+          if (txt.trim()) lyricsText = txt;
         }
 
         const trackData: Omit<DbTrack, 'id'> = {
           folderId,
           fileKey: item.fileKey,
-          fileName: item.fileName,
+          fileName: sanitizeText(item.fileName, 260),
           fileSize: file.size,
           mtimeMs: file.lastModified,
-          title: common.title?.trim() || getStem(item.fileName),
-          artistName: common.artist?.trim() || common.albumartist?.trim() || 'Unknown Artist',
-          albumTitle: common.album?.trim() || 'Unknown Album',
-          albumArtist: common.albumartist?.trim() || null,
-          genre: common.genre?.[0] ?? null,
+          title: sanitizeText(common.title, 300) || sanitizeText(getStem(item.fileName), 300),
+          artistName:
+            sanitizeText(common.artist, 300) ||
+            sanitizeText(common.albumartist, 300) ||
+            'Unknown Artist',
+          albumTitle: sanitizeText(common.album, 300) || 'Unknown Album',
+          albumArtist: sanitizeText(common.albumartist, 300) || null,
+          genre: sanitizeText(common.genre?.[0], 120) || null,
           trackNumber: common.track?.no ?? null,
           discNumber: common.disk?.no ?? null,
           year: common.year ?? null,
