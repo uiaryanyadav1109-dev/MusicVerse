@@ -5,6 +5,7 @@ import { TrackList } from '@/components/TrackList/TrackList';
 import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
+import { useToastStore } from '@/store/toastStore';
 import { useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
 import './Views.css';
@@ -26,8 +27,10 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
 
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
   const setView = useUiStore((s) => s.setView);
+  const openConfirm = useUiStore((s) => s.openConfirm);
   const playTrack = usePlayerStore((s) => s.playTrack);
   const playShuffled = usePlayerStore((s) => s.playShuffled);
+  const showToast = useToastStore((s) => s.showToast);
 
   const loadPlaylist = useCallback(async () => {
     const data = await libraryService.getPlaylistDetail(playlistId);
@@ -49,11 +52,19 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
     await Promise.all([loadPlaylist(), refreshPlaylists()]);
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm(`Delete playlist "${playlist?.name ?? ''}"?`)) return;
-    await libraryService.deletePlaylist(playlistId);
-    await refreshPlaylists();
-    setView('tracks');
+  const handleDelete = () => {
+    openConfirm({
+      title: 'Delete Playlist',
+      message: `Are you sure you want to delete "${playlist?.name ?? ''}"? Your music files will not be affected.`,
+      confirmLabel: 'Delete Playlist',
+      destructive: true,
+      onConfirm: async () => {
+        await libraryService.deletePlaylist(playlistId);
+        await refreshPlaylists();
+        showToast('Playlist deleted', 'info');
+        setView('tracks');
+      }
+    });
   };
 
   const handleRemoveTrack = async (trackId: number) => {

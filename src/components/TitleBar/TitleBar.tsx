@@ -5,23 +5,43 @@ import {
   Download,
   Loader2,
   Menu,
+  Moon,
   Palette,
   RefreshCw,
   Search,
   Settings,
+  Sun,
   Wifi,
   WifiOff,
   X
 } from 'lucide-react';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePwaStore } from '@/store/pwaStore';
-import { useUiStore } from '@/store/uiStore';
+import { type ActiveView, useUiStore } from '@/store/uiStore';
 import './TitleBar.css';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
+
+const VIEW_TITLES: Record<ActiveView, string> = {
+  home: 'Home',
+  tracks: 'All Songs',
+  albums: 'Albums',
+  'album-detail': 'Album',
+  artists: 'Artists',
+  'artist-detail': 'Artist',
+  genres: 'Genres',
+  'genre-detail': 'Genre',
+  favorites: 'Favorites',
+  recent: 'Recently Played',
+  stats: 'Insights',
+  'now-playing': 'Now Playing',
+  equalizer: 'Equalizer & FX',
+  playlist: 'Playlist',
+  settings: 'Settings'
+};
 
 export function TitleBar() {
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -32,6 +52,7 @@ export function TitleBar() {
   const scanProgress = useLibraryStore((s) => s.scanProgress);
   const cancelScan = useLibraryStore((s) => s.cancelScan);
 
+  const activeView = useUiStore((s) => s.activeView);
   const historyIndex = useUiStore((s) => s.historyIndex);
   const historyLength = useUiStore((s) => s.history.length);
   const goBack = useUiStore((s) => s.goBack);
@@ -40,6 +61,7 @@ export function TitleBar() {
   const toggleTheme = useUiStore((s) => s.toggleTheme);
   const toggleMobileNav = useUiStore((s) => s.toggleMobileNav);
   const theme = useUiStore((s) => s.theme);
+
   const isOnline = usePwaStore((s) => s.isOnline);
   const needRefresh = usePwaStore((s) => s.needRefresh);
   const applyUpdate = usePwaStore((s) => s.applyUpdate);
@@ -71,9 +93,7 @@ export function TitleBar() {
     if (!installPrompt) return;
     await installPrompt.prompt();
     const res = await installPrompt.userChoice;
-    if (res.outcome === 'accepted') {
-      setInstallPrompt(null);
-    }
+    if (res.outcome === 'accepted') setInstallPrompt(null);
   };
 
   const isScanning = scanProgress.status === 'scanning';
@@ -110,6 +130,9 @@ export function TitleBar() {
         >
           <ChevronRight size={16} />
         </button>
+        <span className="titlebar-breadcrumb">
+          {searchQuery.trim() ? 'Search' : VIEW_TITLES[activeView]}
+        </span>
       </div>
 
       <div className="titlebar-center">
@@ -120,10 +143,11 @@ export function TitleBar() {
             type="text"
             value={searchQuery}
             onChange={(e) => void setSearchQuery(e.target.value)}
-            placeholder="Search songs, artists, albums, genres... (Ctrl+K)"
+            placeholder="Search songs, albums, artists, playlists..."
+            aria-label="Search library"
             className="titlebar-search-input"
           />
-          {searchQuery && (
+          {searchQuery ? (
             <button
               type="button"
               className="titlebar-search-clear"
@@ -132,6 +156,8 @@ export function TitleBar() {
             >
               <X size={13} />
             </button>
+          ) : (
+            <kbd className="search-kbd">Ctrl K</kbd>
           )}
         </div>
 
@@ -139,7 +165,7 @@ export function TitleBar() {
           <div className="titlebar-scan-pill" title={scanProgress.currentFile ?? 'Scanning library...'}>
             <Loader2 size={13} className="spin" />
             <span>
-              Scanning {scanProgress.processedFiles}
+              {scanProgress.processedFiles}
               {scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : '...'}
             </span>
             <button
@@ -184,7 +210,7 @@ export function TitleBar() {
             title="Install MusicVault App"
           >
             <Download size={14} />
-            <span>Install App</span>
+            <span>Install</span>
           </button>
         )}
 
@@ -192,15 +218,17 @@ export function TitleBar() {
           <button
             type="button"
             className="shortcut-btn"
-            title={`Switch Theme (Current: ${theme})`}
+            title={`Theme: ${theme} (click to switch)`}
+            aria-label={`Switch Theme (current: ${theme})`}
             onClick={toggleTheme}
           >
-            <Palette size={15} />
+            {theme === 'light' ? <Sun size={15} /> : theme === 'amoled' ? <Moon size={15} /> : <Palette size={15} />}
           </button>
           <button
             type="button"
             className="shortcut-btn"
-            title="Settings & Folders"
+            title="Settings"
+            aria-label="Settings"
             onClick={() => {
               void setSearchQuery('');
               setView('settings');

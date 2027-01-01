@@ -14,6 +14,7 @@ import {
 import type { DuplicateGroup } from '@shared/types/music';
 import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
+import { useToastStore } from '@/store/toastStore';
 import { type ThemeMode, useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
 import './Views.css';
@@ -38,6 +39,8 @@ export function SettingsView() {
   const setTheme = useUiStore((s) => s.setTheme);
   const accentColor = useUiStore((s) => s.accentColor);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
+  const openConfirm = useUiStore((s) => s.openConfirm);
+  const showToast = useToastStore((s) => s.showToast);
 
   const [duplicates, setDuplicates] = useState<DuplicateGroup[] | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
@@ -269,9 +272,16 @@ export function SettingsView() {
                       type="button"
                       className="danger-btn"
                       onClick={() => {
-                        if (window.confirm(`Remove folder "${folder.name}" from MusicVault?`)) {
-                          void removeFolder(folder.id);
-                        }
+                        openConfirm({
+                          title: 'Remove Music Folder',
+                          message: `Remove "${folder.name}" from MusicVault's library index? Your original audio files on disk will not be deleted.`,
+                          confirmLabel: 'Remove Folder',
+                          destructive: true,
+                          onConfirm: async () => {
+                            await removeFolder(folder.id);
+                            showToast(`Removed "${folder.name}"`, 'info');
+                          }
+                        });
                       }}
                     >
                       <Trash2 size={14} /> Remove

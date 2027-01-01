@@ -1,6 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { FolderPlus, Heart, Mic2, Music, Play, Settings, Shuffle } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
+import { MediaCard } from '@/components/Cards/MediaCard';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
@@ -18,9 +19,17 @@ export function HomeView() {
   const tracks = useLibraryStore((s) => s.tracks);
   const albums = useLibraryStore((s) => s.albums);
   const artists = useLibraryStore((s) => s.artists);
+  const playlists = useLibraryStore((s) => s.playlists);
   const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
   const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
   const folderFallbackRef = useRef<HTMLInputElement>(null);
+
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const playShuffled = usePlayerStore((s) => s.playShuffled);
+  const setView = useUiStore((s) => s.setView);
+  const openAlbum = useUiStore((s) => s.openAlbum);
+  const openArtist = useUiStore((s) => s.openArtist);
+  const openPlaylist = useUiStore((s) => s.openPlaylist);
 
   const handleImport = async () => {
     if (window.showDirectoryPicker) {
@@ -34,50 +43,36 @@ export function HomeView() {
     }
   };
 
-  const playTrack = usePlayerStore((s) => s.playTrack);
-  const setView = useUiStore((s) => s.setView);
-  const openAlbum = useUiStore((s) => s.openAlbum);
-  const openArtist = useUiStore((s) => s.openArtist);
-
   const recentlyPlayed = useMemo(
     () =>
       tracks
         .filter((t) => t.lastPlayedAt !== null)
         .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0))
-        .slice(0, 8),
+        .slice(0, 6),
     [tracks]
   );
 
   const recentlyAdded = useMemo(
-    () => [...tracks].sort((a, b) => b.dateAdded - a.dateAdded).slice(0, 8),
+    () => [...tracks].sort((a, b) => b.dateAdded - a.dateAdded).slice(0, 6),
     [tracks]
   );
 
-  const favoriteSongs = useMemo(
-    () => tracks.filter((t) => t.isFavorite).slice(0, 6),
-    [tracks]
-  );
-
+  const favoriteSongs = useMemo(() => tracks.filter((t) => t.isFavorite).slice(0, 6), [tracks]);
   const featuredAlbums = useMemo(() => albums.slice(0, 6), [albums]);
   const featuredArtists = useMemo(() => artists.slice(0, 6), [artists]);
-
-  const handleShufflePlayAll = () => {
-    if (tracks.length === 0) return;
-    const randomTrack = tracks[Math.floor(Math.random() * tracks.length)];
-    void playTrack(randomTrack, tracks);
-  };
+  const featuredPlaylists = useMemo(() => playlists.slice(0, 6), [playlists]);
 
   if (tracks.length === 0) {
     return (
-      <div className="view-container">
+      <div className="view-container view-animate">
         <div className="home-empty-state">
           <div className="home-empty-icon">
             <Music size={36} />
           </div>
-          <h1 className="home-empty-title">Welcome to VibePlay</h1>
+          <h1 className="home-empty-title">Welcome to MusicVault</h1>
           <p className="home-empty-desc">
-            Your private, 100% offline desktop music player. Import a local folder of MP3, FLAC, WAV,
-            OGG, or M4A files to build your library.
+            Your private, 100% offline music player. Import a local folder or audio files to build
+            your personal library.
           </p>
           <div className="home-empty-actions">
             <button type="button" className="primary-btn" onClick={() => void handleImport()}>
@@ -107,7 +102,7 @@ export function HomeView() {
   }
 
   return (
-    <div className="view-container">
+    <div className="view-container view-animate">
       <div className="home-scroll">
         <section className="home-hero">
           <div>
@@ -124,8 +119,8 @@ export function HomeView() {
             >
               <Play size={15} fill="currentColor" /> Play Library
             </button>
-            <button type="button" className="secondary-btn" onClick={handleShufflePlayAll}>
-              <Shuffle size={15} /> Surprise Me
+            <button type="button" className="secondary-btn" onClick={() => void playShuffled(tracks)}>
+              <Shuffle size={15} /> Shuffle All
             </button>
           </div>
         </section>
@@ -140,18 +135,14 @@ export function HomeView() {
             </div>
             <div className="home-card-row">
               {recentlyPlayed.map((track) => (
-                <button
+                <MediaCard
                   key={track.id}
-                  type="button"
-                  className="album-card"
+                  title={track.title}
+                  subtitle={track.artistName}
+                  artworkHash={track.artworkHash}
                   onClick={() => void playTrack(track, recentlyPlayed)}
-                >
-                  <Artwork hash={track.artworkHash} size={142} radius={8} />
-                  <div>
-                    <div className="album-card-title">{track.title}</div>
-                    <div className="album-card-sub">{track.artistName}</div>
-                  </div>
-                </button>
+                  onPlay={() => void playTrack(track, recentlyPlayed)}
+                />
               ))}
             </div>
           </section>
@@ -166,18 +157,14 @@ export function HomeView() {
           </div>
           <div className="home-card-row">
             {recentlyAdded.map((track) => (
-              <button
+              <MediaCard
                 key={track.id}
-                type="button"
-                className="album-card"
+                title={track.title}
+                subtitle={track.artistName}
+                artworkHash={track.artworkHash}
                 onClick={() => void playTrack(track, recentlyAdded)}
-              >
-                <Artwork hash={track.artworkHash} size={142} radius={8} />
-                <div>
-                  <div className="album-card-title">{track.title}</div>
-                  <div className="album-card-sub">{track.artistName}</div>
-                </div>
-              </button>
+                onPlay={() => void playTrack(track, recentlyAdded)}
+              />
             ))}
           </div>
         </section>
@@ -211,6 +198,25 @@ export function HomeView() {
           </section>
         )}
 
+        {featuredPlaylists.length > 0 && (
+          <section className="home-section">
+            <div className="home-section-header">
+              <h2 className="home-section-title">Playlists</h2>
+            </div>
+            <div className="home-card-row">
+              {featuredPlaylists.map((pl) => (
+                <MediaCard
+                  key={pl.id}
+                  title={pl.name}
+                  subtitle={`${pl.trackCount} songs`}
+                  artworkHash={pl.artworkHash}
+                  onClick={() => openPlaylist(pl.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
         {featuredAlbums.length > 0 && (
           <section className="home-section">
             <div className="home-section-header">
@@ -221,18 +227,19 @@ export function HomeView() {
             </div>
             <div className="home-card-row">
               {featuredAlbums.map((album) => (
-                <button
+                <MediaCard
                   key={album.id}
-                  type="button"
-                  className="album-card"
+                  title={album.title}
+                  subtitle={`${album.artistName} • ${album.trackCount} tracks`}
+                  artworkHash={album.artworkHash}
                   onClick={() => openAlbum(album.id)}
-                >
-                  <Artwork hash={album.artworkHash} size={142} radius={8} />
-                  <div>
-                    <div className="album-card-title">{album.title}</div>
-                    <div className="album-card-sub">{album.artistName}</div>
-                  </div>
-                </button>
+                  onPlay={() => {
+                    const albumTracks = tracks.filter(
+                      (t) => `${t.albumTitle}::${t.albumArtist ?? t.artistName}` === album.id
+                    );
+                    if (albumTracks.length > 0) void playTrack(albumTracks[0], albumTracks);
+                  }}
+                />
               ))}
             </div>
           </section>

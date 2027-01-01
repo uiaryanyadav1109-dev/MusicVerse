@@ -20,6 +20,7 @@ import { Artwork } from '@/components/Artwork/Artwork';
 import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
+import { useToastStore } from '@/store/toastStore';
 import { formatDuration } from '@/utils/format';
 import { MetadataModal } from './MetadataModal';
 import { SongInfoModal } from './SongInfoModal';
@@ -61,6 +62,7 @@ export function TrackList({
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
+  const showToast = useToastStore((s) => s.showToast);
 
   useEffect(() => {
     const closeMenus = () => {
@@ -131,6 +133,7 @@ export function TrackList({
   const handleAddToPlaylist = async (playlistId: number, trackId: number) => {
     await libraryService.addTrackToPlaylist(playlistId, trackId);
     await refreshPlaylists();
+    showToast('Added to playlist', 'success');
     setPlaylistMenuTrackId(null);
     setContextMenu(null);
   };
@@ -260,7 +263,10 @@ export function TrackList({
                     type="button"
                     className="row-action-btn"
                     title="Play Next"
-                    onClick={() => playNext(track)}
+                    onClick={() => {
+                      playNext(track);
+                      showToast(`Playing "${track.title}" next`, 'info');
+                    }}
                   >
                     <ListStart size={14} />
                   </button>
@@ -269,7 +275,10 @@ export function TrackList({
                     type="button"
                     className="row-action-btn"
                     title="Add to Queue"
-                    onClick={() => addToQueue(track)}
+                    onClick={() => {
+                      addToQueue(track);
+                      showToast(`Added "${track.title}" to queue`, 'info');
+                    }}
                   >
                     <PlusCircle size={14} />
                   </button>

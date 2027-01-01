@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   FileText,
@@ -12,10 +12,13 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { VisualizerBar } from '@/components/PlayerBar/VisualizerBar';
+import { resolveArtworkUrl } from '@/services/artworkCache';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
@@ -27,12 +30,16 @@ export function NowPlayingView() {
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const positionSec = usePlayerStore((s) => s.positionSec);
   const durationSec = usePlayerStore((s) => s.durationSec);
+  const volume = usePlayerStore((s) => s.volume);
+  const isMuted = usePlayerStore((s) => s.isMuted);
   const repeatMode = usePlayerStore((s) => s.repeatMode);
   const shuffleEnabled = usePlayerStore((s) => s.shuffleEnabled);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const next = usePlayerStore((s) => s.next);
   const previous = usePlayerStore((s) => s.previous);
   const seek = usePlayerStore((s) => s.seek);
+  const setVolume = usePlayerStore((s) => s.setVolume);
+  const toggleMute = usePlayerStore((s) => s.toggleMute);
   const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
 
@@ -73,6 +80,21 @@ export function NowPlayingView() {
     ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack
     : null;
 
+  const [bgArtUrl, setBgArtUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    if (!liveTrack?.artworkHash) {
+      setBgArtUrl(null);
+      return;
+    }
+    void resolveArtworkUrl(liveTrack.artworkHash).then((url) => {
+      if (active) setBgArtUrl(url);
+    });
+    return () => {
+      active = false;
+    };
+  }, [liveTrack?.artworkHash]);
+
   if (!liveTrack) {
     return (
       <div className="view-container">
@@ -94,8 +116,29 @@ export function NowPlayingView() {
   }
 
   return (
-    <div className="view-container" onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
-      <div className="view-header" style={{ paddingBottom: 4 }}>
+    <div
+      className="view-container view-animate"
+      style={{ position: 'relative' }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {bgArtUrl && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            backgroundImage: `url(${bgArtUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            filter: 'blur(64px) saturate(1.3)',
+            opacity: 0.18,
+            pointerEvents: 'none',
+            transform: 'scale(1.15)'
+          }}
+        />
+      )}
+      <div className="view-header" style={{ paddingBottom: 4, position: 'relative', zIndex: 1 }}>
         <button type="button" className="back-btn" onClick={goBack}>
           <ChevronDown size={16} /> Minimize
         </button>
@@ -178,6 +221,22 @@ export function NowPlayingView() {
           >
             {repeatMode === 'one' ? <Repeat1 size={18} /> : <Repeat size={18} />}
           </button>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', maxWidth: 220 }}>
+          <button type="button" className="player-icon-btn" onClick={toggleMute} aria-label="Toggle Mute">
+            {isMuted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </button>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={isMuted ? 0 : volume}
+            onChange={(e) => setVolume(Number(e.target.value))}
+            className="player-seek-slider"
+            aria-label="Volume"
+          />
         </div>
 
         <div className="view-actions" style={{ flexWrap: 'wrap', justifyContent: 'center' }}>

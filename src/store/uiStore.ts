@@ -29,6 +29,14 @@ export interface NavEntry {
 export type RightPanelMode = 'none' | 'queue' | 'lyrics';
 export type ThemeMode = 'dark' | 'light' | 'amoled';
 
+export interface ConfirmDialogState {
+  title: string;
+  message: string;
+  confirmLabel?: string;
+  destructive?: boolean;
+  onConfirm: () => void | Promise<void>;
+}
+
 function applyAccentCss(hex: string): void {
   const root = document.documentElement.style;
   root.setProperty('--accent', hex);
@@ -54,9 +62,11 @@ interface UiState {
   isEqOpen: boolean;
   isVisualizerOpen: boolean;
   isMobileNavOpen: boolean;
+  isSidebarCollapsed: boolean;
   isMiniPlayer: boolean;
   theme: ThemeMode;
   accentColor: string;
+  confirmDialog: ConfirmDialogState | null;
 
   setView: (view: ActiveView) => void;
   openAlbum: (albumId: string) => void;
@@ -72,7 +82,11 @@ interface UiState {
   toggleVisualizer: () => void;
   toggleMobileNav: () => void;
   closeMobileNav: () => void;
+  toggleSidebarCollapse: () => void;
+  setSidebarCollapsed: (collapsed: boolean, persist?: boolean) => void;
   toggleMiniPlayer: () => void;
+  openConfirm: (dialog: ConfirmDialogState) => void;
+  closeConfirm: () => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode, persist?: boolean) => void;
   setAccentColor: (hex: string, persist?: boolean) => void;
@@ -116,9 +130,11 @@ export const useUiStore = create<UiState>((set) => ({
   isEqOpen: false,
   isVisualizerOpen: false,
   isMobileNavOpen: false,
+  isSidebarCollapsed: false,
   isMiniPlayer: false,
   theme: 'dark',
   accentColor: '#8b5cf6',
+  confirmDialog: null,
 
   setView: (view) => set((s) => pushNav(s, { view })),
   openAlbum: (albumId) => set((s) => pushNav(s, { view: 'album-detail', albumId })),
@@ -163,7 +179,19 @@ export const useUiStore = create<UiState>((set) => ({
   toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen })),
   toggleMobileNav: () => set((s) => ({ isMobileNavOpen: !s.isMobileNavOpen })),
   closeMobileNav: () => set({ isMobileNavOpen: false }),
+  toggleSidebarCollapse: () =>
+    set((s) => {
+      const next = !s.isSidebarCollapsed;
+      void libraryService.setSetting('sidebarCollapsed', next);
+      return { isSidebarCollapsed: next };
+    }),
+  setSidebarCollapsed: (collapsed, persist = true) => {
+    if (persist) void libraryService.setSetting('sidebarCollapsed', collapsed);
+    set({ isSidebarCollapsed: collapsed });
+  },
   toggleMiniPlayer: () => set((s) => ({ isMiniPlayer: !s.isMiniPlayer })),
+  openConfirm: (confirmDialog) => set({ confirmDialog }),
+  closeConfirm: () => set({ confirmDialog: null }),
 
   toggleTheme: () =>
     set((s) => {

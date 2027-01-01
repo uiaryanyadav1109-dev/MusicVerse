@@ -1,5 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { FolderPlus, Play } from 'lucide-react';
+import { ConfirmDialog } from '@/components/Feedback/ConfirmDialog';
+import { ToastContainer } from '@/components/Feedback/ToastContainer';
 import { PwaMiniPlayer } from '@/components/MiniPlayer/PwaMiniPlayer';
 import { MobileBottomNav } from '@/components/MobileNav/MobileBottomNav';
 import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
@@ -20,6 +22,7 @@ import { HomeView } from '@/components/Views/HomeView';
 import { NowPlayingView } from '@/components/Views/NowPlayingView';
 import { PermissionBanner } from '@/components/Views/PermissionBanner';
 import { PlaylistDetailView } from '@/components/Views/PlaylistDetailView';
+import { SearchView } from '@/components/Views/SearchView';
 import { SettingsView } from '@/components/Views/SettingsView';
 import { StatsView } from '@/components/Views/StatsView';
 import { libraryService } from '@/services/libraryService';
@@ -39,10 +42,10 @@ export function App() {
   const toggleMiniPlayer = useUiStore((s) => s.toggleMiniPlayer);
   const setTheme = useUiStore((s) => s.setTheme);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
+  const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
 
   const tracks = useLibraryStore((s) => s.tracks);
   const isLoading = useLibraryStore((s) => s.isLoading);
-  const searchQuery = useLibraryStore((s) => s.searchQuery);
   const searchResults = useLibraryStore((s) => s.searchResults);
   const folders = useLibraryStore((s) => s.folders);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
@@ -66,6 +69,9 @@ export function App() {
       }
       if (typeof settings.accentColor === 'string') {
         setAccentColor(settings.accentColor, false);
+      }
+      if (typeof settings.sidebarCollapsed === 'boolean') {
+        setSidebarCollapsed(settings.sidebarCollapsed, false);
       }
     });
 
@@ -127,19 +133,7 @@ export function App() {
 
   const renderMainContent = () => {
     if (searchResults !== null) {
-      return (
-        <div className="view-container">
-          <div className="view-header">
-            <div>
-              <h1 className="view-title">Search Results</h1>
-              <p className="view-subtitle">
-                {searchResults.length} matches for &ldquo;{searchQuery}&rdquo;
-              </p>
-            </div>
-          </div>
-          <TrackList tracks={searchResults} emptyMessage="No matching tracks found." />
-        </div>
-      );
+      return <SearchView />;
     }
 
     if (isLoading) {
@@ -254,6 +248,8 @@ export function App() {
       <PlayerBar />
       <MobileBottomNav />
       {isMiniPlayer && <PwaMiniPlayer />}
+      <ConfirmDialog />
+      <ToastContainer />
     </div>
   );
 }
