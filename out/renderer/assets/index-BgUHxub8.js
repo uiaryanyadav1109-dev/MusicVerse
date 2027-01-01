@@ -1,3 +1,6 @@
+function getDefaultExportFromCjs(x) {
+  return x && x.__esModule && Object.prototype.hasOwnProperty.call(x, "default") ? x["default"] : x;
+}
 var jsxRuntime = { exports: {} };
 var reactJsxRuntime_production_min = {};
 var react = { exports: {} };
@@ -313,6 +316,7 @@ function requireJsxRuntime() {
 }
 var jsxRuntimeExports = requireJsxRuntime();
 var reactExports = requireReact();
+const React = /* @__PURE__ */ getDefaultExportFromCjs(reactExports);
 var client = {};
 var reactDom = { exports: {} };
 var reactDom_production_min = {};
@@ -7102,11 +7106,361 @@ const createLucideIcon = (iconName, iconNode) => {
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$4 = [
+const __iconNode$v = [
+  [
+    "path",
+    {
+      d: "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2",
+      key: "169zse"
+    }
+  ]
+];
+const Activity = createLucideIcon("Activity", __iconNode$v);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$u = [
+  ["path", { d: "m12 19-7-7 7-7", key: "1l729n" }],
+  ["path", { d: "M19 12H5", key: "x3x0zl" }]
+];
+const ArrowLeft = createLucideIcon("ArrowLeft", __iconNode$u);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$t = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M8 12h8", key: "1wcyev" }],
+  ["path", { d: "M12 8v8", key: "napkw2" }]
+];
+const CirclePlus = createLucideIcon("CirclePlus", __iconNode$t);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$s = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["polyline", { points: "12 6 12 12 16 14", key: "68esgv" }]
+];
+const Clock = createLucideIcon("Clock", __iconNode$s);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$r = [
   ["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2", key: "17jyea" }],
   ["path", { d: "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2", key: "zix9uf" }]
 ];
-const Copy = createLucideIcon("Copy", __iconNode$4);
+const Copy = createLucideIcon("Copy", __iconNode$r);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$q = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["path", { d: "M6 12c0-1.7.7-3.2 1.8-4.2", key: "oqkarx" }],
+  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
+  ["path", { d: "M18 12c0 1.7-.7 3.2-1.8 4.2", key: "1eah9h" }]
+];
+const Disc3 = createLucideIcon("Disc3", __iconNode$q);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$p = [
+  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
+  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }]
+];
+const Disc = createLucideIcon("Disc", __iconNode$p);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$o = [
+  ["path", { d: "M12 10v6", key: "1bos4e" }],
+  ["path", { d: "M9 13h6", key: "1uhe8q" }],
+  [
+    "path",
+    {
+      d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z",
+      key: "1kt360"
+    }
+  ]
+];
+const FolderPlus = createLucideIcon("FolderPlus", __iconNode$o);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$n = [
+  [
+    "path",
+    {
+      d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+      key: "c3ymky"
+    }
+  ]
+];
+const Heart = createLucideIcon("Heart", __iconNode$n);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$m = [
+  ["path", { d: "M21 15V6", key: "h1cx4g" }],
+  ["path", { d: "M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z", key: "8saifv" }],
+  ["path", { d: "M12 12H3", key: "18klou" }],
+  ["path", { d: "M16 6H3", key: "1wxfjs" }],
+  ["path", { d: "M12 18H3", key: "11ftsu" }]
+];
+const ListMusic = createLucideIcon("ListMusic", __iconNode$m);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$l = [
+  ["path", { d: "M11 12H3", key: "51ecnj" }],
+  ["path", { d: "M16 6H3", key: "1wxfjs" }],
+  ["path", { d: "M16 18H3", key: "12xzn7" }],
+  ["path", { d: "M18 9v6", key: "1twb98" }],
+  ["path", { d: "M21 12h-6", key: "bt1uis" }]
+];
+const ListPlus = createLucideIcon("ListPlus", __iconNode$l);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$k = [["path", { d: "M21 12a9 9 0 1 1-6.219-8.56", key: "13zald" }]];
+const LoaderCircle = createLucideIcon("LoaderCircle", __iconNode$k);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$j = [
+  [
+    "path",
+    {
+      d: "m11 7.601-5.994 8.19a1 1 0 0 0 .1 1.298l.817.818a1 1 0 0 0 1.314.087L15.09 12",
+      key: "80a601"
+    }
+  ],
+  [
+    "path",
+    {
+      d: "M16.5 21.174C15.5 20.5 14.372 20 13 20c-2.058 0-3.928 2.356-6 2-2.072-.356-2.775-3.369-1.5-4.5",
+      key: "j0ngtp"
+    }
+  ],
+  ["circle", { cx: "16", cy: "7", r: "5", key: "d08jfb" }]
+];
+const MicVocal = createLucideIcon("MicVocal", __iconNode$j);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$i = [["path", { d: "M5 12h14", key: "1ays0h" }]];
+const Minus = createLucideIcon("Minus", __iconNode$i);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$h = [
+  ["path", { d: "M9 18V5l12-2v13", key: "1jmyc2" }],
+  ["circle", { cx: "6", cy: "18", r: "3", key: "fqmcym" }],
+  ["circle", { cx: "18", cy: "16", r: "3", key: "1hluhg" }]
+];
+const Music = createLucideIcon("Music", __iconNode$h);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$g = [
+  ["rect", { x: "14", y: "4", width: "4", height: "16", rx: "1", key: "zuxfzm" }],
+  ["rect", { x: "6", y: "4", width: "4", height: "16", rx: "1", key: "1okwgv" }]
+];
+const Pause = createLucideIcon("Pause", __iconNode$g);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$f = [["polygon", { points: "6 3 20 12 6 21 6 3", key: "1oa8hb" }]];
+const Play = createLucideIcon("Play", __iconNode$f);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$e = [
+  ["path", { d: "M5 12h14", key: "1ays0h" }],
+  ["path", { d: "M12 5v14", key: "s699le" }]
+];
+const Plus = createLucideIcon("Plus", __iconNode$e);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$d = [
+  ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+  ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+  ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+  ["path", { d: "M8 16H3v5", key: "1cv678" }]
+];
+const RefreshCw = createLucideIcon("RefreshCw", __iconNode$d);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$c = [
+  ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
+  ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
+  ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
+  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }],
+  ["path", { d: "M11 10h1v4", key: "70cz1p" }]
+];
+const Repeat1 = createLucideIcon("Repeat1", __iconNode$c);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$b = [
+  ["path", { d: "m17 2 4 4-4 4", key: "nntrym" }],
+  ["path", { d: "M3 11v-1a4 4 0 0 1 4-4h14", key: "84bu3i" }],
+  ["path", { d: "m7 22-4-4 4-4", key: "1wqhfi" }],
+  ["path", { d: "M21 13v1a4 4 0 0 1-4 4H3", key: "1rx37r" }]
+];
+const Repeat = createLucideIcon("Repeat", __iconNode$b);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$a = [
+  ["circle", { cx: "11", cy: "11", r: "8", key: "4ej97u" }],
+  ["path", { d: "m21 21-4.3-4.3", key: "1qie3q" }]
+];
+const Search = createLucideIcon("Search", __iconNode$a);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$9 = [
+  [
+    "path",
+    {
+      d: "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z",
+      key: "1qme2f"
+    }
+  ],
+  ["circle", { cx: "12", cy: "12", r: "3", key: "1v7zrd" }]
+];
+const Settings = createLucideIcon("Settings", __iconNode$9);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$8 = [
+  ["path", { d: "m18 14 4 4-4 4", key: "10pe0f" }],
+  ["path", { d: "m18 2 4 4-4 4", key: "pucp1d" }],
+  ["path", { d: "M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22", key: "1ailkh" }],
+  ["path", { d: "M2 6h1.972a4 4 0 0 1 3.6 2.2", key: "km57vx" }],
+  ["path", { d: "M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45", key: "os18l9" }]
+];
+const Shuffle = createLucideIcon("Shuffle", __iconNode$8);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$7 = [
+  ["polygon", { points: "19 20 9 12 19 4 19 20", key: "o2sva" }],
+  ["line", { x1: "5", x2: "5", y1: "19", y2: "5", key: "1ocqjk" }]
+];
+const SkipBack = createLucideIcon("SkipBack", __iconNode$7);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$6 = [
+  ["polygon", { points: "5 4 15 12 5 20 5 4", key: "16p6eg" }],
+  ["line", { x1: "19", x2: "19", y1: "5", y2: "19", key: "futhcm" }]
+];
+const SkipForward = createLucideIcon("SkipForward", __iconNode$6);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$5 = [
+  ["line", { x1: "21", x2: "14", y1: "4", y2: "4", key: "obuewd" }],
+  ["line", { x1: "10", x2: "3", y1: "4", y2: "4", key: "1q6298" }],
+  ["line", { x1: "21", x2: "12", y1: "12", y2: "12", key: "1iu8h1" }],
+  ["line", { x1: "8", x2: "3", y1: "12", y2: "12", key: "ntss68" }],
+  ["line", { x1: "21", x2: "16", y1: "20", y2: "20", key: "14d8ph" }],
+  ["line", { x1: "12", x2: "3", y1: "20", y2: "20", key: "m0wm8r" }],
+  ["line", { x1: "14", x2: "14", y1: "2", y2: "6", key: "14e1ph" }],
+  ["line", { x1: "8", x2: "8", y1: "10", y2: "14", key: "1i6ji0" }],
+  ["line", { x1: "16", x2: "16", y1: "18", y2: "22", key: "1lctlv" }]
+];
+const SlidersHorizontal = createLucideIcon("SlidersHorizontal", __iconNode$5);
+/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */
+const __iconNode$4 = [
+  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+];
+const Square = createLucideIcon("Square", __iconNode$4);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7114,20 +7468,31 @@ const Copy = createLucideIcon("Copy", __iconNode$4);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$3 = [
-  ["circle", { cx: "12", cy: "12", r: "10", key: "1mglay" }],
-  ["path", { d: "M6 12c0-1.7.7-3.2 1.8-4.2", key: "oqkarx" }],
-  ["circle", { cx: "12", cy: "12", r: "2", key: "1c9p78" }],
-  ["path", { d: "M18 12c0 1.7-.7 3.2-1.8 4.2", key: "1eah9h" }]
+  ["path", { d: "M3 6h18", key: "d0wm0j" }],
+  ["path", { d: "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6", key: "4alrt4" }],
+  ["path", { d: "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2", key: "v07s0e" }],
+  ["line", { x1: "10", x2: "10", y1: "11", y2: "17", key: "1uufr5" }],
+  ["line", { x1: "14", x2: "14", y1: "11", y2: "17", key: "xtxkd" }]
 ];
-const Disc3 = createLucideIcon("Disc3", __iconNode$3);
+const Trash2 = createLucideIcon("Trash2", __iconNode$3);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
  * This source code is licensed under the ISC license.
  * See the LICENSE file in the root directory of this source tree.
  */
-const __iconNode$2 = [["path", { d: "M5 12h14", key: "1ays0h" }]];
-const Minus = createLucideIcon("Minus", __iconNode$2);
+const __iconNode$2 = [
+  [
+    "path",
+    {
+      d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+      key: "uqj9uw"
+    }
+  ],
+  ["path", { d: "M16 9a5 5 0 0 1 0 6", key: "1q6k2b" }],
+  ["path", { d: "M19.364 18.364a9 9 0 0 0 0-12.728", key: "ijwkga" }]
+];
+const Volume2 = createLucideIcon("Volume2", __iconNode$2);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7135,9 +7500,17 @@ const Minus = createLucideIcon("Minus", __iconNode$2);
  * See the LICENSE file in the root directory of this source tree.
  */
 const __iconNode$1 = [
-  ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2", key: "afitv7" }]
+  [
+    "path",
+    {
+      d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+      key: "uqj9uw"
+    }
+  ],
+  ["line", { x1: "22", x2: "16", y1: "9", y2: "15", key: "1ewh16" }],
+  ["line", { x1: "16", x2: "22", y1: "9", y2: "15", key: "5ykzw1" }]
 ];
-const Square = createLucideIcon("Square", __iconNode$1);
+const VolumeX = createLucideIcon("VolumeX", __iconNode$1);
 /**
  * @license lucide-react v0.475.0 - ISC
  *
@@ -7149,16 +7522,1175 @@ const __iconNode = [
   ["path", { d: "m6 6 12 12", key: "d8bk6v" }]
 ];
 const X = createLucideIcon("X", __iconNode);
+function formatDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const total = Math.floor(seconds);
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor(total % 3600 / 60);
+  const secs = total % 60;
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+function formatTotalDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0m";
+  const totalMins = Math.round(seconds / 60);
+  const hrs = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  return `${mins}m`;
+}
+function getArtworkUrl(hash) {
+  if (!hash) return null;
+  return `vibeplay-media://art/${hash}`;
+}
+function Artwork({ hash, alt = "Album artwork", size = 40, radius = 6 }) {
+  const src = getArtworkUrl(hash);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "div",
+    {
+      className: "artwork-box",
+      style: {
+        width: size,
+        height: size,
+        borderRadius: radius,
+        minWidth: size,
+        minHeight: size
+      },
+      children: src ? /* @__PURE__ */ jsxRuntimeExports.jsx("img", { src, alt, loading: "lazy", className: "artwork-img" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: Math.max(14, Math.round(size * 0.42)), className: "artwork-fallback" })
+    }
+  );
+}
+const createStoreImpl = (createState) => {
+  let state;
+  const listeners = /* @__PURE__ */ new Set();
+  const setState = (partial, replace) => {
+    const nextState = typeof partial === "function" ? partial(state) : partial;
+    if (!Object.is(nextState, state)) {
+      const previousState = state;
+      state = (replace != null ? replace : typeof nextState !== "object" || nextState === null) ? nextState : Object.assign({}, state, nextState);
+      listeners.forEach((listener) => listener(state, previousState));
+    }
+  };
+  const getState = () => state;
+  const getInitialState = () => initialState;
+  const subscribe = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  const api = { setState, getState, getInitialState, subscribe };
+  const initialState = state = createState(setState, getState, api);
+  return api;
+};
+const createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
+const identity = (arg) => arg;
+function useStore(api, selector = identity) {
+  const slice = React.useSyncExternalStore(
+    api.subscribe,
+    React.useCallback(() => selector(api.getState()), [api, selector]),
+    () => selector(api.getInitialState())
+  );
+  React.useDebugValue(slice);
+  return slice;
+}
+const createImpl = (createState) => {
+  const api = createStore(createState);
+  const useBoundStore = (selector) => useStore(api, selector);
+  Object.assign(useBoundStore, api);
+  return useBoundStore;
+};
+const create = ((createState) => createState ? createImpl(createState) : createImpl);
+const useLibraryStore = create((set, get) => ({
+  tracks: [],
+  albums: [],
+  artists: [],
+  playlists: [],
+  folders: [],
+  stats: null,
+  scanProgress: {
+    status: "idle",
+    totalFiles: 0,
+    processedFiles: 0,
+    addedCount: 0,
+    updatedCount: 0,
+    missingCount: 0
+  },
+  searchQuery: "",
+  searchResults: null,
+  isLoading: true,
+  loadLibrary: async () => {
+    set({ isLoading: true });
+    const [tracks, albums, artists, playlists, folders, stats] = await Promise.all([
+      window.vibeplay.library.getTracks(),
+      window.vibeplay.library.getAlbums(),
+      window.vibeplay.library.getArtists(),
+      window.vibeplay.playlists.list(),
+      window.vibeplay.folders.list(),
+      window.vibeplay.library.getStats()
+    ]);
+    set({ tracks, albums, artists, playlists, folders, stats, isLoading: false });
+    return tracks;
+  },
+  refreshPlaylists: async () => {
+    const playlists = await window.vibeplay.playlists.list();
+    set({ playlists });
+  },
+  refreshFolders: async () => {
+    const folders = await window.vibeplay.folders.list();
+    set({ folders });
+  },
+  setSearchQuery: async (query) => {
+    set({ searchQuery: query });
+    const trimmed = query.trim();
+    if (!trimmed) {
+      set({ searchResults: null });
+      return;
+    }
+    const results = await window.vibeplay.library.search(trimmed);
+    set({ searchResults: results });
+  },
+  toggleFavorite: async (trackId) => {
+    const nextFav = await window.vibeplay.library.toggleFavorite(trackId);
+    set((state) => ({
+      tracks: state.tracks.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t),
+      searchResults: state.searchResults ? state.searchResults.map((t) => t.id === trackId ? { ...t, isFavorite: nextFav } : t) : null
+    }));
+  },
+  addFolderViaDialog: async () => {
+    const added = await window.vibeplay.folders.addViaDialog();
+    if (added) {
+      await get().refreshFolders();
+    }
+  },
+  removeFolder: async (folderId) => {
+    await window.vibeplay.folders.remove(folderId);
+    await get().loadLibrary();
+  },
+  scanAll: async () => {
+    await window.vibeplay.library.scanAll();
+  },
+  purgeMissing: async () => {
+    await window.vibeplay.library.purgeMissing();
+    await get().loadLibrary();
+  },
+  setScanProgress: (progress) => set({ scanProgress: progress })
+}));
+const EQ_FREQUENCIES = [32, 64, 125, 250, 500, 1e3, 2e3, 4e3, 8e3, 16e3];
+const EQ_BAND_LABELS = ["32", "64", "125", "250", "500", "1K", "2K", "4K", "8K", "16K"];
+const EQ_PRESETS = {
+  flat: { label: "Flat", gains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+  bass_boost: { label: "Bass Boost", gains: [6, 5, 4, 2, 0, 0, 0, 0, 1, 2] },
+  rock: { label: "Rock", gains: [4, 3, 2, 0, -1, 0, 2, 3, 4, 4] },
+  pop: { label: "Pop", gains: [-1, 1, 3, 4, 3, 1, 0, 1, 2, 2] },
+  jazz: { label: "Jazz", gains: [3, 2, 1, 2, -1, -1, 0, 1, 2, 3] },
+  classical: { label: "Classical", gains: [4, 3, 2, 1, -1, 0, 1, 2, 3, 4] },
+  vocal: { label: "Vocal", gains: [-2, -2, -1, 1, 4, 5, 4, 2, 0, -1] },
+  electronic: { label: "Electronic", gains: [5, 4, 2, 0, -2, 1, 2, 3, 4, 5] }
+};
+class AudioEngine {
+  ctx = null;
+  decks;
+  sources = [null, null];
+  activeDeckIndex = 0;
+  filters = [];
+  gainNode = null;
+  analyser = null;
+  preloadedTrackId = null;
+  volume = 1;
+  isMuted = false;
+  eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  callbacks = null;
+  constructor() {
+    const deckA = new Audio();
+    const deckB = new Audio();
+    deckA.preload = "auto";
+    deckB.preload = "auto";
+    this.decks = [deckA, deckB];
+    this.bindDeckEvents(0);
+    this.bindDeckEvents(1);
+    this.setupMediaSession();
+  }
+  setCallbacks(callbacks) {
+    this.callbacks = callbacks;
+  }
+  get activeDeck() {
+    return this.decks[this.activeDeckIndex];
+  }
+  get standbyDeck() {
+    return this.decks[this.activeDeckIndex === 0 ? 1 : 0];
+  }
+  ensureAudioGraph() {
+    if (!this.ctx) {
+      this.ctx = new AudioContext();
+      this.filters = EQ_FREQUENCIES.map((freq, idx) => {
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "peaking";
+        filter.frequency.value = freq;
+        filter.Q.value = 1.4;
+        filter.gain.value = this.eqGains[idx] ?? 0;
+        return filter;
+      });
+      this.gainNode = this.ctx.createGain();
+      this.gainNode.gain.value = this.isMuted ? 0 : this.volume;
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 2048;
+      this.analyser.smoothingTimeConstant = 0.8;
+      for (let i = 0; i < this.filters.length - 1; i++) {
+        this.filters[i].connect(this.filters[i + 1]);
+      }
+      this.filters[this.filters.length - 1].connect(this.gainNode);
+      this.gainNode.connect(this.analyser);
+      this.analyser.connect(this.ctx.destination);
+    }
+    for (let i = 0; i < 2; i++) {
+      if (!this.sources[i]) {
+        const src = this.ctx.createMediaElementSource(this.decks[i]);
+        src.connect(this.filters[0]);
+        this.sources[i] = src;
+      }
+    }
+    if (this.ctx.state === "suspended") {
+      void this.ctx.resume();
+    }
+  }
+  bindDeckEvents(index) {
+    const deck = this.decks[index];
+    deck.addEventListener("timeupdate", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onTimeUpdate(deck.currentTime || 0, Number.isFinite(deck.duration) ? deck.duration : 0);
+    });
+    deck.addEventListener("loadedmetadata", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onTimeUpdate(deck.currentTime || 0, Number.isFinite(deck.duration) ? deck.duration : 0);
+    });
+    deck.addEventListener("play", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onPlayStateChange(true);
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "playing";
+      }
+    });
+    deck.addEventListener("pause", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onPlayStateChange(false);
+      if ("mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "paused";
+      }
+    });
+    deck.addEventListener("ended", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onEnded();
+    });
+    deck.addEventListener("error", () => {
+      if (index !== this.activeDeckIndex) return;
+      this.callbacks?.onError("Failed to decode or stream the selected audio file.");
+    });
+  }
+  setupMediaSession() {
+    if (!("mediaSession" in navigator)) return;
+    navigator.mediaSession.setActionHandler("play", () => {
+      void this.play();
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      this.pause();
+    });
+    navigator.mediaSession.setActionHandler("previoustrack", () => {
+      this.callbacks?.onMediaPrevious();
+    });
+    navigator.mediaSession.setActionHandler("nexttrack", () => {
+      this.callbacks?.onMediaNext();
+    });
+    navigator.mediaSession.setActionHandler("seekto", (details) => {
+      if (details.seekTime !== void 0) {
+        this.seek(details.seekTime);
+      }
+    });
+  }
+  updateMediaMetadata(track) {
+    if (!("mediaSession" in navigator) || !track) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: track.title,
+      artist: track.artistName,
+      album: track.albumTitle,
+      artwork: track.artworkHash ? [{ src: `vibeplay-media://art/${track.artworkHash}`, sizes: "512x512", type: "image/jpeg" }] : []
+    });
+  }
+  async loadTrack(track, autoPlay, startPositionSec = 0) {
+    this.ensureAudioGraph();
+    this.updateMediaMetadata(track);
+    const targetUrl = `vibeplay-media://track/${track.id}`;
+    if (this.preloadedTrackId === track.id && this.standbyDeck.src.endsWith(`/track/${track.id}`)) {
+      this.activeDeck.pause();
+      this.activeDeckIndex = this.activeDeckIndex === 0 ? 1 : 0;
+      this.preloadedTrackId = null;
+    } else {
+      this.activeDeck.pause();
+      this.activeDeck.src = targetUrl;
+      this.activeDeck.load();
+    }
+    if (startPositionSec > 0) {
+      const deck = this.activeDeck;
+      const applyStartPos = () => {
+        if (Number.isFinite(deck.duration) && startPositionSec < deck.duration) {
+          deck.currentTime = startPositionSec;
+        }
+      };
+      if (deck.readyState >= 1) {
+        applyStartPos();
+      } else {
+        deck.addEventListener("loadedmetadata", applyStartPos, { once: true });
+      }
+    }
+    if (autoPlay) {
+      await this.play();
+    }
+  }
+  preloadNext(trackId) {
+    if (!trackId || this.preloadedTrackId === trackId) return;
+    const standby = this.standbyDeck;
+    standby.src = `vibeplay-media://track/${trackId}`;
+    standby.load();
+    this.preloadedTrackId = trackId;
+  }
+  async play() {
+    this.ensureAudioGraph();
+    if (!this.activeDeck.src) return;
+    try {
+      await this.activeDeck.play();
+    } catch {
+    }
+  }
+  pause() {
+    this.activeDeck.pause();
+  }
+  seek(seconds) {
+    const deck = this.activeDeck;
+    if (!Number.isFinite(deck.duration)) return;
+    deck.currentTime = Math.max(0, Math.min(seconds, deck.duration));
+  }
+  setVolume(value) {
+    this.volume = Math.max(0, Math.min(1, value));
+    if (this.gainNode && this.ctx) {
+      const target = this.isMuted ? 0 : this.volume;
+      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+    }
+  }
+  setMuted(muted) {
+    this.isMuted = muted;
+    if (this.gainNode && this.ctx) {
+      const target = this.isMuted ? 0 : this.volume;
+      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+    }
+  }
+  setEqGains(gains) {
+    this.eqGains = gains.slice(0, 10);
+    if (this.filters.length === 10 && this.ctx) {
+      this.filters.forEach((filter, idx) => {
+        filter.gain.setTargetAtTime(this.eqGains[idx] ?? 0, this.ctx.currentTime, 0.02);
+      });
+    }
+  }
+  getFrequencyData(target) {
+    if (!this.analyser) return false;
+    this.analyser.getByteFrequencyData(target);
+    return true;
+  }
+}
+const audioEngine = new AudioEngine();
+let lastSavedAt = 0;
+let playRecordedForTrackId = null;
+function shuffleWithCurrentFirst(tracks, currentId) {
+  const copy = [...tracks];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  if (currentId !== null) {
+    const idx = copy.findIndex((t) => t.id === currentId);
+    if (idx > 0) {
+      const [item] = copy.splice(idx, 1);
+      copy.unshift(item);
+    }
+  }
+  return copy;
+}
+function persistState(state) {
+  void window.vibeplay.playerState.save({
+    currentTrackId: state.currentTrack?.id ?? null,
+    queue: state.queue.map((t) => t.id),
+    queueIndex: state.queueIndex,
+    positionSec: state.positionSec,
+    volume: state.volume,
+    isMuted: state.isMuted,
+    repeatMode: state.repeatMode,
+    shuffleEnabled: state.shuffleEnabled,
+    eqPreset: state.eqPreset,
+    eqGains: state.eqGains
+  });
+}
+const usePlayerStore = create((set, get) => {
+  audioEngine.setCallbacks({
+    onTimeUpdate: (pos, dur) => {
+      const state = get();
+      set({ positionSec: pos, durationSec: dur || state.currentTrack?.durationSec || 0 });
+      if (state.currentTrack && playRecordedForTrackId !== state.currentTrack.id && (pos >= 5 || dur > 0 && pos >= dur * 0.5)) {
+        playRecordedForTrackId = state.currentTrack.id;
+        void window.vibeplay.library.recordPlay(state.currentTrack.id);
+      }
+      if (dur > 0 && dur - pos <= 8 && state.queueIndex + 1 < state.queue.length) {
+        audioEngine.preloadNext(state.queue[state.queueIndex + 1].id);
+      }
+      const now = Date.now();
+      if (now - lastSavedAt > 5e3) {
+        lastSavedAt = now;
+        persistState(get());
+      }
+    },
+    onEnded: () => {
+      const { repeatMode, currentTrack, seek, next } = get();
+      if (repeatMode === "one" && currentTrack) {
+        playRecordedForTrackId = null;
+        seek(0);
+        void audioEngine.play();
+        return;
+      }
+      void next();
+    },
+    onPlayStateChange: (isPlaying) => {
+      set({ isPlaying });
+      if (!isPlaying) {
+        persistState(get());
+      }
+    },
+    onError: (message) => {
+      set({ errorMessage: message, isPlaying: false });
+    },
+    onMediaNext: () => {
+      void get().next();
+    },
+    onMediaPrevious: () => {
+      void get().previous();
+    }
+  });
+  return {
+    currentTrack: null,
+    queue: [],
+    originalQueue: [],
+    queueIndex: -1,
+    isPlaying: false,
+    positionSec: 0,
+    durationSec: 0,
+    volume: 1,
+    isMuted: false,
+    repeatMode: "off",
+    shuffleEnabled: false,
+    eqPreset: "flat",
+    eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    errorMessage: null,
+    hydrate: async (allTracks) => {
+      const saved = await window.vibeplay.playerState.get();
+      const byId = new Map(allTracks.map((t) => [t.id, t]));
+      const restoredQueue = saved.queue.map((id) => byId.get(id)).filter((t) => Boolean(t));
+      const currentTrack = saved.currentTrackId ? byId.get(saved.currentTrackId) ?? null : null;
+      const queueIndex = currentTrack ? Math.max(0, restoredQueue.findIndex((t) => t.id === currentTrack.id)) : -1;
+      audioEngine.setVolume(saved.volume);
+      audioEngine.setMuted(saved.isMuted);
+      audioEngine.setEqGains(saved.eqGains);
+      set({
+        currentTrack,
+        queue: restoredQueue,
+        originalQueue: restoredQueue,
+        queueIndex,
+        positionSec: saved.positionSec,
+        durationSec: currentTrack?.durationSec ?? 0,
+        volume: saved.volume,
+        isMuted: saved.isMuted,
+        repeatMode: saved.repeatMode,
+        shuffleEnabled: saved.shuffleEnabled,
+        eqPreset: saved.eqPreset,
+        eqGains: saved.eqGains
+      });
+      if (currentTrack) {
+        await audioEngine.loadTrack(currentTrack, false, saved.positionSec);
+      }
+    },
+    playTrack: async (track, queueTracks) => {
+      const state = get();
+      const baseQueue = queueTracks && queueTracks.length > 0 ? queueTracks : [track];
+      const nextQueue = state.shuffleEnabled ? shuffleWithCurrentFirst(baseQueue, track.id) : baseQueue;
+      const idx = nextQueue.findIndex((t) => t.id === track.id);
+      playRecordedForTrackId = null;
+      set({
+        currentTrack: track,
+        queue: nextQueue,
+        originalQueue: baseQueue,
+        queueIndex: idx >= 0 ? idx : 0,
+        positionSec: 0,
+        durationSec: track.durationSec,
+        errorMessage: null
+      });
+      await audioEngine.loadTrack(track, true, 0);
+      persistState(get());
+    },
+    playQueueIndex: async (index) => {
+      const state = get();
+      const target = state.queue[index];
+      if (!target) return;
+      playRecordedForTrackId = null;
+      set({
+        currentTrack: target,
+        queueIndex: index,
+        positionSec: 0,
+        durationSec: target.durationSec,
+        errorMessage: null
+      });
+      await audioEngine.loadTrack(target, true, 0);
+      persistState(get());
+    },
+    togglePlay: async () => {
+      const state = get();
+      if (!state.currentTrack) return;
+      if (state.isPlaying) {
+        audioEngine.pause();
+      } else {
+        await audioEngine.play();
+      }
+    },
+    next: async () => {
+      const state = get();
+      if (state.queue.length === 0) return;
+      let nextIdx = state.queueIndex + 1;
+      if (nextIdx >= state.queue.length) {
+        if (state.repeatMode === "all") {
+          nextIdx = 0;
+        } else {
+          audioEngine.pause();
+          return;
+        }
+      }
+      await state.playQueueIndex(nextIdx);
+    },
+    previous: async () => {
+      const state = get();
+      if (!state.currentTrack) return;
+      if (state.positionSec > 3) {
+        state.seek(0);
+        return;
+      }
+      if (state.queue.length === 0) return;
+      let prevIdx = state.queueIndex - 1;
+      if (prevIdx < 0) {
+        prevIdx = state.repeatMode === "all" ? state.queue.length - 1 : 0;
+      }
+      await state.playQueueIndex(prevIdx);
+    },
+    seek: (seconds) => {
+      audioEngine.seek(seconds);
+      set({ positionSec: seconds });
+    },
+    setVolume: (volume) => {
+      const clamped = Math.max(0, Math.min(1, volume));
+      audioEngine.setVolume(clamped);
+      if (clamped > 0 && get().isMuted) {
+        audioEngine.setMuted(false);
+        set({ volume: clamped, isMuted: false });
+      } else {
+        set({ volume: clamped });
+      }
+      persistState(get());
+    },
+    toggleMute: () => {
+      const nextMuted = !get().isMuted;
+      audioEngine.setMuted(nextMuted);
+      set({ isMuted: nextMuted });
+      persistState(get());
+    },
+    cycleRepeat: () => {
+      const order = ["off", "all", "one"];
+      const current = get().repeatMode;
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      set({ repeatMode: next });
+      persistState(get());
+    },
+    toggleShuffle: () => {
+      const state = get();
+      const nextShuffle = !state.shuffleEnabled;
+      if (nextShuffle) {
+        const shuffled = shuffleWithCurrentFirst(state.originalQueue, state.currentTrack?.id ?? null);
+        const idx = state.currentTrack ? shuffled.findIndex((t) => t.id === state.currentTrack.id) : -1;
+        set({ shuffleEnabled: true, queue: shuffled, queueIndex: idx });
+      } else {
+        const idx = state.currentTrack ? state.originalQueue.findIndex((t) => t.id === state.currentTrack.id) : -1;
+        set({ shuffleEnabled: false, queue: state.originalQueue, queueIndex: idx });
+      }
+      persistState(get());
+    },
+    setEqPreset: (presetKey) => {
+      const preset = EQ_PRESETS[presetKey];
+      if (!preset) return;
+      audioEngine.setEqGains(preset.gains);
+      set({ eqPreset: presetKey, eqGains: [...preset.gains] });
+      persistState(get());
+    },
+    setEqBand: (index, gainDb) => {
+      const nextGains = [...get().eqGains];
+      nextGains[index] = Math.max(-12, Math.min(12, gainDb));
+      audioEngine.setEqGains(nextGains);
+      set({ eqPreset: "custom", eqGains: nextGains });
+      persistState(get());
+    },
+    addToQueue: (track) => {
+      const state = get();
+      set({
+        queue: [...state.queue, track],
+        originalQueue: [...state.originalQueue, track]
+      });
+      persistState(get());
+    },
+    removeFromQueue: (index) => {
+      const state = get();
+      const nextQueue = [...state.queue];
+      nextQueue.splice(index, 1);
+      let nextIdx = state.queueIndex;
+      if (index < nextIdx) nextIdx -= 1;
+      if (index === nextIdx && nextIdx >= nextQueue.length) nextIdx = nextQueue.length - 1;
+      set({ queue: nextQueue, queueIndex: nextIdx });
+      persistState(get());
+    },
+    clearError: () => set({ errorMessage: null })
+  };
+});
+const useUiStore = create((set) => ({
+  activeView: "tracks",
+  selectedAlbumId: null,
+  selectedArtistId: null,
+  selectedPlaylistId: null,
+  isQueueOpen: false,
+  isEqOpen: false,
+  isVisualizerOpen: false,
+  setView: (activeView) => set({ activeView }),
+  openAlbum: (selectedAlbumId) => set({ activeView: "album-detail", selectedAlbumId }),
+  openArtist: (selectedArtistId) => set({ activeView: "artist-detail", selectedArtistId }),
+  openPlaylist: (selectedPlaylistId) => set({ activeView: "playlist", selectedPlaylistId }),
+  toggleQueue: () => set((s) => ({ isQueueOpen: !s.isQueueOpen })),
+  toggleEq: () => set((s) => ({ isEqOpen: !s.isEqOpen })),
+  toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen }))
+}));
+function EqualizerPopover() {
+  const eqPreset = usePlayerStore((s) => s.eqPreset);
+  const eqGains = usePlayerStore((s) => s.eqGains);
+  const setEqPreset = usePlayerStore((s) => s.setEqPreset);
+  const setEqBand = usePlayerStore((s) => s.setEqBand);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-popover", onClick: (e) => e.stopPropagation(), children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-title", children: "10-Band Equalizer" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "select",
+        {
+          value: eqPreset,
+          onChange: (e) => setEqPreset(e.target.value),
+          className: "eq-select",
+          children: [
+            Object.entries(EQ_PRESETS).map(([key, p]) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: key, children: p.label }, key)),
+            eqPreset === "custom" && /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "custom", children: "Custom" })
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "eq-bands", children: EQ_BAND_LABELS.map((label, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-band", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-db", children: eqGains[idx] > 0 ? `+${eqGains[idx]}` : eqGains[idx] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "range",
+          min: -12,
+          max: 12,
+          step: 1,
+          value: eqGains[idx] ?? 0,
+          onChange: (e) => setEqBand(idx, Number(e.target.value)),
+          className: "eq-slider",
+          "aria-label": `${label} Hz`
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-freq", children: label })
+    ] }, label)) })
+  ] });
+}
+function VisualizerBar() {
+  const canvasRef = reactExports.useRef(null);
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  reactExports.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const buffer = new Uint8Array(1024);
+    let animId = 0;
+    const draw = () => {
+      const width = canvas.width;
+      const height = canvas.height;
+      ctx.clearRect(0, 0, width, height);
+      const hasData = audioEngine.getFrequencyData(buffer);
+      const bars = 48;
+      const gap = 3;
+      const barWidth = (width - gap * (bars - 1)) / bars;
+      for (let i = 0; i < bars; i++) {
+        const val = hasData ? buffer[Math.floor(i * 220 / bars)] / 255 : 0;
+        const barH = Math.max(2, val * (height - 6));
+        const x = i * (barWidth + gap);
+        const y = height - barH;
+        ctx.fillStyle = isPlaying ? "#8f74ff" : "rgba(255,255,255,0.14)";
+        ctx.beginPath();
+        ctx.roundRect(x, y, barWidth, barH, 2);
+        ctx.fill();
+      }
+      animId = requestAnimationFrame(draw);
+    };
+    animId = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(animId);
+  }, [isPlaying]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "visualizer-strip", children: /* @__PURE__ */ jsxRuntimeExports.jsx("canvas", { ref: canvasRef, width: 720, height: 54, className: "visualizer-canvas" }) });
+}
+function PlayerBar() {
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const positionSec = usePlayerStore((s) => s.positionSec);
+  const durationSec = usePlayerStore((s) => s.durationSec);
+  const volume = usePlayerStore((s) => s.volume);
+  const isMuted = usePlayerStore((s) => s.isMuted);
+  const repeatMode = usePlayerStore((s) => s.repeatMode);
+  const shuffleEnabled = usePlayerStore((s) => s.shuffleEnabled);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const next = usePlayerStore((s) => s.next);
+  const previous = usePlayerStore((s) => s.previous);
+  const seek = usePlayerStore((s) => s.seek);
+  const setVolume = usePlayerStore((s) => s.setVolume);
+  const toggleMute = usePlayerStore((s) => s.toggleMute);
+  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
+  const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+  const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
+  const tracks = useLibraryStore((s) => s.tracks);
+  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const isEqOpen = useUiStore((s) => s.isEqOpen);
+  const isVisualizerOpen = useUiStore((s) => s.isVisualizerOpen);
+  const toggleQueue = useUiStore((s) => s.toggleQueue);
+  const toggleEq = useUiStore((s) => s.toggleEq);
+  const toggleVisualizer = useUiStore((s) => s.toggleVisualizer);
+  const liveTrack = currentTrack ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack : null;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("footer", { className: "playerbar-shell", children: [
+    isVisualizerOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(VisualizerBar, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "playerbar", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "playerbar-left", children: liveTrack ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: liveTrack.artworkHash, size: 48, radius: 6 }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "player-track-info", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "player-track-title", children: liveTrack.title }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "player-track-artist", children: liveTrack.artistName })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: `player-icon-btn ${liveTrack.isFavorite ? "is-fav" : ""}`,
+            title: "Toggle Favorite",
+            onClick: () => void toggleFavorite(liveTrack.id),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 16, fill: liveTrack.isFavorite ? "currentColor" : "none" })
+          }
+        )
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "player-empty", children: "Select a track to play" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "playerbar-center", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "player-controls", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: `player-icon-btn ${shuffleEnabled ? "active" : ""}`,
+              title: "Shuffle",
+              onClick: toggleShuffle,
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Shuffle, { size: 16 })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "player-icon-btn",
+              title: "Previous",
+              onClick: () => void previous(),
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(SkipBack, { size: 18, fill: "currentColor" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "player-play-btn",
+              title: isPlaying ? "Pause" : "Play",
+              onClick: () => void togglePlay(),
+              children: isPlaying ? /* @__PURE__ */ jsxRuntimeExports.jsx(Pause, { size: 18, fill: "currentColor" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 18, fill: "currentColor" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "player-icon-btn",
+              title: "Next",
+              onClick: () => void next(),
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(SkipForward, { size: 18, fill: "currentColor" })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: `player-icon-btn ${repeatMode !== "off" ? "active" : ""}`,
+              title: `Repeat: ${repeatMode}`,
+              onClick: cycleRepeat,
+              children: repeatMode === "one" ? /* @__PURE__ */ jsxRuntimeExports.jsx(Repeat1, { size: 16 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Repeat, { size: 16 })
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "player-seek-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "player-time", children: formatDuration(positionSec) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "range",
+              min: 0,
+              max: Math.max(durationSec, 1),
+              step: 0.1,
+              value: Math.min(positionSec, durationSec || 0),
+              onChange: (e) => seek(Number(e.target.value)),
+              className: "player-seek-slider",
+              "aria-label": "Seek"
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "player-time", children: formatDuration(durationSec) })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "playerbar-right", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-anchor", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: `player-icon-btn ${isEqOpen ? "active" : ""}`,
+              title: "Equalizer",
+              onClick: toggleEq,
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(SlidersHorizontal, { size: 16 })
+            }
+          ),
+          isEqOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(EqualizerPopover, {})
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: `player-icon-btn ${isVisualizerOpen ? "active" : ""}`,
+            title: "Spectrum Visualizer",
+            onClick: toggleVisualizer,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Activity, { size: 16 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: `player-icon-btn ${isQueueOpen ? "active" : ""}`,
+            title: "Up Next Queue",
+            onClick: toggleQueue,
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(ListMusic, { size: 16 })
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "player-volume", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "player-icon-btn",
+              title: isMuted ? "Unmute" : "Mute",
+              onClick: toggleMute,
+              children: isMuted || volume === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(VolumeX, { size: 16 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(Volume2, { size: 16 })
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "range",
+              min: 0,
+              max: 1,
+              step: 0.01,
+              value: isMuted ? 0 : volume,
+              onChange: (e) => setVolume(Number(e.target.value)),
+              className: "player-volume-slider",
+              "aria-label": "Volume"
+            }
+          )
+        ] })
+      ] })
+    ] })
+  ] });
+}
+function QueueDrawer() {
+  const queue = usePlayerStore((s) => s.queue);
+  const queueIndex = usePlayerStore((s) => s.queueIndex);
+  const playQueueIndex = usePlayerStore((s) => s.playQueueIndex);
+  const removeFromQueue = usePlayerStore((s) => s.removeFromQueue);
+  const toggleQueue = useUiStore((s) => s.toggleQueue);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "queue-drawer", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+        "Up Next (",
+        queue.length,
+        ")"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "queue-close-btn", onClick: toggleQueue, children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 16 }) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-list", children: queue.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-empty", children: "Queue is empty" }) : queue.map((track, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "div",
+      {
+        className: `queue-item ${idx === queueIndex ? "active" : ""}`,
+        onClick: () => void playQueueIndex(idx),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 34, radius: 4 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "queue-item-meta", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-title", children: track.title }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "queue-item-artist", children: track.artistName })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "queue-remove-btn",
+              title: "Remove from queue",
+              onClick: (e) => {
+                e.stopPropagation();
+                removeFromQueue(idx);
+              },
+              children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 13 })
+            }
+          )
+        ]
+      },
+      `${track.id}-${idx}`
+    )) })
+  ] });
+}
+function Sidebar() {
+  const activeView = useUiStore((s) => s.activeView);
+  const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
+  const setView = useUiStore((s) => s.setView);
+  const openPlaylist = useUiStore((s) => s.openPlaylist);
+  const playlists = useLibraryStore((s) => s.playlists);
+  const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
+  const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const [isCreating, setIsCreating] = reactExports.useState(false);
+  const [newPlaylistName, setNewPlaylistName] = reactExports.useState("");
+  const navigate = (view) => {
+    void setSearchQuery("");
+    setView(view);
+  };
+  const handleCreatePlaylist = async (e) => {
+    e.preventDefault();
+    const trimmed = newPlaylistName.trim();
+    if (!trimmed) return;
+    const created = await window.vibeplay.playlists.create(trimmed);
+    await refreshPlaylists();
+    setNewPlaylistName("");
+    setIsCreating(false);
+    openPlaylist(created.id);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "sidebar", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-section", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-heading", children: "Library" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "tracks" ? "active" : ""}`,
+          onClick: () => navigate("tracks"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Music, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "All Tracks" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "albums" || activeView === "album-detail" ? "active" : ""}`,
+          onClick: () => navigate("albums"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Disc, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Albums" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "artists" || activeView === "artist-detail" ? "active" : ""}`,
+          onClick: () => navigate("artists"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(MicVocal, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Artists" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "favorites" ? "active" : ""}`,
+          onClick: () => navigate("favorites"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Favorites" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "recent" ? "active" : ""}`,
+          onClick: () => navigate("recent"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Recently Played" })
+          ]
+        }
+      )
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-section sidebar-playlists", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-heading-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-heading", children: "Playlists" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "sidebar-add-btn",
+            title: "New Playlist",
+            onClick: () => setIsCreating((v) => !v),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(Plus, { size: 14 })
+          }
+        )
+      ] }),
+      isCreating && /* @__PURE__ */ jsxRuntimeExports.jsx("form", { onSubmit: (e) => void handleCreatePlaylist(e), className: "sidebar-new-playlist", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "text",
+          autoFocus: true,
+          value: newPlaylistName,
+          onChange: (e) => setNewPlaylistName(e.target.value),
+          placeholder: "Playlist name...",
+          className: "sidebar-new-input",
+          onKeyDown: (e) => {
+            if (e.key === "Escape") {
+              setIsCreating(false);
+              setNewPlaylistName("");
+            }
+          }
+        }
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-playlist-list", children: [
+        playlists.map((pl) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: `sidebar-item ${activeView === "playlist" && selectedPlaylistId === pl.id ? "active" : ""}`,
+            onClick: () => {
+              void setSearchQuery("");
+              openPlaylist(pl.id);
+            },
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(ListMusic, { size: 15 }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-item-label", children: pl.name }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "sidebar-item-count", children: pl.trackCount })
+            ]
+          },
+          pl.id
+        )),
+        playlists.length === 0 && !isCreating && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-empty-hint", children: "No playlists yet" })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-footer", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: `sidebar-item ${activeView === "settings" ? "active" : ""}`,
+        onClick: () => navigate("settings"),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Folders & Settings" })
+        ]
+      }
+    ) })
+  ] });
+}
 function TitleBar() {
   const [isMaximized, setIsMaximized] = reactExports.useState(false);
+  const searchInputRef = reactExports.useRef(null);
+  const searchQuery = useLibraryStore((s) => s.searchQuery);
+  const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const scanProgress = useLibraryStore((s) => s.scanProgress);
   reactExports.useEffect(() => {
     void window.vibeplay.window.isMaximized().then(setIsMaximized);
-    return window.vibeplay.window.onMaximizedChange(setIsMaximized);
+    const unsub = window.vibeplay.window.onMaximizedChange(setIsMaximized);
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      unsub();
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
+  const isScanning = scanProgress.status === "scanning";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("header", { className: "titlebar", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-brand", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(Disc3, { size: 18, className: "titlebar-icon" }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "titlebar-title", children: "VibePlay" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-center", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-search", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(Search, { size: 14, className: "titlebar-search-icon" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            ref: searchInputRef,
+            type: "text",
+            value: searchQuery,
+            onChange: (e) => void setSearchQuery(e.target.value),
+            placeholder: "Search tracks, artists, albums... (Ctrl+K)",
+            className: "titlebar-search-input"
+          }
+        ),
+        searchQuery && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "titlebar-search-clear",
+            "aria-label": "Clear search",
+            onClick: () => void setSearchQuery(""),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 13 })
+          }
+        )
+      ] }),
+      isScanning && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-scan-pill", title: scanProgress.currentFile ?? "Scanning library...", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(LoaderCircle, { size: 13, className: "spin" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          "Scanning ",
+          scanProgress.processedFiles,
+          scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : ""
+        ] })
+      ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-controls", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx(
@@ -7194,52 +8726,3255 @@ function TitleBar() {
     ] })
   ] });
 }
-function App() {
-  const [appInfo, setAppInfo] = reactExports.useState(null);
-  reactExports.useEffect(() => {
-    void window.vibeplay.app.getInfo().then(setAppInfo);
-  }, []);
-  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexDirection: "column", height: "100vh" }, children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsx(TitleBar, {}),
-    /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "main",
-      {
-        style: {
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          padding: "24px"
+var reactDomExports = requireReactDom();
+function getMeasurementKey(item) {
+  return typeof item === "object" ? item.key : item;
+}
+function createLazyMeasurementsView(cache, flat, built) {
+  const count = cache.length;
+  return new Proxy(cache, {
+    get(target, prop, receiver) {
+      if (typeof prop === "string") {
+        const c = prop.charCodeAt(0);
+        if (c >= 48 && c <= 57) {
+          const i = +prop;
+          if (Number.isInteger(i) && i >= 0 && i < count) {
+            let v = target[i];
+            if (typeof v !== "object") {
+              const s = flat[i * 2];
+              v = target[i] = {
+                index: i,
+                key: v,
+                start: s,
+                size: flat[i * 2 + 1],
+                end: s + flat[i * 2 + 1],
+                lane: 0
+              };
+              built.push(i);
+            }
+            return v;
+          }
+        }
+        if (prop === "length") return count;
+      }
+      return Reflect.get(target, prop, receiver);
+    }
+  });
+}
+function memo(getDeps, fn, opts) {
+  let deps = opts.initialDeps ?? [];
+  let result;
+  let isInitial = true;
+  function memoizedFunction() {
+    const newDeps = getDeps();
+    const depsChanged = newDeps.length !== deps.length || newDeps.some((dep, index) => deps[index] !== dep);
+    if (!depsChanged) {
+      return result;
+    }
+    deps = newDeps;
+    result = fn(...newDeps);
+    if ((opts == null ? void 0 : opts.onChange) && !(isInitial && opts.skipInitialOnChange)) {
+      opts.onChange(result);
+    }
+    isInitial = false;
+    return result;
+  }
+  memoizedFunction.updateDeps = (newDeps) => {
+    deps = newDeps;
+  };
+  return memoizedFunction;
+}
+function notUndefined(value, msg) {
+  if (value === void 0) {
+    throw new Error(`Unexpected undefined${""}`);
+  } else {
+    return value;
+  }
+}
+const approxEqual = (a, b) => Math.abs(a - b) < 1.01;
+const debounce = (targetWindow, fn, ms) => {
+  let timeoutId;
+  return Object.assign(
+    function(...args) {
+      targetWindow.clearTimeout(timeoutId);
+      timeoutId = targetWindow.setTimeout(() => fn.apply(this, args), ms);
+    },
+    {
+      // The handle is closure-local, so a caller that has already
+      // unsubscribed has no way to stop a queued call. Teardown paths use
+      // this to drop the pending invocation instead of letting it land.
+      cancel: () => {
+        targetWindow.clearTimeout(timeoutId);
+      }
+    }
+  );
+};
+function classifyScrollEvent({
+  offset,
+  isScrolling,
+  elementMax,
+  holdOffset,
+  scrollOffset,
+  pendingWrite,
+  clampedMaxAtWrite,
+  ownWriteAt
+}) {
+  var _a;
+  if (isScrolling && pendingWrite === null && offset === scrollOffset) {
+    return "spurious";
+  }
+  if (pendingWrite !== null && Math.abs(offset - pendingWrite.target) < 1.5) {
+    return "readBack";
+  }
+  if (pendingWrite !== null && !pendingWrite.smooth && elementMax !== null && pendingWrite.target > elementMax + holdOffset + 0.5 && Math.abs(offset - (elementMax + holdOffset)) < 1.5) {
+    return "clampedReadBack";
+  }
+  if (pendingWrite !== null && !pendingWrite.smooth && ((_a = pendingWrite.lowMaxes) == null ? void 0 : _a.some((max) => Math.abs(offset - max) < 1.5))) {
+    return "clampedReadBack";
+  }
+  if (clampedMaxAtWrite !== null && Math.abs(offset - clampedMaxAtWrite) < 1.5) {
+    return "clampedEcho";
+  }
+  if (!isScrolling && ownWriteAt !== null && Math.abs(offset - ownWriteAt) < 1.5) {
+    return "restEcho";
+  }
+  return "external";
+}
+const isAnimating = (phase) => phase === "smooth" || phase === "smoothFinishing";
+function externalRetiresCommand({
+  kind,
+  offset,
+  command,
+  target,
+  prevOffset,
+  maxOffset
+}) {
+  let fresh;
+  const freshTarget = () => fresh ?? (fresh = target());
+  return kind !== "spurious" && kind !== "readBack" && // Our own write, clamped (`clampedReadBack`, #1310): the command is not
+  // retired by it, and reconcile retargets below the new max.
+  kind !== "clampedReadBack" && (command == null ? void 0 : command.index) != null && // Nothing has been written for a command waiting for the tail; these
+  // are the fling's events.
+  command.phase !== "queued" && // A non-smooth write lands at once, so any other scroll event is the
+  // user's, even before reconcile saw the target reached (the target may
+  // keep moving, or iOS ignored the write under a finger). A write the
+  // browser clamped because the sizer hasn't grown yet reads back at the
+  // max, which is also where the fresh target clamps, so the check below
+  // keeps it reconciling (#1294). While a smooth scroll's animation may
+  // still report, its events look like a user's, so it yields only once it
+  // has landed.
+  !isAnimating(command.phase) && !approxEqual(offset, command.lastTargetOffset) && !approxEqual(offset, freshTarget()) && // The max dropped below where the element was (our last write, or a
+  // compensation write since) and the browser clamped it there. The fresh
+  // target moved too (an `auto` target that now fits switches edges), so
+  // reconcile writes it.
+  !(prevOffset > offset && !approxEqual(prevOffset, offset) && approxEqual(offset, maxOffset())) && // Our own write reported again at rest (`restEcho`): nothing else has
+  // moved the element. Once the target has moved since the command wrote
+  // it, reconcile lands the command there (with `scrollend`, a correction's
+  // echo arrives before reconcile has run on the measurements behind it).
+  // While it has not, reconcile brings the element back only on a frame
+  // before this echo; with `scrollend` there is none, and the command ends
+  // here.
+  (kind !== "restEcho" || freshTarget() === command.lastTargetOffset) && // A compensation write's clamped echo (#1258) keeps the command. The
+  // order is deliberate, not tidiness: this clause stays after `target()`
+  // (and `clampedReadBack` before it) because `target()` can rebuild the
+  // measurements, so it must run for exactly the events it always did.
+  kind !== "clampedEcho";
+}
+const FLING_WINDOW_MS = 40;
+function flingSpedUp(samples) {
+  const last = samples[samples.length - 1];
+  if (last === void 0) return false;
+  let j = samples.length - 2;
+  while (j >= 0 && last.t - samples[j].t < FLING_WINDOW_MS) j--;
+  if (j < 0) return false;
+  const mid = samples[j];
+  let k = j - 1;
+  while (k >= 0 && mid.t - samples[k].t < FLING_WINDOW_MS) k--;
+  if (k < 0) return false;
+  const first = samples[k];
+  const recent = (last.offset - mid.offset) / (last.t - mid.t);
+  const before = (mid.offset - first.offset) / (mid.t - first.t);
+  return recent * before >= 0 && Math.abs(recent) >= 2 * Math.abs(before) && Math.abs(recent) - Math.abs(before) >= 0.8;
+}
+function flingCaught(samples) {
+  const last = samples[samples.length - 1];
+  if (last === void 0) return false;
+  let j = samples.length - 2;
+  while (j >= 0 && last.t - samples[j].t < FLING_WINDOW_MS) j--;
+  if (j < 0) return false;
+  const from = samples[j];
+  return Math.abs(last.offset - from.offset) / (last.t - from.t) >= 0.05;
+}
+let _isIOSResult;
+const isIOSWebKit = () => {
+  if (_isIOSResult !== void 0) return _isIOSResult;
+  if (typeof navigator === "undefined") return _isIOSResult = false;
+  if (/iP(hone|od|ad)/.test(navigator.userAgent)) return _isIOSResult = true;
+  const mtp = navigator.maxTouchPoints;
+  return _isIOSResult = navigator.platform === "MacIntel" && mtp !== void 0 && mtp > 0;
+};
+let _iosMomentumOverridesWritesResult;
+const iosMomentumOverridesWrites = () => {
+  if (_iosMomentumOverridesWritesResult !== void 0) {
+    return _iosMomentumOverridesWritesResult;
+  }
+  return _iosMomentumOverridesWritesResult = isIOSWebKit() && typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("overflow-anchor: auto");
+};
+const momentumOverridesWrites = () => !isIOSWebKit() || iosMomentumOverridesWrites();
+let _isWebKitResult;
+const isWebKit = () => {
+  if (_isWebKitResult !== void 0) return _isWebKitResult;
+  if (typeof navigator === "undefined") return _isWebKitResult = false;
+  const ua = navigator.userAgent;
+  return _isWebKitResult = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android|jsdom|HappyDOM/.test(ua);
+};
+const touchListenerOptions = {
+  capture: true,
+  passive: true
+};
+class IosGesture {
+  constructor(host) {
+    this.host = host;
+    this._touch = null;
+    this.inMotion = () => this._touch !== null && this._touch.phase !== "lateFling";
+    this.dragging = () => {
+      var _a;
+      return ((_a = this._touch) == null ? void 0 : _a.phase) === "down" && this._touch.moved;
+    };
+    this.tail = () => {
+      var _a;
+      return ((_a = this._touch) == null ? void 0 : _a.phase) === "tail" ? this._touch.moved ? "fling" : "tap" : null;
+    };
+    this.onScroll = ({
+      isScrolling,
+      ownReadBack,
+      moved,
+      external
+    }) => {
+      var _a, _b, _c;
+      if (isScrolling && ((_a = this._touch) == null ? void 0 : _a.phase) === "tail") {
+        this._openTail(this._touch.moved || !ownReadBack, false);
+      } else if (((_b = this._touch) == null ? void 0 : _b.phase) === "lateFling") {
+        if (this.host.now() > this._touch.until) {
+          this._touch = null;
+        } else if (external && isScrolling && moved) {
+          this._openTail(true, false);
+        }
+      }
+      if (!ownReadBack && isScrolling && moved && ((_c = this._touch) == null ? void 0 : _c.phase) === "down") {
+        this._touch.moved = true;
+        return true;
+      }
+      return false;
+    };
+    this.touchStart = () => {
+      this.end();
+      this._touch = { phase: "down", moved: false };
+    };
+    this.touchEnd = () => {
+      var _a;
+      const moved = ((_a = this._touch) == null ? void 0 : _a.phase) === "down" && this._touch.moved;
+      this.end();
+      this._openTail(moved, moved);
+    };
+    this.end = () => {
+      var _a;
+      const win = this.host.getWindow();
+      if (((_a = this._touch) == null ? void 0 : _a.phase) === "tail" && win != null) {
+        win.clearTimeout(this._touch.timerId);
+      }
+      this._touch = null;
+    };
+    this.listen = (target) => {
+      const onTouchStart = () => this.touchStart();
+      const onTouchEnd = () => this.touchEnd();
+      target.addEventListener("touchstart", onTouchStart, touchListenerOptions);
+      target.addEventListener("touchend", onTouchEnd, touchListenerOptions);
+      target.addEventListener("touchcancel", onTouchEnd, touchListenerOptions);
+      return () => {
+        target.removeEventListener(
+          "touchstart",
+          onTouchStart,
+          touchListenerOptions
+        );
+        target.removeEventListener("touchend", onTouchEnd, touchListenerOptions);
+        target.removeEventListener(
+          "touchcancel",
+          onTouchEnd,
+          touchListenerOptions
+        );
+        this.end();
+      };
+    };
+    this._openTail = (moved, awaitingFling) => {
+      const win = this.host.getWindow();
+      if (win == null) return;
+      this.end();
+      const tail = {
+        phase: "tail",
+        moved,
+        awaitingFling,
+        // Only fires while this tail is current: `end` clears it otherwise.
+        timerId: win.setTimeout(() => {
+          if (this.host.tailStillMoving()) {
+            this._openTail(tail.moved, tail.awaitingFling);
+            return;
+          }
+          this._touch = tail.awaitingFling ? { phase: "lateFling", until: this.host.now() + 1e3 } : null;
+          this.host.onTailClosed();
+        }, 150)
+      };
+      this._touch = tail;
+    };
+  }
+  get touch() {
+    return this._touch;
+  }
+}
+class WheelHold {
+  constructor(host) {
+    this.host = host;
+    this._timerId = null;
+    this._topFrameId = null;
+    this.active = () => this._timerId !== null;
+    this.checkTop = () => {
+      const win = this.host.getWindow();
+      if (win === null || !this.active() || this._topFrameId !== null || !this.host.atTop()) {
+        return;
+      }
+      this._topFrameId = win.requestAnimationFrame(() => {
+        this._topFrameId = win.requestAnimationFrame(() => {
+          this._topFrameId = null;
+          if (this.active() && this.host.atTop()) this._finish();
+        });
+      });
+    };
+    this.end = () => {
+      var _a;
+      if (this._timerId === null) return;
+      (_a = this.host.getWindow()) == null ? void 0 : _a.clearTimeout(this._timerId);
+      this._timerId = null;
+    };
+    this.listen = (target) => {
+      const onWheel = () => {
+        const win = this.host.getWindow();
+        if (win === null) return;
+        this.end();
+        this._timerId = win.setTimeout(this._finish, 150);
+        this.checkTop();
+      };
+      target.addEventListener("wheel", onWheel, { passive: true });
+      return () => {
+        var _a;
+        target.removeEventListener("wheel", onWheel);
+        this.end();
+        if (this._topFrameId !== null) {
+          (_a = this.host.getWindow()) == null ? void 0 : _a.cancelAnimationFrame(this._topFrameId);
+          this._topFrameId = null;
+        }
+      };
+    };
+    this._finish = () => {
+      this.end();
+      this.host.onEnded();
+    };
+  }
+}
+const getRect = (element) => {
+  const { clientWidth, clientHeight } = element;
+  return { width: clientWidth, height: clientHeight };
+};
+const createFrameQueue = (targetWindow) => {
+  const ids = /* @__PURE__ */ new Set();
+  return {
+    schedule: (fn) => {
+      const id = targetWindow.requestAnimationFrame(() => {
+        ids.delete(id);
+        fn();
+      });
+      ids.add(id);
+    },
+    cancel: () => {
+      ids.forEach((id) => targetWindow.cancelAnimationFrame(id));
+      ids.clear();
+    }
+  };
+};
+const defaultKeyExtractor = (index) => index;
+const defaultRangeExtractor = (range) => {
+  const overscan = range.overscan * Math.max(range.lanes ?? 1, 1);
+  const start = Math.max(range.startIndex - overscan, 0);
+  const end = Math.min(range.endIndex + overscan, range.count - 1);
+  const len = end - start + 1;
+  const arr = new Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = start + i;
+  }
+  return arr;
+};
+const observeElementRect = (instance, cb) => {
+  const element = instance.scrollElement;
+  if (!element) {
+    return;
+  }
+  const targetWindow = instance.targetWindow;
+  if (!targetWindow) {
+    return;
+  }
+  const handler = (rect) => {
+    const { width, height } = rect;
+    cb({ width: Math.round(width), height: Math.round(height) });
+  };
+  handler(getRect(element));
+  if (!targetWindow.ResizeObserver) {
+    return () => {
+    };
+  }
+  const frames = createFrameQueue(targetWindow);
+  const observer = new targetWindow.ResizeObserver(() => {
+    const run = () => {
+      handler(getRect(element));
+    };
+    instance.options.useAnimationFrameWithResizeObserver ? frames.schedule(run) : run();
+  });
+  observer.observe(element, { box: "content-box" });
+  return () => {
+    observer.unobserve(element);
+    frames.cancel();
+  };
+};
+const addEventListenerOptions = {
+  passive: true
+};
+const observeOffset = (instance, cb, readOffset) => {
+  const element = instance.scrollElement;
+  if (!element) {
+    return;
+  }
+  const targetWindow = instance.targetWindow;
+  if (!targetWindow) {
+    return;
+  }
+  const registerScrollendEvent = instance.options.useScrollendEvent && "onscrollend" in element;
+  let offset = 0;
+  const fallback = registerScrollendEvent ? null : debounce(
+    targetWindow,
+    () => cb(readOffset(element), false),
+    instance.options.isScrollingResetDelay
+  );
+  const createHandler = (isScrolling) => () => {
+    offset = readOffset(element);
+    fallback == null ? void 0 : fallback();
+    cb(offset, isScrolling);
+  };
+  const handler = createHandler(true);
+  const endHandler = createHandler(false);
+  element.addEventListener("scroll", handler, addEventListenerOptions);
+  if (registerScrollendEvent) {
+    element.addEventListener("scrollend", endHandler, addEventListenerOptions);
+  }
+  return () => {
+    element.removeEventListener("scroll", handler);
+    if (registerScrollendEvent) {
+      element.removeEventListener("scrollend", endHandler);
+    }
+    fallback == null ? void 0 : fallback.cancel();
+  };
+};
+const observeElementOffset = (instance, cb) => observeOffset(instance, cb, (el) => {
+  const { horizontal, isRtl } = instance.options;
+  return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+});
+const measureElement = (element, entry, instance) => {
+  if (instance.options.useCachedMeasurements) {
+    const index = instance.indexFromElement(element);
+    const key = instance.options.getItemKey(index);
+    return instance.itemSizeCache.get(key) ?? instance.options.estimateSize(index);
+  }
+  if (entry == null ? void 0 : entry.borderBoxSize) {
+    const box = entry.borderBoxSize[0];
+    if (box) {
+      const size = Math.round(
+        box[instance.options.horizontal ? "inlineSize" : "blockSize"]
+      );
+      return size;
+    }
+  }
+  if (!entry) {
+    const index = instance.indexFromElement(element);
+    const key = instance.options.getItemKey(index);
+    const cachedSize = instance.itemSizeCache.get(key);
+    if (cachedSize !== void 0) {
+      return cachedSize;
+    }
+  }
+  const offsetSize = element[instance.options.horizontal ? "offsetWidth" : "offsetHeight"];
+  if (typeof offsetSize === "number") {
+    return offsetSize;
+  }
+  return Math.round(
+    element.getBoundingClientRect()[instance.options.horizontal ? "width" : "height"]
+  );
+};
+const scrollWithAdjustments = (offset, {
+  adjustments = 0,
+  behavior
+}, instance) => {
+  var _a;
+  const { scrollElement, options } = instance;
+  const adjustedOffset = offset + adjustments;
+  const isRtl = options.horizontal && options.isRtl;
+  (_a = scrollElement == null ? void 0 : scrollElement.scrollTo) == null ? void 0 : _a.call(scrollElement, {
+    [options.horizontal ? "left" : "top"]: isRtl ? -adjustedOffset : adjustedOffset,
+    behavior
+  });
+};
+const elementScroll = scrollWithAdjustments;
+const initialScrollPhase = (behavior, atTarget) => behavior === "smooth" ? atTarget ? "smoothLanded" : "smooth" : "instant";
+const isSmoothScroll = (state) => (state == null ? void 0 : state.phase) === "smooth" || (state == null ? void 0 : state.phase) === "smoothLanded";
+function isAppendWithTrim(prevCount, nextCount, getPreviousKey, getNextKey) {
+  if (nextCount === 0) return false;
+  const firstKey = getNextKey(0);
+  const removedKeys = /* @__PURE__ */ new Set();
+  let removedCount = 0;
+  while (removedCount < prevCount) {
+    const key = getPreviousKey(removedCount);
+    if (key === firstKey) break;
+    removedKeys.add(key);
+    removedCount++;
+  }
+  const retainedCount = prevCount - removedCount;
+  if (retainedCount === 0 || retainedCount >= nextCount) return false;
+  for (let i = 0; i < retainedCount; i++) {
+    if (getNextKey(i) !== getPreviousKey(removedCount + i)) return false;
+  }
+  for (let i = retainedCount; i < nextCount; i++) {
+    if (removedKeys.has(getNextKey(i))) return false;
+  }
+  return true;
+}
+class Virtualizer {
+  constructor(opts) {
+    this.unsubs = [];
+    this._ownInitialOffset = false;
+    this._detachedFrom = null;
+    this._lastSeenOffset = null;
+    this.scrollElement = null;
+    this.targetWindow = null;
+    this.isScrolling = false;
+    this._scrollState = null;
+    this.measurementsCache = [];
+    this._singleLaneMeasurements = null;
+    this.itemSizeCache = /* @__PURE__ */ new Map();
+    this.elementKeys = /* @__PURE__ */ new WeakMap();
+    this.itemSizeCacheVersion = 0;
+    this.builtMeasurementOptions = null;
+    this.builtItemSizeCacheVersion = -1;
+    this.pendingResizes = [];
+    this.laneAssignments = /* @__PURE__ */ new Map();
+    this.laneLastIndex = [];
+    this.pendingMin = null;
+    this.prevLanes = void 0;
+    this.lanesChangedFlag = false;
+    this.lanesSettling = false;
+    this.initialMeasurementsCacheApplied = false;
+    this.pendingScrollAnchor = null;
+    this.scrollRect = null;
+    this.scrollOffset = null;
+    this.scrollDirection = null;
+    this._holdOffset = 0;
+    this._wheelHold = new WheelHold({
+      getWindow: () => this.targetWindow,
+      // A hold shifts the rows and leaves the element where it is, so the
+      // element reaches its top while the layout has `_holdOffset` further to
+      // go (or, for a negative hold, the layout reaches the top first). The
+      // hold does not end before the top: while the element still moves, WebKit applies the write
+      // about two frames after the rows have gone back to layout coordinates,
+      // and they show `_holdOffset` away for those frames (measured with a
+      // 1200px and a one-viewport margin in Playwright WebKit 26.0; not seen in
+      // 27.2, #1400). The list's top is `scrollMargin` down the element, where
+      // held rows would be drawn over what is above the list; the element still
+      // moves there, so those frames are the lesser evil. Past the top (a
+      // bounce) the write waits: the next wheel or scroll event tries again.
+      // The end needs none of this: the total size is exposed short by the
+      // hold, so the element and the layout reach it together.
+      atTop: () => {
+        if (this._holdOffset === 0) return false;
+        const offset = this._readElementOffset();
+        return offset !== null && Math.min(offset, offset + this._holdOffset) < this.options.scrollMargin + 1;
+      },
+      onEnded: () => this._runWaitingWrites("wheelEnded")
+    });
+    this._reportedOverscroll = false;
+    this._trailing = 0;
+    this._drawnListEnd = Infinity;
+    this._iosGesture = new IosGesture({
+      getWindow: () => this.targetWindow,
+      now: () => this.now(),
+      // The end of a fling can move less than a pixel per scroll event, so
+      // events can stop for 150ms while the fling is still running (seen on
+      // an iPhone, 27.0.1). A command waiting for it would then be written
+      // into the fling and overridden. The element having moved since the
+      // last event means it has not ended: wait again. Not while our own
+      // write has yet to report: that moved it.
+      tailStillMoving: () => {
+        const state = this.scrollState;
+        if ((state == null ? void 0 : state.phase) !== "queued" || this.pendingWrite !== null) {
+          return false;
+        }
+        const now = this._readElementOffset();
+        if (now === null || this._lastElementOffset === null || Math.abs(now - this._lastElementOffset) < 1) {
+          return false;
+        }
+        this._lastElementOffset = now;
+        state.samples = [...state.samples ?? [], { t: this.now(), offset: now }];
+        return true;
+      },
+      onTailClosed: () => {
+        const state = this.scrollState;
+        if ((state == null ? void 0 : state.phase) === "queued" && flingCaught(state.samples ?? [])) {
+          this.scrollState = null;
+        }
+        this._runWaitingWrites("tailClosed");
+      }
+    });
+    this._lastElementOffset = null;
+    this.pendingWrite = null;
+    this._ownWriteAt = null;
+    this._clampedAdjustment = null;
+    this.elementsCache = /* @__PURE__ */ new Map();
+    this._resizeBatch = null;
+    this._dropQueued = false;
+    this._remountedNodes = /* @__PURE__ */ new WeakSet();
+    this._measuringRemount = false;
+    this.now = () => {
+      var _a, _b, _c;
+      return ((_c = (_b = (_a = this.targetWindow) == null ? void 0 : _a.performance) == null ? void 0 : _b.now) == null ? void 0 : _c.call(_b)) ?? Date.now();
+    };
+    this.observer = /* @__PURE__ */ (() => {
+      let _ro = null;
+      let _frames = null;
+      let delivering = false;
+      let observeQueued = false;
+      const pendingObservations = /* @__PURE__ */ new Set();
+      const get = () => {
+        if (_ro) {
+          return _ro;
+        }
+        const targetWindow = this.targetWindow;
+        if (!targetWindow || !targetWindow.ResizeObserver) {
+          return null;
+        }
+        const frames = _frames = createFrameQueue(targetWindow);
+        return _ro = new targetWindow.ResizeObserver((entries) => {
+          const run = () => {
+            const batch = { sync: false };
+            this._resizeBatch = batch;
+            try {
+              entries.forEach(measureEntry);
+            } finally {
+              this._resizeBatch = null;
+              if (batch.notify) {
+                this.notify(batch.sync);
+                this._noteClampMax();
+                this._runWaitingWrites("resize");
+                this.measureElement(null);
+              }
+            }
+          };
+          if (this.options.useAnimationFrameWithResizeObserver) {
+            frames.schedule(run);
+          } else {
+            queueMicrotask(() => {
+              delivering = true;
+              setTimeout(() => {
+                delivering = false;
+              });
+            });
+            delivering = true;
+            try {
+              run();
+            } finally {
+              delivering = false;
+            }
+          }
+        });
+      };
+      const measureEntry = (entry) => {
+        const node = entry.target;
+        const index = this.indexFromElement(node);
+        if (!node.isConnected) {
+          this.observer.unobserve(node);
+          const cacheKey = this.elementKeys.get(node);
+          if (cacheKey !== void 0 && this.elementsCache.get(cacheKey) === node) {
+            this.elementsCache.delete(cacheKey);
+          }
+          return;
+        }
+        if (!this.isIndexInRange(index)) return;
+        if (this.shouldMeasureDuringScroll(index)) {
+          this._measuringRemount = this._remountedNodes.delete(node);
+          try {
+            this.resizeItem(index, this.options.measureElement(node, entry, this));
+          } finally {
+            this._measuringRemount = false;
+          }
+        }
+      };
+      return {
+        disconnect: () => {
+          var _a;
+          (_a = get()) == null ? void 0 : _a.disconnect();
+          _frames == null ? void 0 : _frames.cancel();
+          pendingObservations.clear();
+          observeQueued = false;
+          _ro = null;
+          _frames = null;
         },
+        observe: (target) => {
+          const observer = get();
+          if (!observer) return;
+          if (!delivering) {
+            observer.observe(target, { box: "border-box" });
+            return;
+          }
+          pendingObservations.add(target);
+          if (!observeQueued) {
+            observeQueued = true;
+            _frames == null ? void 0 : _frames.schedule(() => {
+              observeQueued = false;
+              pendingObservations.forEach((node) => {
+                if (node.isConnected) _ro == null ? void 0 : _ro.observe(node, { box: "border-box" });
+              });
+              pendingObservations.clear();
+            });
+          }
+        },
+        unobserve: (target) => {
+          var _a;
+          pendingObservations.delete(target);
+          (_a = get()) == null ? void 0 : _a.unobserve(target);
+        },
+        isDelivering: () => delivering,
+        asDelivery: (fn) => {
+          const prev = delivering;
+          delivering = true;
+          try {
+            fn();
+          } finally {
+            delivering = prev;
+          }
+        }
+      };
+    })();
+    this.range = null;
+    this.setOptions = (opts2) => {
+      var _a, _b;
+      const merged = {
+        debug: false,
+        initialOffset: 0,
+        overscan: 1,
+        paddingStart: 0,
+        paddingEnd: 0,
+        scrollPaddingStart: 0,
+        scrollPaddingEnd: 0,
+        horizontal: false,
+        getItemKey: defaultKeyExtractor,
+        rangeExtractor: defaultRangeExtractor,
+        onChange: () => {
+        },
+        measureElement,
+        initialRect: { width: 0, height: 0 },
+        scrollMargin: 0,
+        gap: 0,
+        indexAttribute: "data-index",
+        initialMeasurementsCache: [],
+        lanes: 1,
+        anchorTo: "start",
+        followOnAppend: false,
+        scrollEndThreshold: 1,
+        isScrollingResetDelay: 150,
+        enabled: true,
+        isRtl: false,
+        useScrollendEvent: false,
+        useAnimationFrameWithResizeObserver: false,
+        laneAssignmentMode: "estimate",
+        useCachedMeasurements: false
+      };
+      for (const key in opts2) {
+        const v = opts2[key];
+        if (v !== void 0) merged[key] = v;
+      }
+      this._ownInitialOffset = opts2.initialOffset !== void 0;
+      const prevOptions = this.options;
+      let anchor = null;
+      let followOnAppend = null;
+      let edgeKeysChanged = false;
+      if (prevOptions !== void 0 && prevOptions.enabled && merged.enabled && merged.anchorTo === "end" && this.scrollElement !== null) {
+        const prevCount = prevOptions.count;
+        const nextCount = merged.count;
+        const fromPending = prevOptions.lanes === 1 && this.canShiftFromPendingResizes();
+        const measurements = fromPending ? this.measurementsCache : this.getMeasurements();
+        const previousItems = ((_a = this._singleLaneMeasurements) == null ? void 0 : _a.items) ?? measurements;
+        const getPreviousKey = (index) => getMeasurementKey(previousItems[index]);
+        const prevFirstKey = prevCount > 0 ? getPreviousKey(0) : null;
+        const prevLastKey = prevCount > 0 ? getPreviousKey(prevCount - 1) : null;
+        const didCountChange = nextCount !== prevCount;
+        const didEdgeKeysChange = didCountChange || prevCount > 0 && nextCount > 0 && (merged.getItemKey(0) !== prevFirstKey || merged.getItemKey(nextCount - 1) !== prevLastKey);
+        const didPaddingStartChange = merged.paddingStart !== prevOptions.paddingStart;
+        const didGetItemKeyChange = merged.getItemKey !== prevOptions.getItemKey && merged.scrollMargin === prevOptions.scrollMargin && this.scrollState === null && this.pendingScrollAnchor === null && this._clampedAdjustment === null;
+        if (didEdgeKeysChange || didPaddingStartChange || didGetItemKeyChange) {
+          edgeKeysChanged = didEdgeKeysChange;
+          let item = prevCount > 0 ? fromPending ? this.pendingItemForOffset(this.getScrollOffset()) : this.getVirtualItemForOffset(this.getScrollOffset()) ?? measurements[0] : null;
+          while (item && !fromPending && measurements[item.index].size === 0 && ((_b = measurements[item.index + 1]) == null ? void 0 : _b.start) === item.start) {
+            item = measurements[item.index + 1];
+          }
+          if (item) {
+            anchor = [
+              item.key,
+              this.getScrollOffset() - item.start,
+              item.start,
+              item.index
+            ];
+          }
+          const behavior = merged.followOnAppend === true ? "auto" : merged.followOnAppend || null;
+          if (behavior && nextCount > 0 && // The key check first: `isAtEnd` reads the element's layout, and
+          // a new `getItemKey` brings every render here.
+          (prevCount === 0 || merged.getItemKey(nextCount - 1) !== prevLastKey) && this.isAtEnd(prevOptions.scrollEndThreshold)) {
+            if (nextCount > prevCount || isAppendWithTrim(
+              prevCount,
+              nextCount,
+              getPreviousKey,
+              merged.getItemKey
+            )) {
+              followOnAppend = behavior;
+            }
+          }
+        }
+      }
+      this.options = merged;
+      if (edgeKeysChanged) {
+        this.pendingMin = 0;
+        this.itemSizeCacheVersion++;
+      }
+      let anchorDelta = null;
+      if (anchor && this.scrollOffset !== null && !this._awaitingCommandReadBack()) {
+        const [anchorKey, anchorOffset, anchorStart, anchorIndex] = anchor;
+        const newMeasurements = this.getMeasurements();
+        const { count, getItemKey } = this.options;
+        let idx = anchorIndex < count && getItemKey(anchorIndex) === anchorKey ? anchorIndex : 0;
+        while (idx < count && getItemKey(idx) !== anchorKey) {
+          idx++;
+        }
+        if (idx < count) {
+          const anchorItem = newMeasurements[idx];
+          if (anchorItem && (edgeKeysChanged || Math.abs(anchorItem.start - anchorStart) > 0.01)) {
+            const newOffset = Math.max(0, anchorItem.start + anchorOffset);
+            if (!followOnAppend && newOffset !== this.scrollOffset) {
+              anchorDelta = newOffset - this.scrollOffset;
+              this.scrollOffset = newOffset;
+            }
+          }
+        }
+      }
+      if (followOnAppend) {
+        this.pendingScrollAnchor = { kind: "follow", behavior: followOnAppend };
+      } else if (anchorDelta !== null) {
+        if (this._canWriteScroll()) {
+          this.pendingScrollAnchor = { kind: "anchor", delta: anchorDelta };
+        } else {
+          this._holdOffset += anchorDelta;
+          this._followAnchor(anchorDelta);
+        }
+      }
+    };
+    this.notify = (sync) => {
+      var _a, _b;
+      (_b = (_a = this.options).onChange) == null ? void 0 : _b.call(_a, this, sync);
+    };
+    this.maybeNotify = memo(
+      () => {
+        this.calculateRange();
+        return [
+          this.isScrolling,
+          this.range ? this.range.startIndex : null,
+          this.range ? this.range.endIndex : null
+        ];
+      },
+      (isScrolling) => {
+        this.notify(isScrolling);
+      },
+      {
+        key: false,
+        debug: () => this.options.debug,
+        initialDeps: [
+          this.isScrolling,
+          this.range ? this.range.startIndex : null,
+          this.range ? this.range.endIndex : null
+        ]
+      }
+    );
+    this.cleanup = () => {
+      var _a;
+      this.unsubs.filter(Boolean).forEach((d) => d());
+      this.unsubs = [];
+      this.scrollState = null;
+      this.observer.disconnect();
+      if (this.rafId != null && this.targetWindow) {
+        this.targetWindow.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      (_a = this._momentumStop) == null ? void 0 : _a.restore();
+      this._momentumStop = null;
+      this.isScrolling = false;
+      this.scrollDirection = null;
+      this._holdOffset = 0;
+      this._reportedOverscroll = false;
+      this._trailing = 0;
+      this._clampedAdjustment = null;
+      this.pendingWrite = null;
+      this._ownWriteAt = null;
+      if (this.scrollElement !== null) this._detachedFrom = this.scrollElement;
+      this.scrollElement = null;
+      this.targetWindow = null;
+    };
+    this._didMount = () => {
+      return () => {
+        this.cleanup();
+      };
+    };
+    this._willUpdate = () => {
+      var _a;
+      const scrollElement = this.options.enabled ? this.options.getScrollElement() : null;
+      if (this.scrollElement !== scrollElement) {
+        this.cleanup();
+        if (!scrollElement) {
+          this.maybeNotify();
+          return;
+        }
+        this.scrollElement = scrollElement;
+        if (this.scrollElement && "ownerDocument" in this.scrollElement) {
+          this.targetWindow = this.scrollElement.ownerDocument.defaultView;
+        } else {
+          this.targetWindow = ((_a = this.scrollElement) == null ? void 0 : _a.window) ?? null;
+        }
+        if (!this._ownInitialOffset) {
+          const offset = this._readElementOffset();
+          if (offset !== null) this.scrollOffset = offset;
+        } else if (scrollElement === this._detachedFrom && this.scrollOffset !== null) {
+          const offset = this._readElementOffset();
+          if (offset !== null && this._lastSeenOffset !== null && Math.abs(offset - this._lastSeenOffset) > 1) {
+            this.scrollOffset = offset;
+          }
+        }
+        this._detachedFrom = null;
+        this.elementsCache.forEach((cached) => {
+          this.observer.observe(cached);
+        });
+        let observing = false;
+        this.unsubs.push(
+          this.options.observeElementRect(this, (rect) => {
+            if (this.options.useCachedMeasurements) return;
+            this.scrollRect = rect;
+            this.maybeNotify();
+            if (observing) this.measureElement(null);
+          })
+        );
+        observing = true;
+        this.unsubs.push(
+          this.options.observeElementOffset(this, (offset, isScrolling) => {
+            var _a2, _b, _c, _d;
+            const elementMax = isScrolling ? this._elementMaxScrollOffset() : null;
+            this._readTrailing(elementMax);
+            const wasOverscrolled = this._reportedOverscroll;
+            this._reportedOverscroll = offset < 0 || elementMax !== null && offset > elementMax + 1;
+            const elementOffset = offset;
+            this._lastElementOffset = elementOffset;
+            this._lastSeenOffset = this._readElementOffset();
+            offset = this._toLayoutOffset(offset);
+            const kind = this._classifyScrollEvent(
+              offset,
+              isScrolling,
+              elementMax
+            );
+            if (kind === "spurious") return;
+            if (kind === "readBack") {
+              offset = this.pendingWrite.target;
+            } else if (kind === "clampedReadBack" && ((_a2 = this.scrollState) == null ? void 0 : _a2.index) != null && // Not `elementMax`: an adapter can report the read-back at rest.
+            offset < this.getMaxScrollOffset() - 1.5) {
+              this.scrollState.lastTargetOffset = offset;
+              this.scrollState.targetClamped = true;
+            } else if (externalRetiresCommand({
+              kind,
+              offset,
+              command: this.scrollState,
+              target: () => this.getScrollStateTarget(this.scrollState),
+              prevOffset: this.getScrollOffset(),
+              maxOffset: () => this.getMaxScrollOffset()
+            })) {
+              this.scrollState = null;
+            }
+            this.pendingWrite = null;
+            if (kind === "readBack" || kind === "clampedReadBack" || kind === "clampedEcho") {
+              this._ownWriteAt = offset;
+            } else if (kind !== "restEcho") {
+              this._ownWriteAt = null;
+            }
+            if (this._clampedAdjustment !== null && Math.abs(offset - this._clampedAdjustment.maxAtWrite) >= 1.5) {
+              this._clampedAdjustment = null;
+            }
+            const prevOffset = this.getScrollOffset();
+            const prevDirection = this.scrollDirection;
+            this.scrollDirection = isScrolling ? prevOffset === offset ? this.scrollDirection : prevOffset < offset ? "forward" : "backward" : null;
+            this.scrollOffset = offset;
+            this.isScrolling = isScrolling;
+            const queued = this.scrollState;
+            if ((queued == null ? void 0 : queued.phase) === "queued" && kind === "external" && isScrolling) {
+              if (wasOverscrolled || this._reportedOverscroll) {
+                queued.samples = [];
+              } else {
+                const t = this.now();
+                queued.samples = [
+                  ...(queued.samples ?? []).filter(
+                    (sample) => t - sample.t <= 200
+                  ),
+                  { t, offset: elementOffset }
+                ];
+                if (prevDirection !== null && this.scrollDirection !== prevDirection || flingSpedUp(queued.samples)) {
+                  this.scrollState = null;
+                }
+              }
+            }
+            if (this._iosGesture.onScroll({
+              isScrolling,
+              ownReadBack: kind === "readBack",
+              moved: offset !== prevOffset,
+              // Neither our write's read-back nor a frame of our smooth
+              // animation: the user or a fling moved it.
+              external: kind === "external" && ((_b = this.scrollState) == null ? void 0 : _b.phase) !== "smooth" && ((_c = this.scrollState) == null ? void 0 : _c.phase) !== "smoothFinishing"
+            }) && // The user scrolls: a command still waiting for the tail is
+            // theirs to override, like a written one would be.
+            ((_d = this.scrollState) == null ? void 0 : _d.phase) === "queued") {
+              this.scrollState = null;
+            }
+            this._runWaitingWrites("scroll");
+            this._wheelHold.checkTop();
+            if (this.scrollState) {
+              this.scheduleScrollReconcile();
+            }
+            this.maybeNotify();
+          })
+        );
+        if ("addEventListener" in this.scrollElement) {
+          const target = this.scrollElement;
+          this.unsubs.push(this._iosGesture.listen(target));
+          if (isWebKit()) this.unsubs.push(this._wheelHold.listen(target));
+        }
+        this._scrollToOffset(this.getScrollOffset());
+        this._readTrailing(this._elementMaxScrollOffset());
+        this.maybeNotify();
+      } else if (!this.isScrolling && this.options.anchorTo !== "end") {
+        this._adoptSilentReset();
+      }
+      this._noteClampMax();
+      const anchor = this.pendingScrollAnchor;
+      this.pendingScrollAnchor = null;
+      if (anchor && this.scrollElement && this.options.enabled) {
+        if (anchor.kind === "anchor") {
+          this._clampedAdjustment = this._clampedBy(this.getScrollOffset());
+          if (!this._canWriteScroll()) {
+            this._holdOffset += anchor.delta;
+            this._followAnchor(anchor.delta);
+            this.notify(false);
+          } else if (isSmoothScroll(this.scrollState) && !this._landedBeforeAnchor(this.scrollState, anchor.delta)) {
+            this._clampedAdjustment = null;
+          } else {
+            this._followAnchor(anchor.delta);
+            this._scrollToOffset(this.getScrollOffset());
+          }
+        } else {
+          const replaced = this.scrollState;
+          const onSettled = (replaced == null ? void 0 : replaced.toEnd) ? replaced.onSettled : void 0;
+          if (replaced && onSettled) replaced.onSettled = void 0;
+          this.scrollToEnd({ behavior: anchor.behavior, onSettled });
+        }
+      }
+      this._runWaitingWrites("commit");
+    };
+    this._classifyScrollEvent = (offset, isScrolling, elementMax) => {
+      var _a;
+      return classifyScrollEvent({
+        offset,
+        isScrolling,
+        elementMax,
+        holdOffset: this._holdOffset,
+        scrollOffset: this.scrollOffset,
+        pendingWrite: this.pendingWrite,
+        clampedMaxAtWrite: ((_a = this._clampedAdjustment) == null ? void 0 : _a.maxAtWrite) ?? null,
+        ownWriteAt: this._ownWriteAt
+      });
+    };
+    this._retryClampedAdjustment = (trigger) => {
+      if (!this.scrollElement || !this.options.enabled || !this._canWriteScroll()) {
+        return;
+      }
+      const clamped = this._clampedAdjustment;
+      if (clamped !== null) {
+        const { target: target2, maxAtWrite } = clamped;
+        const max = this.getMaxScrollOffset();
+        if (max > maxAtWrite + 0.5) {
+          this._clampedAdjustment = target2 > max + 0.5 ? { target: target2, maxAtWrite: max } : null;
+          this._scrollToOffset(target2);
+          return;
+        }
+      }
+      const target = (clamped == null ? void 0 : clamped.target) ?? this.scrollOffset;
+      if (trigger === "commit" && target !== null && (clamped !== null || target > 0 && this._holdOffset === 0) && this._isUnscrollable()) {
+        this._clampedAdjustment = null;
+        const moved = this.scrollOffset !== null && this.scrollOffset > 0;
+        if (moved) {
+          this.scrollOffset = 0;
+        }
+        if (this.pendingWrite !== null && approxEqual(this.pendingWrite.target, target)) {
+          this.pendingWrite.target = 0;
+        }
+        if (this.scrollState !== null && this.scrollState.index == null) {
+          this.scrollState.lastTargetOffset = 0;
+        }
+        if (moved) this.notify(false);
+      }
+    };
+    this._writeAwaitingCommand = () => {
+      const state = this.scrollState;
+      if (state === null || state.phase !== "queued") return;
+      const { behavior } = state;
+      this.getMeasurements();
+      if (state.index != null && state.align === "auto") {
+        state.autoEdge = this.getAutoEdge(state.index);
+      }
+      const offset = this.getScrollStateTarget(state);
+      state.lastTargetOffset = offset;
+      state.targetClamped = this._isShortOfLayout(state, offset);
+      this._clampedAdjustment = null;
+      state.phase = initialScrollPhase(
+        behavior,
+        state.index != null && approxEqual(offset, this.getScrollOffset())
+      );
+      this._scrollToOffset(offset, { behavior });
+      this.scheduleScrollReconcile();
+    };
+    this._readElementOffset = () => {
+      const el = this.scrollElement;
+      if (el == null) return null;
+      const { horizontal, isRtl } = this.options;
+      if (typeof el.scrollTop === "number") {
+        return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+      }
+      if (typeof el.scrollY === "number") {
+        return horizontal ? el.scrollX * (isRtl && -1 || 1) : el.scrollY;
+      }
+      return null;
+    };
+    this._adoptSilentReset = () => {
+      if ((this._lastSeenOffset ?? 0) <= 1 || this._readElementOffset() !== 0 || (this._elementMaxScrollOffset() ?? 0) <= 0) {
+        return;
+      }
+      this._lastSeenOffset = 0;
+      this.scrollOffset = this._toLayoutOffset(0);
+      this.maybeNotify();
+    };
+    this._canWriteScroll = () => !(isIOSWebKit() && this._iosGesture.inMotion()) && !this._reportedOverscroll && !this._wheelHold.active();
+    this._runWaitingWrites = (trigger) => {
+      this._flushHoldIfReady(trigger);
+      if (trigger === "flingStopped" || trigger === "tailClosed") {
+        this._writeAwaitingCommand();
+      }
+      if (trigger === "tailClosed" || trigger === "wheelEnded" || trigger === "resize" || trigger === "commit") {
+        this._retryClampedAdjustment(trigger);
+      }
+    };
+    this._flushHoldIfReady = (trigger) => {
+      var _a;
+      if (this._holdOffset === 0) return;
+      if (!this.scrollElement || !this.options.enabled) return;
+      if (!this._canWriteScroll()) return;
+      if (((_a = this.scrollState) == null ? void 0 : _a.phase) === "smooth") return;
+      this._holdOffset = 0;
+      if (this.scrollOffset !== null && this.scrollOffset < 0) {
+        this.scrollOffset = 0;
+      }
+      this.notify(trigger !== "commit");
+      const target = this.getCommandWrittenOffset() ?? this.getScrollOffset();
+      this._clampedAdjustment = this._clampedBy(target);
+      this._scrollToOffset(target);
+    };
+    this.rafId = null;
+    this.getSize = () => {
+      if (!this.options.enabled) {
+        this.scrollRect = null;
+        return 0;
+      }
+      this.scrollRect = this.scrollRect ?? this.options.initialRect;
+      return this.scrollRect[this.options.horizontal ? "width" : "height"];
+    };
+    this.getScrollOffset = () => {
+      if (!this.options.enabled) {
+        this.scrollOffset = null;
+        return 0;
+      }
+      this.scrollOffset = this.scrollOffset ?? (typeof this.options.initialOffset === "function" ? this.options.initialOffset(this) : this.options.initialOffset);
+      return this.scrollOffset;
+    };
+    this.getMeasurementOptions = memo(
+      () => [
+        this.options.count,
+        this.options.paddingStart,
+        this.options.scrollMargin,
+        this.options.getItemKey,
+        this.options.enabled,
+        this.options.lanes,
+        this.options.laneAssignmentMode,
+        this.options.gap
+      ],
+      (count, paddingStart, scrollMargin, getItemKey, enabled, lanes, laneAssignmentMode, gap) => {
+        const lanesChanged = this.prevLanes !== void 0 && this.prevLanes !== lanes;
+        if (lanesChanged) {
+          this.lanesChangedFlag = true;
+        }
+        this.prevLanes = lanes;
+        this.pendingMin = null;
+        return {
+          count,
+          paddingStart,
+          scrollMargin,
+          getItemKey,
+          enabled,
+          lanes,
+          laneAssignmentMode,
+          gap
+        };
+      },
+      {
+        key: false
+      }
+    );
+    this.laneKey = (index, key) => this.options.laneAssignmentMode === "measured" ? key : index;
+    this.isIndexInRange = (index) => index >= 0 && index < this.options.count;
+    this.getMeasurements = memo(
+      () => [this.getMeasurementOptions(), this.itemSizeCacheVersion],
+      (measurementOptions, itemSizeCacheVersion) => {
+        var _a;
+        const {
+          count,
+          paddingStart,
+          scrollMargin,
+          getItemKey,
+          enabled,
+          lanes,
+          laneAssignmentMode,
+          gap
+        } = measurementOptions;
+        const shiftResizes = lanes === 1 && this.pendingResizes.length > 0 && this.canShiftFromPendingResizes() && this.pendingResizes.every(
+          ({ index }) => getMeasurementKey(this._singleLaneMeasurements.items[index]) === getItemKey(index)
+        ) ? this.pendingResizes : null;
+        this.builtMeasurementOptions = measurementOptions;
+        this.builtItemSizeCacheVersion = itemSizeCacheVersion;
+        this.pendingResizes = [];
+        const itemSizeCache = this.itemSizeCache;
+        if (!enabled) {
+          this.measurementsCache = [];
+          this._singleLaneMeasurements = null;
+          this.itemSizeCache.clear();
+          this.laneAssignments.clear();
+          this.initialMeasurementsCacheApplied = false;
+          return [];
+        }
+        if (laneAssignmentMode === "estimate" && this.laneAssignments.size > count) {
+          for (const index of this.laneAssignments.keys()) {
+            if (typeof index === "number" && index >= count) {
+              this.laneAssignments.delete(index);
+            }
+          }
+        }
+        if (this.lanesChangedFlag) {
+          this.lanesChangedFlag = false;
+          this.lanesSettling = true;
+          this.measurementsCache = [];
+          this._singleLaneMeasurements = null;
+          this.itemSizeCache.clear();
+          this.laneAssignments.clear();
+          this.pendingMin = null;
+        }
+        if (!this.initialMeasurementsCacheApplied && this.measurementsCache.length === 0 && !this.lanesSettling) {
+          this.initialMeasurementsCacheApplied = true;
+          this.measurementsCache = this.options.initialMeasurementsCache;
+          this.measurementsCache.forEach((item) => {
+            this.itemSizeCache.set(item.key, item.size);
+            if (lanes > 1 && (laneAssignmentMode === "measured" || item.index >= lanes) && item.index < count && Number.isInteger(item.lane) && item.lane >= 0 && item.lane < lanes && getItemKey(item.index) === item.key) {
+              this.laneAssignments.set(
+                this.laneKey(item.index, item.key),
+                item.lane
+              );
+            }
+          });
+        }
+        const min = this.lanesSettling ? 0 : this.pendingMin ?? 0;
+        this.pendingMin = null;
+        if (this.lanesSettling && this.measurementsCache.length === count) {
+          this.lanesSettling = false;
+        }
+        if (lanes === 1 && shiftResizes) {
+          const { flat, items, built } = this._singleLaneMeasurements;
+          const indices = Array.from(
+            new Set(shiftResizes.map((resize) => resize.index))
+          ).sort((a, b) => a - b);
+          const deltas = indices.map((index) => {
+            const measured = itemSizeCache.get(getMeasurementKey(items[index]));
+            const size = typeof measured === "number" ? measured : this.options.estimateSize(index);
+            const delta = size - flat[index * 2 + 1];
+            flat[index * 2 + 1] = size;
+            return delta;
+          });
+          let shift = 0;
+          for (let k = 0; k < indices.length; k++) {
+            shift += deltas[k];
+            if (shift === 0) continue;
+            const end = k + 1 < indices.length ? indices[k + 1] + 1 : count;
+            for (let i = indices[k] + 1; i < end; i++) flat[i * 2] += shift;
+          }
+          let kept = 0;
+          for (const index of built) {
+            if (index < indices[0]) built[kept++] = index;
+            else items[index] = getMeasurementKey(items[index]);
+          }
+          built.length = kept;
+          this._singleLaneMeasurements = { flat, items, built };
+          const view = createLazyMeasurementsView(items, flat, built);
+          this.measurementsCache = view;
+          return view;
+        }
+        if (lanes === 1) {
+          const need = count * 2;
+          let flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+          if (!flat || flat.length < need) {
+            const next = new Float64Array(need);
+            if (flat && min > 0) next.set(flat.subarray(0, min * 2));
+            flat = next;
+          }
+          const items = min === 0 ? new Array(count) : this._singleLaneMeasurements.items.slice();
+          let runningStart;
+          if (min === 0) {
+            runningStart = paddingStart + scrollMargin;
+          } else {
+            const prevIdx = min - 1;
+            runningStart = flat[prevIdx * 2] + flat[prevIdx * 2 + 1] + gap;
+          }
+          for (let i = min; i < count; i++) {
+            const key = getItemKey(i);
+            items[i] = key;
+            const measuredSize = itemSizeCache.get(key);
+            const size = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+            flat[i * 2] = runningStart;
+            flat[i * 2 + 1] = size;
+            runningStart += size + gap;
+          }
+          const built = min === 0 ? [] : this._singleLaneMeasurements.built.filter((index) => index < min);
+          this._singleLaneMeasurements = { flat, items, built };
+          const view = createLazyMeasurementsView(items, flat, built);
+          this.measurementsCache = view;
+          return view;
+        }
+        const measurements = this.measurementsCache.slice(0, min);
+        const laneLastIndex = new Array(lanes).fill(
+          void 0
+        );
+        const laneEnds = new Float64Array(lanes);
+        let filledLanes = 0;
+        for (let m = 0; m < min; m++) {
+          const item = measurements[m];
+          if (item) {
+            if (laneLastIndex[item.lane] === void 0) filledLanes++;
+            laneLastIndex[item.lane] = m;
+            laneEnds[item.lane] = item.end;
+          }
+        }
+        for (let i = min; i < count; i++) {
+          const key = getItemKey(i);
+          const laneKey = this.laneKey(i, key);
+          const cachedLane = this.laneAssignments.get(laneKey);
+          let lane;
+          let start;
+          const shouldCacheLane = laneAssignmentMode === "estimate" || itemSizeCache.has(key);
+          if (cachedLane !== void 0 && this.options.lanes > 1) {
+            lane = cachedLane;
+            const prevIndex = laneLastIndex[lane];
+            const prevInLane = prevIndex !== void 0 ? measurements[prevIndex] : void 0;
+            start = prevInLane ? prevInLane.end + gap : paddingStart + scrollMargin;
+          } else if (filledLanes === lanes) {
+            let bestLane = 0;
+            let bestEnd = laneEnds[0];
+            let bestIdx = laneLastIndex[0];
+            for (let l = 1; l < lanes; l++) {
+              const e = laneEnds[l];
+              if (e < bestEnd || e === bestEnd && laneLastIndex[l] < bestIdx) {
+                bestLane = l;
+                bestEnd = e;
+                bestIdx = laneLastIndex[l];
+              }
+            }
+            lane = bestLane;
+            start = bestEnd + gap;
+            if (shouldCacheLane) {
+              this.laneAssignments.set(laneKey, lane);
+            }
+          } else {
+            lane = laneLastIndex.indexOf(void 0);
+            start = paddingStart + scrollMargin;
+            if (shouldCacheLane) {
+              this.laneAssignments.set(laneKey, lane);
+            }
+          }
+          const measuredSize = itemSizeCache.get(key);
+          const size = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+          const end = start + size;
+          measurements[i] = {
+            index: i,
+            start,
+            size,
+            end,
+            key,
+            lane
+          };
+          if (laneLastIndex[lane] === void 0) filledLanes++;
+          laneLastIndex[lane] = i;
+          laneEnds[lane] = end;
+        }
+        this.measurementsCache = measurements;
+        this.laneLastIndex = laneLastIndex;
+        return measurements;
+      },
+      {
+        key: false,
+        debug: () => this.options.debug
+      }
+    );
+    this.calculateRange = memo(
+      () => [
+        this.getMeasurements(),
+        this.getSize(),
+        this.getScrollOffset(),
+        this.options.lanes,
+        // scrollOffset is measured in the scroll element and the layout total
+        // from the list start, so the list ends scrollMargin further down.
+        this._getLayoutTotalSize() + this.options.scrollMargin,
+        this._trailing
+      ],
+      (measurements, outerSize, scrollOffset, lanes, listEnd, trailing) => {
+        if (measurements.length === 0 || outerSize === 0) {
+          this.range = null;
+          return null;
+        }
+        const maxScrollOffset = Math.max(listEnd + trailing - outerSize, 0);
+        this.range = calculateRangeImpl(
+          measurements,
+          outerSize,
+          Math.min(scrollOffset, maxScrollOffset),
+          lanes,
+          // Pass the typed array so binary search + forward-walk can read
+          // start/end directly from Float64Array, skipping the Proxy traps.
+          lanes === 1 && this._singleLaneMeasurements !== null ? this._singleLaneMeasurements.flat : null,
+          this.laneLastIndex
+        );
+        return this.range;
+      },
+      {
+        key: false,
+        debug: () => this.options.debug
+      }
+    );
+    this.getVirtualIndexes = memo(
+      () => {
+        let startIndex = null;
+        let endIndex = null;
+        const range = this.calculateRange();
+        if (range) {
+          startIndex = range.startIndex;
+          endIndex = range.endIndex;
+        }
+        this.maybeNotify.updateDeps([this.isScrolling, startIndex, endIndex]);
+        return [
+          this.options.rangeExtractor,
+          this.options.overscan,
+          this.options.count,
+          startIndex,
+          endIndex,
+          this.options.lanes
+        ];
+      },
+      (rangeExtractor, overscan, count, startIndex, endIndex, lanes) => {
+        return startIndex === null || endIndex === null ? [] : rangeExtractor({
+          startIndex,
+          endIndex,
+          overscan,
+          count,
+          lanes
+        });
+      },
+      {
+        key: false,
+        debug: () => this.options.debug
+      }
+    );
+    this.indexFromElement = (node) => {
+      const attributeName = this.options.indexAttribute;
+      const indexStr = node.getAttribute(attributeName);
+      if (!indexStr) {
+        console.warn(
+          `Missing attribute name '${attributeName}={index}' on measured element.`
+        );
+        return -1;
+      }
+      return parseInt(indexStr, 10);
+    };
+    this.shouldMeasureDuringScroll = (index) => {
+      var _a, _b;
+      if (((_a = this.scrollState) == null ? void 0 : _a.phase) !== "smooth") {
+        return true;
+      }
+      const scrollIndex = this.scrollState.index ?? ((_b = this.getVirtualItemForOffset(this.scrollState.lastTargetOffset)) == null ? void 0 : _b.index);
+      if (scrollIndex !== void 0 && this.range) {
+        const bufferSize = Math.max(
+          this.options.overscan,
+          Math.ceil((this.range.endIndex - this.range.startIndex) / 2)
+        );
+        const minIndex = Math.max(0, scrollIndex - bufferSize);
+        const maxIndex = Math.min(
+          this.options.count - 1,
+          scrollIndex + bufferSize
+        );
+        return index >= minIndex && index <= maxIndex;
+      }
+      return true;
+    };
+    this.remeasureMountedRows = () => {
+      this.elementsCache.forEach((node) => {
+        this.observer.unobserve(node);
+        this.observer.observe(node);
+      });
+    };
+    this.dropDisconnected = () => {
+      this.elementsCache.forEach((cached, key) => {
+        if (!cached.isConnected) {
+          this.observer.unobserve(cached);
+          this.elementsCache.delete(key);
+        }
+      });
+    };
+    this.measureElement = (node) => {
+      if (!node) {
+        this.dropDisconnected();
+        if (!this._dropQueued) {
+          this._dropQueued = true;
+          queueMicrotask(() => {
+            this._dropQueued = false;
+            this.dropDisconnected();
+          });
+        }
+        return;
+      }
+      if (!node.isConnected && !node.getAttribute(this.options.indexAttribute)) {
+        const delivering = this.observer.isDelivering();
+        queueMicrotask(() => {
+          if (!node.getAttribute(this.options.indexAttribute)) {
+            this.indexFromElement(node);
+          } else if (delivering) {
+            this.observer.asDelivery(() => this.measureElement(node));
+          } else {
+            this.measureElement(node);
+          }
+        });
+        return;
+      }
+      const index = this.indexFromElement(node);
+      if (!this.isIndexInRange(index)) return;
+      const key = this.options.getItemKey(index);
+      const prevNode = this.elementsCache.get(key);
+      if (prevNode !== node) {
+        if (prevNode) {
+          this.observer.unobserve(prevNode);
+        }
+        const prevKey = this.elementKeys.get(node);
+        if (prevKey !== void 0 && this.elementsCache.get(prevKey) === node) {
+          this.elementsCache.delete(prevKey);
+          this.observer.unobserve(node);
+        }
+        this.observer.observe(node);
+        this.elementsCache.set(key, node);
+        this.elementKeys.set(node, key);
+        if (prevKey !== void 0) {
+          this._remountedNodes.delete(node);
+        } else if (prevNode === void 0 && this.itemSizeCache.has(key)) {
+          this._remountedNodes.add(node);
+        }
+      }
+      if (node.isConnected && (!this.isScrolling || this.scrollState) && this.shouldMeasureDuringScroll(index) && // SVG and MathML have no offset size. Let the RO give the first size.
+      (this.options.measureElement !== measureElement || (this.options.horizontal ? "offsetWidth" : "offsetHeight") in node)) {
+        this.resizeItem(index, this.options.measureElement(node, void 0, this));
+      }
+    };
+    this.onlyPendingResizesSinceBuild = () => this.itemSizeCacheVersion === this.builtItemSizeCacheVersion + this.pendingResizes.length;
+    this.canShiftFromPendingResizes = () => (this.options.lanes === 1 ? this._singleLaneMeasurements !== null : this.options.laneAssignmentMode === "estimate") && !this.lanesChangedFlag && !this.lanesSettling && this.getMeasurementOptions() === this.builtMeasurementOptions && this.onlyPendingResizesSinceBuild();
+    this.callbackItem = (index, key, start, size) => {
+      const cached = this.measurementsCache[index];
+      if (cached && cached.start === start && cached.size === size) return cached;
+      return {
+        index,
+        key,
+        start,
+        size,
+        end: start + size,
+        lane: (cached == null ? void 0 : cached.lane) ?? 0
+      };
+    };
+    this.resizeItem = (index, size) => {
+      var _a, _b, _c, _d;
+      if (!this.isIndexInRange(index)) return;
+      if (this.getMeasurementOptions() !== this.builtMeasurementOptions || !this.onlyPendingResizesSinceBuild()) {
+        this.getMeasurements();
+      }
+      let startShift = 0;
+      const lane = this.options.lanes === 1 ? 0 : ((_a = this.measurementsCache[index]) == null ? void 0 : _a.lane) ?? 0;
+      const endFromPending = this.options.anchorTo === "end" && this.options.lanes === 1 && !isSmoothScroll(this.scrollState) && this.canShiftFromPendingResizes();
+      let pendingDelta = 0;
+      if (((_b = this._resizeBatch) == null ? void 0 : _b.sync) || endFromPending) {
+        if (this.canShiftFromPendingResizes()) {
+          for (const resize of this.pendingResizes) {
+            if (resize.index < index && resize.lane === lane) {
+              startShift += resize.delta;
+            }
+            pendingDelta += resize.delta;
+          }
+        } else {
+          this.getMeasurements();
+        }
+      }
+      let cachedSize;
+      let itemStart;
+      let key;
+      const flat = (_c = this._singleLaneMeasurements) == null ? void 0 : _c.flat;
+      if (this.options.lanes === 1 && flat != null) {
+        key = this.options.getItemKey(index);
+        itemStart = flat[index * 2] + startShift;
+        cachedSize = flat[index * 2 + 1];
+      } else {
+        const item = this.measurementsCache[index];
+        if (!item) return;
+        key = item.key;
+        itemStart = item.start + startShift;
+        cachedSize = item.size;
+      }
+      const itemSize = this.itemSizeCache.get(key) ?? cachedSize;
+      const delta = size - itemSize;
+      if (delta !== 0) {
+        const pendingTotalSize = endFromPending ? this.singleLaneTotalSize(pendingDelta) : void 0;
+        const wasAtEnd = this.options.anchorTo === "end" && !isSmoothScroll(this.scrollState) && this.getVirtualDistanceFromEnd(pendingTotalSize) <= this.options.scrollEndThreshold;
+        const prevTotalSize = wasAtEnd ? pendingTotalSize ?? this._getLayoutTotalSize() : 0;
+        const nextTotalSize = wasAtEnd && endFromPending ? this.singleLaneTotalSize(pendingDelta + delta) : void 0;
+        const scrollOffset = this.getScrollOffset();
+        const isFirstMeasure = this._measuringRemount || !this.itemSizeCache.has(key);
+        const defaultShouldAdjust = isFirstMeasure ? (
+          // First measurement: compensate any item whose top sits above the
+          // fold — the estimate→actual delta must be corrected regardless of
+          // scroll direction, since the whole estimated block was above it.
+          // The same holds for a remounted row: the cached size is all the
+          // layout had for it while it was out of the range.
+          itemStart < scrollOffset
+        ) : (
+          // Re-measurement: only compensate an item that is ENTIRELY above the
+          // fold. An item that merely *spans* the fold (top above, bottom
+          // below — e.g. a streaming chat message growing at its bottom)
+          // changes size *below* the anchor point, so shifting scrollTop by the
+          // delta would drag the viewport downward on every growth (#1218).
+          // Also skip during backward scroll to avoid the "items jump while
+          // scrolling up" cascade.
+          itemStart + itemSize <= scrollOffset && this.scrollDirection !== "backward"
+        );
+        const shouldAdjustScroll = !isSmoothScroll(this.scrollState) && (this.shouldAdjustScrollPositionOnItemSizeChange !== void 0 ? this.shouldAdjustScrollPositionOnItemSizeChange(
+          // The callback expects a VirtualItem; build one lazily only
+          // when the consumer actually supplied a custom predicate. The
+          // cached one is stale once an earlier entry of this batch
+          // shifted it, or this row was resized since the last build.
+          this.callbackItem(index, key, itemStart, itemSize),
+          delta,
+          this
+        ) : defaultShouldAdjust);
+        if (this.pendingMin === null || index < this.pendingMin) {
+          this.pendingMin = index;
+        }
+        this.itemSizeCache.set(key, size);
+        this.itemSizeCacheVersion++;
+        this.pendingResizes.push({ index, delta, lane });
+        let adjustedSync = false;
+        if (!this._awaitingCommandReadBack()) {
+          if (wasAtEnd) {
+            adjustedSync = this.applyScrollAdjustment(
+              (nextTotalSize ?? this._getLayoutTotalSize()) - prevTotalSize
+            );
+          } else if (shouldAdjustScroll) {
+            adjustedSync = this.applyScrollAdjustment(delta);
+          }
+        }
+        if (this._resizeBatch) {
+          this._resizeBatch.notify = true;
+          (_d = this._resizeBatch).sync || (_d.sync = adjustedSync);
+          return;
+        }
+        this.notify(adjustedSync);
+        this._noteClampMax();
+        this._runWaitingWrites("resize");
+      } else if (!this.options.useCachedMeasurements) {
+        if (!this.itemSizeCache.has(key)) this.itemSizeCache.set(key, size);
+        const laneKey = this.laneKey(index, key);
+        if (this.options.lanes > 1 && !this.laneAssignments.has(laneKey)) {
+          const item = this.getMeasurements()[index];
+          if (item) this.laneAssignments.set(laneKey, item.lane);
+        }
+      }
+    };
+    this.getVirtualItems = memo(
+      () => [this.getVirtualIndexes(), this.getMeasurements(), this._holdOffset],
+      (indexes, measurements, hold) => {
+        var _a;
+        const lazyItems = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.items;
+        const virtualItems = [];
+        for (let k = 0, len = indexes.length; k < len; k++) {
+          const i = indexes[k];
+          const lazyItem = lazyItems == null ? void 0 : lazyItems[i];
+          const measurement = typeof lazyItem === "object" ? lazyItem : measurements[i];
+          virtualItems.push(
+            hold === 0 ? measurement : {
+              ...measurement,
+              start: measurement.start - hold,
+              end: measurement.end - hold
+            }
+          );
+        }
+        return virtualItems;
+      },
+      {
+        key: false,
+        debug: () => this.options.debug
+      }
+    );
+    this.getVirtualItemForOffset = (offset) => {
+      var _a;
+      const measurements = this.getMeasurements();
+      if (measurements.length === 0) {
+        return void 0;
+      }
+      const flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+      const useFlat = this.options.lanes === 1 && flat != null;
+      const idx = findNearestBinarySearch(
+        0,
+        measurements.length - 1,
+        useFlat ? (i) => flat[i * 2] : (i) => notUndefined(measurements[i]).start,
+        offset
+      );
+      return notUndefined(measurements[idx]);
+    };
+    this._noteClampMax = () => {
+      if (!this._awaitingCommandReadBack()) return;
+      const elementMax = this._elementMaxScrollOffset();
+      if (elementMax === null) return;
+      const write = this.pendingWrite;
+      const max = Math.max(elementMax, 0) + this._holdOffset;
+      if (max >= write.target) return;
+      const lowMaxes = write.lowMaxes ?? (write.lowMaxes = []);
+      if (lowMaxes[lowMaxes.length - 1] !== max) lowMaxes.push(max);
+    };
+    this.getMaxScrollOffset = () => (this._elementMaxScrollOffset() ?? 0) + this._holdOffset;
+    this._toLayoutOffset = (elementOffset) => {
+      var _a;
+      let offset = elementOffset + this._holdOffset;
+      if (((_a = this.pendingScrollAnchor) == null ? void 0 : _a.kind) === "anchor") {
+        offset += this.pendingScrollAnchor.delta;
+      }
+      return offset;
+    };
+    this._readTrailing = (elementMax) => {
+      if (elementMax === null) return;
+      const trailing = elementMax + this.getSize() - this._drawnListEnd;
+      this._trailing = trailing > 0 ? trailing : 0;
+    };
+    this._elementMaxScrollOffset = () => {
+      const el = this.scrollElement;
+      if (el === null) return null;
+      if ("scrollHeight" in el) {
+        return this.options.horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+      }
+      if ("document" in el) {
+        const doc = el.document.documentElement;
+        return this.options.horizontal ? doc.scrollWidth - el.innerWidth : doc.scrollHeight - el.innerHeight;
+      }
+      return null;
+    };
+    this._momentumStop = null;
+    this._stopMomentum = (done) => {
+      const el = this.scrollElement;
+      const win = this.targetWindow;
+      if (el === null || win === null) return;
+      const scroller = "document" in el ? el.document.scrollingElement : el;
+      if (!(scroller == null ? void 0 : scroller.style)) return;
+      if (this._momentumStop) {
+        this._momentumStop.done = done;
+        return;
+      }
+      const { style } = scroller;
+      const property = this.options.horizontal ? "overflow-x" : "overflow-y";
+      const value = style.getPropertyValue(property);
+      const priority = style.getPropertyPriority(property);
+      const crossSize = () => this.options.horizontal ? scroller.clientHeight : scroller.clientWidth;
+      const crossSizeBefore = crossSize();
+      style.setProperty(property, "hidden", "important");
+      if (crossSize() !== crossSizeBefore) {
+        style.setProperty(property, value, priority);
+        return;
+      }
+      const stop = {
+        // False when the app replaced the hidden value: the fling may not
+        // have stopped.
+        restore: () => {
+          if (style.getPropertyValue(property) !== "hidden" || style.getPropertyPriority(property) !== "important") {
+            return false;
+          }
+          style.setProperty(property, value, priority);
+          return true;
+        },
+        done
+      };
+      this._momentumStop = stop;
+      win.requestAnimationFrame(
+        () => win.requestAnimationFrame(() => {
+          if (this._momentumStop !== stop) return;
+          this._momentumStop = null;
+          if (stop.restore()) stop.done();
+        })
+      );
+    };
+    this._isUnscrollable = () => {
+      const layoutMax = this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize();
+      if (layoutMax > 0) return false;
+      if (this._drawnListEnd !== Math.max(this._getLayoutTotalSize() - this._holdOffset, 0) + this.options.scrollMargin) {
+        return false;
+      }
+      const elementMax = this._elementMaxScrollOffset();
+      return elementMax !== null && elementMax <= 0.5;
+    };
+    this._clampedBy = (target) => {
+      const elementMax = this._elementMaxScrollOffset();
+      if (elementMax === null) return null;
+      const maxAtWrite = elementMax + this._holdOffset;
+      return target > maxAtWrite + 0.5 ? { target, maxAtWrite } : null;
+    };
+    this.getVirtualDistanceFromEnd = (totalSize = this._getLayoutTotalSize()) => {
+      return Math.max(
+        totalSize + this.options.scrollMargin - this.getSize() - this.getScrollOffset(),
+        0
+      );
+    };
+    this.getDistanceFromEnd = () => {
+      return Math.max(this.getMaxScrollOffset() - this.getScrollOffset(), 0);
+    };
+    this.isAtEnd = (threshold = this.options.scrollEndThreshold) => {
+      return this.getDistanceFromEnd() <= threshold;
+    };
+    this._getAlignedOffset = (toOffset, align, itemSize = 0) => {
+      const size = this.getSize();
+      if (align === "auto") {
+        align = toOffset >= this.getScrollOffset() + size ? "end" : "start";
+      }
+      if (align === "center") {
+        toOffset += (itemSize - size) / 2;
+      } else if (align === "end") {
+        toOffset -= size;
+      }
+      const maxOffset = this.getMaxScrollOffset();
+      return {
+        offset: Math.max(Math.min(maxOffset, toOffset), 0),
+        natural: toOffset
+      };
+    };
+    this.getOffsetForAlignment = (toOffset, align, itemSize = 0) => {
+      if (!this.scrollElement) return 0;
+      return this._getAlignedOffset(toOffset, align, itemSize).offset;
+    };
+    this.getOffsetForIndex = (index, align = "auto") => {
+      const target = this._getOffsetForIndex(index, align);
+      return target ? [target.offset, target.align] : void 0;
+    };
+    this._isShortOfLayout = (target, offset) => {
+      if (target.index == null || target.toEnd) return false;
+      if (this._elementMaxScrollOffset() === null) return false;
+      const info = this._getOffsetForIndex(
+        target.index,
+        target.align,
+        target.autoEdge
+      );
+      if (info === void 0) return false;
+      const layoutMax = Math.max(
+        this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize(),
+        0
+      );
+      return offset < Math.min(info.natural, layoutMax) - 1;
+    };
+    this.scrollToOffset = (toOffset, {
+      align = "start",
+      behavior = "auto",
+      onSettled
+    } = {}) => {
+      this._startScroll(
+        { index: null, align },
+        this.getOffsetForAlignment(toOffset, align),
+        behavior,
+        "absolute",
+        onSettled
+      );
+    };
+    this.scrollToIndex = (index, {
+      align: initialAlign = "auto",
+      behavior = "auto",
+      onSettled
+    } = {}) => {
+      index = Math.max(0, Math.min(index, this.options.count - 1));
+      const offsetInfo = this.getOffsetForIndex(index, initialAlign);
+      if (!offsetInfo) {
+        if (onSettled) queueMicrotask(() => onSettled(false));
+        return;
+      }
+      const [offset] = offsetInfo;
+      const autoEdge = initialAlign === "auto" ? this.getAutoEdge(index) : void 0;
+      this._startScroll(
+        { index, align: initialAlign, autoEdge },
+        offset,
+        behavior,
+        "absolute",
+        onSettled
+      );
+    };
+    this.scrollBy = (delta, { behavior = "auto", onSettled } = {}) => {
+      const offset = this.getOffsetForAlignment(
+        (this.getCommandWrittenOffset() ?? this.getScrollOffset()) + delta,
+        "start"
+      );
+      this._startScroll(
+        { index: null, align: "start" },
+        offset,
+        behavior,
+        "relative",
+        onSettled
+      );
+    };
+    this.scrollToEnd = ({ behavior = "auto", onSettled } = {}) => {
+      if (this.options.count > 0) {
+        this._startScroll(
+          { index: this.options.count - 1, align: "end", toEnd: true },
+          Math.max(this.getMaxScrollOffset(), 0),
+          behavior,
+          "absolute",
+          onSettled
+        );
+        return;
+      }
+      this._startScroll(
+        { index: null, align: "start", toEnd: true },
+        this.getOffsetForAlignment(
+          Math.max(this.getTotalSize() - this.getSize(), 0),
+          "start"
+        ),
+        behavior,
+        "absolute",
+        onSettled
+      );
+    };
+    this.cancelScroll = () => {
+      if (this.rafId != null && this.targetWindow) {
+        this.targetWindow.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.scrollState = null;
+    };
+    this.getTotalSize = () => {
+      const total = Math.max(this._getLayoutTotalSize() - this._holdOffset, 0);
+      this._drawnListEnd = total + this.options.scrollMargin;
+      return total;
+    };
+    this.pendingItemForOffset = (offset) => {
+      const { flat, items } = this._singleLaneMeasurements;
+      const start = (index2) => {
+        let shifted = flat[index2 * 2];
+        for (const resize of this.pendingResizes) {
+          if (resize.index < index2) shifted += resize.delta;
+        }
+        return shifted;
+      };
+      let index = findNearestBinarySearch(
+        0,
+        this.options.count - 1,
+        start,
+        offset
+      );
+      while (index + 1 < this.options.count && start(index + 1) === start(index)) {
+        index++;
+      }
+      return {
+        key: getMeasurementKey(items[index]),
+        start: start(index),
+        index
+      };
+    };
+    this.singleLaneTotalSize = (pendingDelta) => {
+      const flat = this._singleLaneMeasurements.flat;
+      const last = this.options.count - 1;
+      return Math.max(
+        flat[last * 2] + flat[last * 2 + 1] + pendingDelta - this.options.scrollMargin + this.options.paddingEnd,
+        0
+      );
+    };
+    this._getLayoutTotalSize = () => {
+      var _a, _b;
+      const measurements = this.getMeasurements();
+      let end;
+      if (measurements.length === 0) {
+        end = this.options.scrollMargin + this.options.paddingStart;
+      } else if (this.options.lanes === 1) {
+        const lastIdx = measurements.length - 1;
+        const flat = (_a = this._singleLaneMeasurements) == null ? void 0 : _a.flat;
+        if (flat != null) {
+          end = flat[lastIdx * 2] + flat[lastIdx * 2 + 1];
+        } else {
+          end = ((_b = measurements[lastIdx]) == null ? void 0 : _b.end) ?? 0;
+        }
+      } else {
+        end = -Infinity;
+        for (const index of this.laneLastIndex) {
+          if (index !== void 0) end = Math.max(end, measurements[index].end);
+        }
+      }
+      return Math.max(
+        end - this.options.scrollMargin + this.options.paddingEnd,
+        0
+      );
+    };
+    this.takeSnapshot = () => {
+      var _a;
+      const snapshot = [];
+      if (this.itemSizeCache.size === 0) return snapshot;
+      const m = this.getMeasurements();
+      const lazyItems = this.options.lanes === 1 ? (_a = this._singleLaneMeasurements) == null ? void 0 : _a.items : null;
+      for (let i = 0; i < m.length; i++) {
+        const key = lazyItems ? getMeasurementKey(lazyItems[i]) : m[i].key;
+        if (this.itemSizeCache.has(key)) {
+          const item = m[i];
+          snapshot.push({
+            index: item.index,
+            key: item.key,
+            start: item.start,
+            size: item.size,
+            end: item.end,
+            lane: item.lane
+          });
+        }
+      }
+      return snapshot;
+    };
+    this._scrollToOffset = (offset, {
+      adjustments,
+      behavior = "instant"
+    } = {}) => {
+      const write = {
+        target: offset + (adjustments ?? 0),
+        smooth: behavior === "smooth"
+      };
+      this.pendingWrite = write;
+      this.options.scrollToFn(
+        offset - this._holdOffset,
+        { behavior, adjustments },
+        this
+      );
+      const seen = this._readElementOffset();
+      if (seen !== null) this._lastSeenOffset = seen;
+      return write;
+    };
+    this.getCommandWrittenOffset = () => this.scrollState !== null && this.pendingWrite !== null && !this.pendingWrite.smooth ? this.pendingWrite.target : null;
+    this._awaitingCommandReadBack = () => {
+      const writtenOffset = this.getCommandWrittenOffset();
+      return !(isIOSWebKit() && this._iosGesture.dragging()) && writtenOffset !== null && !approxEqual(writtenOffset, this.getScrollOffset());
+    };
+    this._followOffsetTarget = (delta) => {
+      if (this.scrollState !== null && this.scrollState.index == null) {
+        this.scrollState.lastTargetOffset += delta;
+      }
+    };
+    this._landedBeforeAnchor = (state, delta) => state.phase !== "queued" && (state.stableFrames > 0 || approxEqual(this.getScrollOffset() - delta, state.lastTargetOffset));
+    this._followAnchor = (delta) => {
+      this._followOffsetTarget(delta);
+      const state = this.scrollState;
+      if ((state == null ? void 0 : state.index) != null && !state.toEnd && this._landedBeforeAnchor(state, delta)) {
+        state.reached = !state.targetClamped;
+        this.scrollState = null;
+      }
+    };
+    this.measure = ({ keepMeasured = false } = {}) => {
+      this.pendingMin = null;
+      if (!keepMeasured) {
+        this.itemSizeCache.clear();
+        this.laneAssignments.clear();
+      }
+      this.itemSizeCacheVersion++;
+      this.notify(false);
+    };
+    this.setOptions(opts);
+  }
+  // The in-flight command. Assigning here is the one way a command ends,
+  // whichever code path ends it, so its `onSettled` is called from the setter. A
+  // microtask keeps it out of the operation that ended the command, which
+  // may still be updating the position or about to notify.
+  get scrollState() {
+    return this._scrollState;
+  }
+  set scrollState(next) {
+    const prev = this._scrollState;
+    this._scrollState = next;
+    if ((prev == null ? void 0 : prev.phase) === "smooth" && (next == null ? void 0 : next.phase) !== "smooth") {
+      this.remeasureMountedRows();
+    }
+    if (prev !== null && prev !== next && prev.onSettled) {
+      const { onSettled, reached = false } = prev;
+      queueMicrotask(() => onSettled(reached));
+    }
+  }
+  /**
+   * @deprecated Always 0: a scroll correction is folded into `scrollOffset`
+   * at once, so there is never an outstanding adjustment to add to it. Read
+   * `scrollOffset` alone.
+   */
+  get scrollAdjustments() {
+    return 0;
+  }
+  // Returns `true` when it performed a synchronous `scrollTop` write this
+  // tick, `false` when the delta was zero or the write was deferred (iOS).
+  // `resizeItem` uses that to decide whether the follow-up `notify` must be
+  // synchronous so the grown transforms commit in the same paint (#1227).
+  applyScrollAdjustment(delta, behavior) {
+    if (delta === 0) return false;
+    this._followOffsetTarget(delta);
+    if (!this._canWriteScroll()) {
+      this._holdOffset += delta;
+      if (this.scrollOffset !== null) this.scrollOffset += delta;
+      return true;
+    } else {
+      const offset = this.getScrollOffset();
+      this._clampedAdjustment = this._clampedBy(offset + delta);
+      const write = this._scrollToOffset(offset, {
+        adjustments: delta,
+        behavior
+      });
+      if (write.target < 0) write.target = 0;
+      const state = this.scrollState;
+      if (state !== null && state.index == null && state.lastTargetOffset < 0) {
+        state.lastTargetOffset = 0;
+      }
+      if (this.scrollOffset !== null) {
+        if (this.pendingWrite === write) this.scrollOffset += delta;
+        if (this.scrollOffset < 0) this.scrollOffset = 0;
+      }
+      return true;
+    }
+  }
+  scheduleScrollReconcile() {
+    if (!this.targetWindow) {
+      this.scrollState = null;
+      return;
+    }
+    if (this.rafId != null) return;
+    this.rafId = this.targetWindow.requestAnimationFrame(() => {
+      this.rafId = null;
+      this.reconcileScroll();
+    });
+  }
+  getScrollStateTarget(state) {
+    var _a;
+    if (state.index == null) return state.lastTargetOffset;
+    if (state.toEnd) return Math.max(this.getMaxScrollOffset(), 0);
+    return ((_a = this._getOffsetForIndex(state.index, state.align, state.autoEdge)) == null ? void 0 : _a.offset) ?? state.lastTargetOffset;
+  }
+  reconcileScroll() {
+    if (!this.scrollState) return;
+    const el = this.scrollElement;
+    if (!el) return;
+    if (this.options.count === 0 && this.scrollState.index != null && !this.scrollState.toEnd) {
+      this.scrollState = null;
+      return;
+    }
+    const MAX_RECONCILE_MS = 5e3;
+    if (this.now() - this.scrollState.startedAt > MAX_RECONCILE_MS) {
+      this.scrollState = null;
+      return;
+    }
+    if (this.scrollState.phase === "queued") {
+      this.scheduleScrollReconcile();
+      return;
+    }
+    if (this.scrollState.toEnd && this.scrollState.index == null && this.options.count > 0) {
+      this.scrollState.index = this.options.count - 1;
+      this.scrollState.align = "end";
+    }
+    this.getMeasurements();
+    const targetOffset = this.getScrollStateTarget(this.scrollState);
+    const STABLE_FRAMES = this.scrollState.index == null ? 1 : this.options.useAnimationFrameWithResizeObserver ? 3 : 2;
+    const targetChanged = targetOffset !== this.scrollState.lastTargetOffset;
+    if (!targetChanged && approxEqual(targetOffset, this.getScrollOffset())) {
+      if (this.scrollState.phase === "smooth") {
+        this.scrollState.phase = "smoothLanded";
+        this.remeasureMountedRows();
+      } else if (this.scrollState.phase === "smoothFinishing") {
+        this.scrollState.phase = "instant";
+      }
+      this.scrollState.stableFrames++;
+      if (this.scrollState.stableFrames >= STABLE_FRAMES) {
+        const state = this.scrollState;
+        state.reached = true;
+        if (this.getScrollOffset() !== targetOffset) {
+          this._scrollToOffset(targetOffset, { behavior: "instant" });
+        }
+        if (this.scrollState === state) this.scrollState = null;
+        return;
+      }
+    } else {
+      this.scrollState.stableFrames = 0;
+      if (targetChanged) {
+        const viewport = this.getSize() || 600;
+        const distance = Math.abs(targetOffset - this.getScrollOffset());
+        const keepSmooth = isSmoothScroll(this.scrollState) && distance > viewport;
+        this.scrollState.lastTargetOffset = targetOffset;
+        this.scrollState.targetClamped = this._isShortOfLayout(
+          this.scrollState,
+          targetOffset
+        );
+        if (keepSmooth) {
+          this.scrollState.phase = "smooth";
+        } else if (this.scrollState.phase === "smooth") {
+          this.scrollState.phase = "smoothFinishing";
+          this.remeasureMountedRows();
+        } else if (this.scrollState.phase === "smoothLanded") {
+          this.scrollState.phase = "instant";
+        }
+        this._clampedAdjustment = null;
+        this._scrollToOffset(targetOffset, {
+          behavior: keepSmooth ? "smooth" : "instant"
+        });
+      } else if (
+        // A correction moved the element and not the target: a row in
+        // another lane, or deltas that cancel out at the target. Nothing
+        // else would bring the element back.
+        this.scrollState.index != null && this.scrollState.phase === "instant" && this.pendingWrite === null && this._canWriteScroll()
+      ) {
+        this._clampedAdjustment = null;
+        this._scrollToOffset(targetOffset, { behavior: "instant" });
+      }
+    }
+    this.scheduleScrollReconcile();
+  }
+  // The edge of the viewport an item is past, which is the edge `auto`
+  // brings it to. None for an item in view, or one that fills the viewport.
+  getAutoEdge(index) {
+    const item = this.getMeasurements()[Math.max(0, Math.min(index, this.options.count - 1))];
+    if (!item) return;
+    const size = this.getSize();
+    const scrollOffset = this.getScrollOffset();
+    const viewStart = scrollOffset + this.options.scrollPaddingStart;
+    const viewEnd = scrollOffset + size - this.options.scrollPaddingEnd;
+    const isLarger = size > 0 && item.size > viewEnd - viewStart;
+    if (isLarger && item.start <= viewStart && item.end >= viewEnd) return;
+    if (item.end >= viewEnd) return "end";
+    if (item.start <= viewStart) return "start";
+    return;
+  }
+  // `autoEdge`: the edge an in-flight `auto` command brings the item to (see
+  // `ScrollState`), in place of the one the current position gives. `natural`
+  // is the alignment target before the sizer clamps it.
+  _getOffsetForIndex(index, align, autoEdge = align === "auto" ? this.getAutoEdge(index) : void 0) {
+    index = Math.max(0, Math.min(index, this.options.count - 1));
+    const size = this.getSize();
+    const scrollOffset = this.getScrollOffset();
+    const item = this.getMeasurements()[index];
+    if (!item) return;
+    if (align === "auto") {
+      if (autoEdge === void 0) {
+        return { offset: scrollOffset, align, natural: scrollOffset };
+      }
+      const fits = size <= 0 || item.size <= size - this.options.scrollPaddingStart - this.options.scrollPaddingEnd;
+      align = autoEdge === "end" && fits ? "end" : "start";
+    }
+    if (align === "end" && index === this.options.count - 1) {
+      const maxOffset = this.getMaxScrollOffset();
+      const {
+        lanes,
+        paddingEnd,
+        scrollMargin,
+        scrollPaddingStart: scrollPaddingStart2,
+        scrollPaddingEnd: scrollPaddingEnd2
+      } = this.options;
+      const ownEnd = item.end + scrollPaddingEnd2 - size;
+      let toOffset2 = maxOffset - paddingEnd + scrollPaddingEnd2;
+      if (lanes > 1 && Math.min(toOffset2, maxOffset) + scrollPaddingStart2 > item.start) {
+        const tallestEnd = this._getLayoutTotalSize() + scrollMargin - paddingEnd;
+        toOffset2 = Math.max(toOffset2 - (tallestEnd - item.end), ownEnd);
+      }
+      toOffset2 = Math.min(toOffset2, maxOffset);
+      if (toOffset2 + scrollPaddingStart2 >= item.end) toOffset2 = ownEnd;
+      return {
+        offset: Math.max(Math.min(toOffset2, maxOffset), 0),
+        align,
+        natural: ownEnd
+      };
+    }
+    const { scrollPaddingStart, scrollPaddingEnd } = this.options;
+    const freeSize = Math.max(size - scrollPaddingStart - scrollPaddingEnd, 0);
+    const toOffset = align === "end" ? item.end + scrollPaddingEnd : align === "center" ? item.start - scrollPaddingStart + (size - freeSize) / 2 : item.start - scrollPaddingStart;
+    if (!this.scrollElement) return { offset: 0, align, natural: 0 };
+    return {
+      ...this._getAlignedOffset(toOffset, align, item.size),
+      align
+    };
+  }
+  // Every scroll command starts here: it becomes the in-flight command,
+  // writes its first target and leaves reconcile to retarget and retire it.
+  //
+  // Targets are layout offsets. A correction held for the wheel is written
+  // before the command (below). One held for a touch or a bounce is not
+  // dropped by a command: the write lands the element `_holdOffset` short
+  // of the target, under the rows exposed shifted by the same amount, and
+  // the flush moves both together once a write is possible. Unless the
+  // target is less than the hold (below).
+  //
+  // An index or end target that is already at its offset starts a smooth
+  // scroll as landed; an offset target never does, so its first scroll
+  // event is read as the user's (see the scroll handler in `_willUpdate`).
+  _startScroll(target, offset, behavior, kind, onSettled) {
+    if (this._wheelHold.active()) {
+      this._wheelHold.end();
+      this.scrollState = null;
+      this._runWaitingWrites("command");
+    }
+    this.pendingScrollAnchor = null;
+    this._clampedAdjustment = null;
+    const tail = this._iosGesture.tail();
+    if (kind === "absolute" && tail !== null) {
+      if (tail === "fling" && momentumOverridesWrites()) {
+        this._stopMomentum(() => {
+          const state = this.scrollState;
+          if ((state == null ? void 0 : state.phase) !== "queued" || // A finger came down: it owns the scroll until it lifts.
+          this._iosGesture.tail() !== "fling" || // In a bounce WebKit can drop the write (#1287): the tail
+          // decides, as without the stop. (Not `flingCaught`: our stop
+          // also ends the fling at speed, so a slow frame would read as
+          // a catch and the tail would drop the command.)
+          this._reportedOverscroll) {
+            return;
+          }
+          this._iosGesture.end();
+          this._runWaitingWrites("flingStopped");
+        });
+        this.scrollState = {
+          ...target,
+          startedAt: this.now(),
+          lastTargetOffset: offset,
+          targetClamped: this._isShortOfLayout(target, offset),
+          stableFrames: 0,
+          phase: "queued",
+          behavior,
+          samples: [],
+          onSettled
+        };
+        this.scheduleScrollReconcile();
+        return;
+      }
+      this._iosGesture.end();
+    }
+    if (offset < this._holdOffset && this._canWriteScroll()) {
+      this.scrollState = null;
+      this._runWaitingWrites("command");
+      this._clampedAdjustment = null;
+      offset = Math.min(offset, Math.max(this.getMaxScrollOffset(), 0));
+    }
+    this.scrollState = {
+      ...target,
+      startedAt: this.now(),
+      lastTargetOffset: offset,
+      targetClamped: this._isShortOfLayout(target, offset),
+      stableFrames: 0,
+      behavior,
+      phase: initialScrollPhase(
+        behavior,
+        target.index != null && approxEqual(offset, this.getScrollOffset())
+      ),
+      onSettled
+    };
+    this._scrollToOffset(offset, { behavior });
+    this.scheduleScrollReconcile();
+  }
+}
+const findNearestBinarySearch = (low, high, getCurrentValue, value) => {
+  while (low <= high) {
+    const middle = (low + high) / 2 | 0;
+    const currentValue = getCurrentValue(middle);
+    if (currentValue < value) {
+      low = middle + 1;
+    } else if (currentValue > value) {
+      high = middle - 1;
+    } else {
+      return middle;
+    }
+  }
+  if (low > 0) {
+    return low - 1;
+  } else {
+    return 0;
+  }
+};
+function findNearestBinarySearchFlat(flat, high, value) {
+  let low = 0;
+  while (low <= high) {
+    const middle = (low + high) / 2 | 0;
+    const currentValue = flat[middle * 2];
+    if (currentValue < value) {
+      low = middle + 1;
+    } else if (currentValue > value) {
+      high = middle - 1;
+    } else {
+      return middle;
+    }
+  }
+  return low > 0 ? low - 1 : 0;
+}
+function calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, flat, laneLastIndex) {
+  const lastIndex = measurements.length - 1;
+  if (measurements.length <= lanes) {
+    return { startIndex: 0, endIndex: lastIndex };
+  }
+  if (lanes === 1 && flat !== null) {
+    const startIndex2 = findNearestBinarySearchFlat(
+      flat,
+      lastIndex,
+      scrollOffset
+    );
+    let endIndex2 = startIndex2;
+    const limit = scrollOffset + outerSize;
+    while (endIndex2 < lastIndex && flat[endIndex2 * 2] + flat[endIndex2 * 2 + 1] < limit) {
+      endIndex2++;
+    }
+    return { startIndex: startIndex2, endIndex: endIndex2 };
+  }
+  const getStart = (index) => measurements[index].start;
+  let startIndex = findNearestBinarySearch(0, lastIndex, getStart, scrollOffset);
+  let endIndex = startIndex;
+  if (lanes === 1) {
+    while (endIndex < lastIndex && measurements[endIndex].end < scrollOffset + outerSize) {
+      endIndex++;
+    }
+  } else if (lanes > 1) {
+    const endPerLane = Array(lanes).fill(0);
+    while (endIndex < lastIndex && endPerLane.some(
+      (pos, lane) => pos < scrollOffset + outerSize && (laneLastIndex[lane] ?? -1) >= endIndex
+    )) {
+      const item = measurements[endIndex];
+      endPerLane[item.lane] = item.end;
+      endIndex++;
+    }
+    const startPerLane = Array(lanes).fill(scrollOffset + outerSize);
+    while (startIndex >= 0 && startPerLane.some((pos) => pos >= scrollOffset)) {
+      const item = measurements[startIndex];
+      startPerLane[item.lane] = item.start;
+      startIndex--;
+    }
+    startIndex = Math.max(0, startIndex - startIndex % lanes);
+    endIndex = Math.min(lastIndex, endIndex + (lanes - 1 - endIndex % lanes));
+  }
+  return { startIndex, endIndex };
+}
+const useIsomorphicLayoutEffect = typeof document !== "undefined" ? reactExports.useLayoutEffect : reactExports.useEffect;
+function useVirtualizerBase({
+  useFlushSync = true,
+  directDomUpdates = false,
+  directDomUpdatesMode = "transform",
+  ...options
+}) {
+  const [, dispatch] = reactExports.useReducer((x) => x + 1, 0);
+  const rerender = reactExports.useRef(dispatch).current;
+  const directRef = reactExports.useRef({
+    enabled: directDomUpdates,
+    mode: directDomUpdatesMode,
+    container: null,
+    lastSize: null,
+    // Keyed by the element itself so a remounted node (same key, new DOM
+    // node — e.g. when `enabled` is toggled off then on) is treated as fresh
+    // and gets its style written.
+    lastPositions: /* @__PURE__ */ new WeakMap(),
+    // The range and `isScrolling` of the last render.
+    renderedRange: null
+  });
+  directRef.current.enabled = directDomUpdates;
+  directRef.current.mode = directDomUpdatesMode;
+  const measuringFromRef = reactExports.useRef(false);
+  const applyContainerSize = (instance2) => {
+    const state = directRef.current;
+    if (!state.enabled || !state.container) return;
+    const totalSize = instance2.getTotalSize();
+    if (totalSize !== state.lastSize) {
+      state.lastSize = totalSize;
+      const sizeAxis = instance2.options.horizontal ? "width" : "height";
+      state.container.style[sizeAxis] = `${totalSize}px`;
+    }
+  };
+  const applyItemPosition = (instance2, item, el) => {
+    const state = directRef.current;
+    const horizontal = !!instance2.options.horizontal;
+    const rtl = horizontal && !!instance2.options.isRtl;
+    const next = item.start - instance2.options.scrollMargin;
+    const previous = state.lastPositions.get(el);
+    if ((previous == null ? void 0 : previous.offset) === next && previous.rtl === rtl) return;
+    state.lastPositions.set(el, { offset: next, rtl });
+    if (state.mode === "transform") {
+      el.style.transform = horizontal ? `translate3d(${rtl ? -next : next}px, 0, 0)` : `translate3d(0, ${next}px, 0)`;
+    } else {
+      if (horizontal && previous && previous.rtl !== rtl) {
+        el.style[rtl ? "left" : "right"] = "";
+      }
+      el.style[rtl ? "right" : horizontal ? "left" : "top"] = `${next}px`;
+    }
+  };
+  const applyDirectStyles = (instance2) => {
+    const state = directRef.current;
+    if (!state.enabled || !state.container) return;
+    applyContainerSize(instance2);
+    for (const item of instance2.getVirtualItems()) {
+      const el = instance2.elementsCache.get(item.key);
+      if (el) applyItemPosition(instance2, item, el);
+    }
+  };
+  const resolvedOptions = {
+    ...options,
+    onChange: (instance2, sync) => {
+      var _a;
+      const state = directRef.current;
+      let shouldRerender = true;
+      if (state.enabled) {
+        applyDirectStyles(instance2);
+        const range = instance2.range;
+        const rendered = state.renderedRange;
+        shouldRerender = !rendered || rendered.isScrolling !== instance2.isScrolling || rendered.startIndex !== (range == null ? void 0 : range.startIndex) || rendered.endIndex !== (range == null ? void 0 : range.endIndex);
+      }
+      if (shouldRerender) {
+        if (useFlushSync && sync && !measuringFromRef.current) {
+          reactDomExports.flushSync(rerender);
+        } else {
+          rerender();
+        }
+      }
+      (_a = options.onChange) == null ? void 0 : _a.call(options, instance2, sync);
+    }
+  };
+  const [instance] = reactExports.useState(() => {
+    const v = new Virtualizer(
+      resolvedOptions
+    );
+    const measureElement2 = v.measureElement;
+    v.measureElement = (node) => {
+      measuringFromRef.current = true;
+      try {
+        measureElement2(node);
+      } finally {
+        measuringFromRef.current = false;
+      }
+      const state = directRef.current;
+      if (node !== null && state.enabled && state.container) {
+        const index = v.indexFromElement(node);
+        const item = v.getVirtualItems().find((row) => row.index === index) ?? v.measurementsCache[index];
+        if (item) applyItemPosition(v, item, node);
+      }
+    };
+    return Object.assign(v, {
+      containerRef: (node) => {
+        const state = directRef.current;
+        state.container = node;
+        state.lastSize = null;
+        if (node !== null) {
+          applyDirectStyles(v);
+        }
+      }
+    });
+  });
+  instance.setOptions(resolvedOptions);
+  if (directDomUpdates) {
+    const range = instance.calculateRange();
+    directRef.current.renderedRange = range && {
+      startIndex: range.startIndex,
+      endIndex: range.endIndex,
+      isScrolling: instance.isScrolling
+    };
+  }
+  useIsomorphicLayoutEffect(() => {
+    return instance._didMount();
+  }, []);
+  useIsomorphicLayoutEffect(() => {
+    applyContainerSize(instance);
+    return instance._willUpdate();
+  });
+  useIsomorphicLayoutEffect(() => {
+    applyDirectStyles(instance);
+  });
+  return instance;
+}
+function useVirtualizer(options) {
+  return useVirtualizerBase({
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+    ...options
+  });
+}
+function TrackList({
+  tracks,
+  emptyMessage = "No tracks found.",
+  onRemoveFromPlaylist
+}) {
+  const parentRef = reactExports.useRef(null);
+  const [playlistMenuTrackId, setPlaylistMenuTrackId] = reactExports.useState(null);
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const addToQueue = usePlayerStore((s) => s.addToQueue);
+  const playlists = useLibraryStore((s) => s.playlists);
+  const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
+  const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
+  const rowVirtualizer = useVirtualizer({
+    count: tracks.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: () => 56,
+    overscan: 10
+  });
+  if (tracks.length === 0) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "tracklist-empty", children: emptyMessage });
+  }
+  const handleRowClick = (track) => {
+    if (currentTrack?.id === track.id) {
+      void togglePlay();
+    } else {
+      void playTrack(track, tracks);
+    }
+  };
+  const handleAddToPlaylist = async (playlistId, trackId) => {
+    await window.vibeplay.playlists.addTrack(playlistId, trackId);
+    await refreshPlaylists();
+    setPlaylistMenuTrackId(null);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tracklist-wrapper", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "tracklist-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-num", children: "#" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-title", children: "Title" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-album", children: "Album" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-format", children: "Format" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-actions" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "col-duration", children: "Duration" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { ref: parentRef, className: "tracklist-scroll", onClick: () => setPlaylistMenuTrackId(null), children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { height: `${rowVirtualizer.getTotalSize()}px`, position: "relative", width: "100%" }, children: rowVirtualizer.getVirtualItems().map((virtualRow) => {
+      const track = tracks[virtualRow.index];
+      const isCurrent = currentTrack?.id === track.id;
+      const isActivePlaying = isCurrent && isPlaying;
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          className: `track-row ${isCurrent ? "is-current" : ""}`,
+          style: {
+            transform: `translateY(${virtualRow.start}px)`,
+            height: `${virtualRow.size}px`
+          },
+          onDoubleClick: () => handleRowClick(track),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-num", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                className: "track-play-btn",
+                onClick: (e) => {
+                  e.stopPropagation();
+                  handleRowClick(track);
+                },
+                "aria-label": isActivePlaying ? "Pause" : "Play",
+                children: isActivePlaying ? /* @__PURE__ */ jsxRuntimeExports.jsx(Pause, { size: 14, className: "playing-icon" }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "track-index", children: virtualRow.index + 1 }),
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 14, className: "hover-play-icon" })
+                ] })
+              }
+            ) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-title", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: track.artworkHash, size: 38, radius: 5 }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "track-meta", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "track-name", children: track.title }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "track-artist", children: track.artistName })
+              ] })
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-album", children: track.albumTitle }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-format", children: track.codec && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: `format-badge ${track.lossless ? "lossless" : ""}`, children: track.codec }) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "col-actions", onClick: (e) => e.stopPropagation(), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: `row-action-btn ${track.isFavorite ? "is-fav" : ""}`,
+                  title: track.isFavorite ? "Remove from Favorites" : "Add to Favorites",
+                  onClick: () => void toggleFavorite(track.id),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Heart, { size: 14, fill: track.isFavorite ? "currentColor" : "none" })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "row-action-btn",
+                  title: "Add to Queue",
+                  onClick: () => addToQueue(track),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(CirclePlus, { size: 14 })
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "playlist-picker-wrap", children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(
+                  "button",
+                  {
+                    type: "button",
+                    className: "row-action-btn",
+                    title: "Add to Playlist",
+                    onClick: () => setPlaylistMenuTrackId((prev) => prev === track.id ? null : track.id),
+                    children: /* @__PURE__ */ jsxRuntimeExports.jsx(ListPlus, { size: 14 })
+                  }
+                ),
+                playlistMenuTrackId === track.id && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "playlist-dropdown", children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "playlist-dropdown-title", children: "Add to playlist" }),
+                  playlists.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "playlist-dropdown-empty", children: "Create a playlist first" }) : playlists.map((pl) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      className: "playlist-dropdown-item",
+                      onClick: () => void handleAddToPlaylist(pl.id, track.id),
+                      children: pl.name
+                    },
+                    pl.id
+                  ))
+                ] })
+              ] }),
+              onRemoveFromPlaylist && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "row-action-btn",
+                  title: "Remove from Playlist",
+                  onClick: () => onRemoveFromPlaylist(track.id),
+                  children: /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 })
+                }
+              )
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "col-duration", children: formatDuration(track.durationSec) })
+          ]
+        },
+        track.id
+      );
+    }) }) })
+  ] });
+}
+function AlbumDetailView({ albumId }) {
+  const [detail, setDetail] = reactExports.useState(null);
+  const setView = useUiStore((s) => s.setView);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  reactExports.useEffect(() => {
+    void window.vibeplay.library.getAlbumDetail(albumId).then(setDetail);
+  }, [albumId]);
+  if (!detail) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-container", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "back-btn", onClick: () => setView("albums"), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 15 }),
+      " Back to Albums"
+    ] }) }) });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "detail-hero", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: detail.album.artworkHash, size: 136, radius: 10 }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "detail-meta", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "back-btn", onClick: () => setView("albums"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 14 }),
+          " Albums"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: detail.album.title }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+          detail.album.artistName,
+          detail.album.year ? ` • ${detail.album.year}` : "",
+          " • ",
+          detail.tracks.length,
+          " tracks •",
+          " ",
+          formatTotalDuration(detail.album.totalDurationSec)
+        ] }),
+        detail.tracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-actions", style: { marginTop: 6 }, children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: "primary-btn",
+            onClick: () => void playTrack(detail.tracks[0], detail.tracks),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+              " Play Album"
+            ]
+          }
+        ) })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks: detail.tracks })
+  ] });
+}
+function AlbumsView() {
+  const albums = useLibraryStore((s) => s.albums);
+  const openAlbum = useUiStore((s) => s.openAlbum);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Albums" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+        albums.length,
+        " albums in your offline library"
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid-scroll", children: albums.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", padding: "24px 0" }, children: "No albums yet. Add a music folder in Folders & Settings." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-grid", children: albums.map((album) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "album-card",
+        onClick: () => openAlbum(album.id),
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { style: { margin: 0, fontSize: "24px", fontWeight: 600 }, children: "VibePlay" }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { margin: 0, color: "var(--text-secondary)", fontSize: "14px" }, children: "Offline Desktop Music Player — Phase 1 Security Baseline Ready" }),
-          appInfo && /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "code",
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Artwork, { hash: album.artworkHash, size: 150, radius: 8 }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: album.title }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "album-card-sub", children: [
+              album.artistName,
+              " ",
+              album.year ? `• ${album.year}` : ""
+            ] })
+          ] })
+        ]
+      },
+      album.id
+    )) }) })
+  ] });
+}
+function ArtistDetailView({ artistId }) {
+  const [detail, setDetail] = reactExports.useState(null);
+  const setView = useUiStore((s) => s.setView);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  reactExports.useEffect(() => {
+    void window.vibeplay.library.getArtistDetail(artistId).then(setDetail);
+  }, [artistId]);
+  if (!detail) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-container", children: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "back-btn", onClick: () => setView("artists"), children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 15 }),
+      " Back to Artists"
+    ] }) }) });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "back-btn", onClick: () => setView("artists"), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowLeft, { size: 14 }),
+          " Artists"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: detail.artist.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+          detail.albums.length,
+          " albums • ",
+          detail.tracks.length,
+          " tracks"
+        ] })
+      ] }),
+      detail.tracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-actions", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "primary-btn",
+          onClick: () => void playTrack(detail.tracks[0], detail.tracks),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+            " Play All"
+          ]
+        }
+      ) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks: detail.tracks })
+  ] });
+}
+function ArtistsView() {
+  const artists = useLibraryStore((s) => s.artists);
+  const openArtist = useUiStore((s) => s.openArtist);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Artists" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+        artists.length,
+        " artists in your library"
+      ] })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "grid-scroll", children: artists.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", padding: "24px 0" }, children: "No artists yet. Add a music folder in Folders & Settings." }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "artist-list", children: artists.map((artist) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        className: "artist-card",
+        onClick: () => openArtist(artist.id),
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "artist-avatar", children: /* @__PURE__ */ jsxRuntimeExports.jsx(MicVocal, { size: 18 }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { minWidth: 0 }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "album-card-title", children: artist.name }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "album-card-sub", children: [
+              artist.albumCount,
+              " albums • ",
+              artist.trackCount,
+              " tracks"
+            ] })
+          ] })
+        ]
+      },
+      artist.id
+    )) }) })
+  ] });
+}
+function PlaylistDetailView({ playlistId }) {
+  const [playlist, setPlaylist] = reactExports.useState(null);
+  const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
+  const setView = useUiStore((s) => s.setView);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const loadPlaylist = reactExports.useCallback(async () => {
+    const data = await window.vibeplay.playlists.get(playlistId);
+    setPlaylist(data);
+  }, [playlistId]);
+  reactExports.useEffect(() => {
+    void loadPlaylist();
+  }, [loadPlaylist]);
+  const handleDelete = async () => {
+    await window.vibeplay.playlists.delete(playlistId);
+    await refreshPlaylists();
+    setView("tracks");
+  };
+  const handleRemoveTrack = async (trackId) => {
+    await window.vibeplay.playlists.removeTrack(playlistId, trackId);
+    await Promise.all([loadPlaylist(), refreshPlaylists()]);
+  };
+  if (!playlist) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-container" });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: playlist.name }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+          playlist.tracks.length,
+          " tracks • ",
+          formatTotalDuration(playlist.totalDurationSec)
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
+        playlist.tracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "button",
+          {
+            type: "button",
+            className: "primary-btn",
+            onClick: () => void playTrack(playlist.tracks[0], playlist.tracks),
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+              " Play Playlist"
+            ]
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "danger-btn", onClick: () => void handleDelete(), children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }),
+          " Delete Playlist"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      TrackList,
+      {
+        tracks: playlist.tracks,
+        emptyMessage: "This playlist is empty. Add tracks using the + icon on any track.",
+        onRemoveFromPlaylist: (trackId) => void handleRemoveTrack(trackId)
+      }
+    )
+  ] });
+}
+function SettingsView() {
+  const folders = useLibraryStore((s) => s.folders);
+  const stats = useLibraryStore((s) => s.stats);
+  const scanProgress = useLibraryStore((s) => s.scanProgress);
+  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const removeFolder = useLibraryStore((s) => s.removeFolder);
+  const scanAll = useLibraryStore((s) => s.scanAll);
+  const purgeMissing = useLibraryStore((s) => s.purgeMissing);
+  const isScanning = scanProgress.status === "scanning";
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Folders & Settings" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "view-subtitle", children: "Manage your local offline music directories and library database" })
+    ] }) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-scroll", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-card-header", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "settings-card-title", children: "Music Folders" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "secondary-btn",
+                disabled: isScanning,
+                onClick: () => void scanAll(),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 14, className: isScanning ? "spin" : "" }),
+                  isScanning ? "Scanning..." : "Rescan Library"
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "primary-btn", onClick: () => void addFolderViaDialog(), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 15 }),
+              " Add Folder"
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "folder-list", children: folders.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", fontSize: "13px" }, children: "No folders added yet. Click “Add Folder” to scan music from your computer." }) : folders.map((folder) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "folder-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "folder-path", children: folder.path }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
             {
-              style: {
-                marginTop: "8px",
-                padding: "6px 12px",
-                borderRadius: "6px",
-                background: "var(--bg-surface)",
-                color: "var(--text-secondary)",
-                fontSize: "12px"
-              },
+              type: "button",
+              className: "danger-btn",
+              onClick: () => void removeFolder(folder.id),
               children: [
-                appInfo.name,
-                " v",
-                appInfo.version,
-                " (",
-                appInfo.platform,
-                ")"
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }),
+                " Remove"
               ]
             }
           )
-        ]
+        ] }, folder.id)) })
+      ] }),
+      stats && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "settings-card", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-card-header", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "settings-card-title", children: "Library Statistics" }),
+          stats.missingTracks > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "danger-btn", onClick: () => void purgeMissing(), children: [
+            "Purge ",
+            stats.missingTracks,
+            " Missing Tracks"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stats-grid", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stat-box", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-value", children: stats.totalTracks }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-label", children: "Tracks" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stat-box", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-value", children: stats.totalAlbums }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-label", children: "Albums" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stat-box", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-value", children: stats.totalArtists }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-label", children: "Artists" })
+          ] }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "stat-box", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-value", children: formatTotalDuration(stats.totalDurationSec) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "stat-label", children: "Total Playtime" })
+          ] })
+        ] })
+      ] })
+    ] })
+  ] });
+}
+function App() {
+  const activeView = useUiStore((s) => s.activeView);
+  const selectedAlbumId = useUiStore((s) => s.selectedAlbumId);
+  const selectedArtistId = useUiStore((s) => s.selectedArtistId);
+  const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
+  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const tracks = useLibraryStore((s) => s.tracks);
+  const searchQuery = useLibraryStore((s) => s.searchQuery);
+  const searchResults = useLibraryStore((s) => s.searchResults);
+  const folders = useLibraryStore((s) => s.folders);
+  const loadLibrary = useLibraryStore((s) => s.loadLibrary);
+  const setScanProgress = useLibraryStore((s) => s.setScanProgress);
+  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const hydratePlayer = usePlayerStore((s) => s.hydrate);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const seek = usePlayerStore((s) => s.seek);
+  const positionSec = usePlayerStore((s) => s.positionSec);
+  reactExports.useEffect(() => {
+    let mounted = true;
+    void loadLibrary().then((loadedTracks) => {
+      if (mounted) {
+        void hydratePlayer(loadedTracks);
       }
-    )
+    });
+    const unsubProgress = window.vibeplay.library.onScanProgress((progress) => {
+      setScanProgress(progress);
+    });
+    const unsubUpdated = window.vibeplay.library.onLibraryUpdated(() => {
+      void loadLibrary();
+    });
+    return () => {
+      mounted = false;
+      unsubProgress();
+      unsubUpdated();
+    };
+  }, [hydratePlayer, loadLibrary, setScanProgress]);
+  reactExports.useEffect(() => {
+    const onKeyDown = (e) => {
+      const target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) {
+        return;
+      }
+      if (e.code === "Space") {
+        e.preventDefault();
+        void togglePlay();
+      } else if (e.code === "ArrowRight") {
+        seek(positionSec + 5);
+      } else if (e.code === "ArrowLeft") {
+        seek(Math.max(0, positionSec - 5));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [positionSec, seek, togglePlay]);
+  const favoriteTracks = reactExports.useMemo(() => tracks.filter((t) => t.isFavorite), [tracks]);
+  const recentTracks = reactExports.useMemo(
+    () => tracks.filter((t) => t.lastPlayedAt !== null).sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)),
+    [tracks]
+  );
+  const renderMainContent = () => {
+    if (searchResults !== null) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Search Results" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+            searchResults.length,
+            " matches for “",
+            searchQuery,
+            "”"
+          ] })
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks: searchResults, emptyMessage: "No matching tracks found." })
+      ] });
+    }
+    if (activeView === "albums") return /* @__PURE__ */ jsxRuntimeExports.jsx(AlbumsView, {});
+    if (activeView === "album-detail" && selectedAlbumId !== null) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(AlbumDetailView, { albumId: selectedAlbumId });
+    }
+    if (activeView === "artists") return /* @__PURE__ */ jsxRuntimeExports.jsx(ArtistsView, {});
+    if (activeView === "artist-detail" && selectedArtistId !== null) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(ArtistDetailView, { artistId: selectedArtistId });
+    }
+    if (activeView === "playlist" && selectedPlaylistId !== null) {
+      return /* @__PURE__ */ jsxRuntimeExports.jsx(PlaylistDetailView, { playlistId: selectedPlaylistId });
+    }
+    if (activeView === "settings") return /* @__PURE__ */ jsxRuntimeExports.jsx(SettingsView, {});
+    if (activeView === "favorites") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Favorites" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+              favoriteTracks.length,
+              " liked tracks"
+            ] })
+          ] }),
+          favoriteTracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "primary-btn",
+              onClick: () => void playTrack(favoriteTracks[0], favoriteTracks),
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+                " Play All"
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          TrackList,
+          {
+            tracks: favoriteTracks,
+            emptyMessage: "No favorites yet. Click the heart icon on any track."
+          }
+        )
+      ] });
+    }
+    if (activeView === "recent") {
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Recently Played" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+            recentTracks.length,
+            " tracks"
+          ] })
+        ] }) }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(TrackList, { tracks: recentTracks, emptyMessage: "Play some music to see your history here." })
+      ] });
+    }
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "All Tracks" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "view-subtitle", children: [
+            tracks.length,
+            " tracks in your offline library"
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
+          folders.length === 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "primary-btn", onClick: () => void addFolderViaDialog(), children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 15 }),
+            " Add Music Folder"
+          ] }),
+          tracks.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "primary-btn",
+              onClick: () => void playTrack(tracks[0], tracks),
+              children: [
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Play, { size: 15, fill: "currentColor" }),
+                " Play All"
+              ]
+            }
+          )
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        TrackList,
+        {
+          tracks,
+          emptyMessage: "Your library is empty. Add a music folder to start listening offline."
+        }
+      )
+    ] });
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flexDirection: "column", height: "100vh", overflow: "hidden" }, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(TitleBar, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", flex: 1, minHeight: 0 }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Sidebar, {}),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("main", { style: { flex: 1, display: "flex", minWidth: 0, minHeight: 0 }, children: renderMainContent() }),
+      isQueueOpen && /* @__PURE__ */ jsxRuntimeExports.jsx(QueueDrawer, {})
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(PlayerBar, {})
   ] });
 }
 clientExports.createRoot(document.getElementById("root")).render(
