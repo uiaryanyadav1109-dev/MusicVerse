@@ -358,16 +358,43 @@ export const libraryRepo = {
     return row ?? null;
   },
 
-  getExistingTrackSignatures(folderId: number): Map<string, { id: number; fileSize: number; mtimeMs: number }> {
+  getExistingTrackSignatures(
+    folderId: number
+  ): Map<string, { id: number; fileSize: number; mtimeMs: number; isMissing: boolean }> {
     const rows = getDb()
-      .prepare('SELECT id, file_path, file_size, mtime_ms FROM tracks WHERE folder_id = ?')
-      .all(folderId) as Array<{ id: number; file_path: string; file_size: number; mtime_ms: number }>;
+      .prepare('SELECT id, file_path, file_size, mtime_ms, is_missing FROM tracks WHERE folder_id = ?')
+      .all(folderId) as Array<{
+      id: number;
+      file_path: string;
+      file_size: number;
+      mtime_ms: number;
+      is_missing: number;
+    }>;
 
-    const map = new Map<string, { id: number; fileSize: number; mtimeMs: number }>();
+    const map = new Map<string, { id: number; fileSize: number; mtimeMs: number; isMissing: boolean }>();
     for (const r of rows) {
-      map.set(r.file_path, { id: r.id, fileSize: r.file_size, mtimeMs: r.mtime_ms });
+      map.set(r.file_path, {
+        id: r.id,
+        fileSize: r.file_size,
+        mtimeMs: r.mtime_ms,
+        isMissing: r.is_missing === 1
+      });
     }
     return map;
+  },
+
+  restoreTracksById(trackIds: number[]): number {
+    if (trackIds.length === 0) return 0;
+    const db = getDb();
+    const stmt = db.prepare('UPDATE tracks SET is_missing = 0 WHERE id = ?');
+    const tx = db.transaction((ids: number[]) => {
+      let count = 0;
+      for (const id of ids) {
+        count += stmt.run(id).changes;
+      }
+      return count;
+    });
+    return tx(trackIds);
   },
 
   markTracksMissingByPath(filePaths: string[]): number {

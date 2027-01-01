@@ -16,12 +16,26 @@ const SUPPORTED_EXTENSIONS = new Set([
   '.webm'
 ]);
 
-const FOLDER_COVER_NAMES = ['cover.jpg', 'cover.png', 'folder.jpg', 'folder.png', 'front.jpg', 'album.jpg'];
+const FOLDER_COVER_NAMES = [
+  'cover.jpg',
+  'cover.png',
+  'folder.jpg',
+  'folder.png',
+  'front.jpg',
+  'front.png',
+  'album.jpg',
+  'album.png',
+  'artwork.jpg',
+  'artwork.png'
+];
 
 interface WorkerInput {
   folders: Array<{ id: number; path: string }>;
   artworkCacheDir: string;
-  existingByFolder: Record<number, Array<[string, { id: number; fileSize: number; mtimeMs: number }]>>;
+  existingByFolder: Record<
+    number,
+    Array<[string, { id: number; fileSize: number; mtimeMs: number; isMissing: boolean }]>
+  >;
 }
 
 interface ParsedTrackItem {
@@ -118,6 +132,7 @@ async function run(): Promise<void> {
 
   const filesToParse: Array<{ folderId: number; filePath: string; fileSize: number; mtimeMs: number }> = [];
   const missingPaths: string[] = [];
+  const restoredIds: number[] = [];
 
   for (const folder of input.folders) {
     const discovered: string[] = [];
@@ -125,8 +140,8 @@ async function run(): Promise<void> {
     const discoveredSet = new Set(discovered);
 
     const existingMap = new Map(input.existingByFolder[folder.id] ?? []);
-    for (const [existingPath] of existingMap) {
-      if (!discoveredSet.has(existingPath)) {
+    for (const [existingPath, sig] of existingMap) {
+      if (!discoveredSet.has(existingPath) && !sig.isMissing) {
         missingPaths.push(existingPath);
       }
     }
@@ -136,6 +151,9 @@ async function run(): Promise<void> {
         const s = await stat(filePath);
         const prev = existingMap.get(filePath);
         if (prev && prev.fileSize === s.size && Math.abs(prev.mtimeMs - s.mtimeMs) < 1) {
+          if (prev.isMissing) {
+            restoredIds.push(prev.id);
+          }
           continue;
         }
         filesToParse.push({
@@ -153,8 +171,16 @@ async function run(): Promise<void> {
   if (missingPaths.length > 0) {
     parentPort?.postMessage({ type: 'missing', filePaths: missingPaths });
   }
+  if (restoredIds.length > 0) {
+    parentPort?.postMessage({ type: 'restored', trackIds: restoredIds });
+  }
 
   const totalFiles = filesToParse.length;
+  parentPort?.postMessage({
+    type: 'progress',
+    totalFiles,
+    processedFiles: 0
+  });
   let processedFiles = 0;
   let batch: ParsedTrackItem[] = [];
   const BATCH_SIZE = 50;

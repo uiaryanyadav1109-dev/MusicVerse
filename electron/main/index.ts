@@ -112,6 +112,8 @@ app.whenReady().then(() => {
   registerIpcHandlers({
     getMainWindow: () => mainWindow,
     triggerScanAll: () => scanManager!.scanAll(),
+    triggerScanFolder: (folderId) => scanManager!.scanFolder(folderId),
+    cancelScan: () => scanManager!.cancelScan(),
     onFolderAdded: () => {
       scanManager?.startWatching();
       void scanManager?.scanAll();
@@ -124,6 +126,10 @@ app.whenReady().then(() => {
 
   mainWindow = createMainWindow();
   scanManager.startWatching();
+  // Incremental startup sync for remembered folders
+  mainWindow.once('ready-to-show', () => {
+    void scanManager?.scanAll();
+  });
 });
 
 app.on('will-quit', () => {

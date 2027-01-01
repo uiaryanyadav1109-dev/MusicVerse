@@ -22,6 +22,7 @@ export function TitleBar() {
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
+  const cancelScan = useLibraryStore((s) => s.cancelScan);
 
   const historyIndex = useUiStore((s) => s.historyIndex);
   const historyLength = useUiStore((s) => s.history.length);
@@ -106,8 +107,17 @@ export function TitleBar() {
             <Loader2 size={13} className="spin" />
             <span>
               Scanning {scanProgress.processedFiles}
-              {scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : ''}
+              {scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : '...'}
             </span>
+            <button
+              type="button"
+              className="scan-cancel-btn"
+              title="Cancel scan"
+              aria-label="Cancel scan"
+              onClick={() => void cancelScan()}
+            >
+              <X size={12} />
+            </button>
           </div>
         )}
       </div>

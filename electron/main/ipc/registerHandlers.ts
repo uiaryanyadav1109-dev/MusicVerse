@@ -44,7 +44,9 @@ function handleSecure<TArgs extends unknown[], TResult>(
 export interface IpcDependencies {
   getMainWindow: () => BrowserWindow | null;
   triggerScanAll?: () => Promise<{ started: boolean }>;
-  onFolderAdded?: (folderId: number) => void;
+  triggerScanFolder?: (folderId: number) => Promise<{ started: boolean }>;
+  cancelScan?: () => boolean;
+  onFolderAdded?: (folderIds: number[]) => void;
   onFolderRemoved?: (folderId: number) => void;
 }
 
@@ -84,16 +86,18 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 
   handleSecure('folders:add-via-dialog', async () => {
     const win = deps.getMainWindow();
-    const result = win
-      ? await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Select Music Folder' })
-      : await dialog.showOpenDialog({ properties: ['openDirectory'], title: 'Select Music Folder' });
+    const options: Electron.OpenDialogOptions = {
+      properties: ['openDirectory', 'multiSelections'],
+      title: 'Select Music Folder(s)'
+    };
+    const result = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
 
     if (result.canceled || result.filePaths.length === 0) {
-      return null;
+      return [];
     }
-    const folder = foldersRepo.add(result.filePaths[0]);
-    deps.onFolderAdded?.(folder.id);
-    return folder;
+    const addedFolders = result.filePaths.map((p) => foldersRepo.add(p));
+    deps.onFolderAdded?.(addedFolders.map((f) => f.id));
+    return addedFolders;
   });
 
   handleSecure('folders:remove', (_event, rawFolderId: unknown) => {
@@ -194,6 +198,18 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
       return deps.triggerScanAll();
     }
     return { started: false };
+  });
+
+  handleSecure('library:scan-folder', async (_event, rawFolderId: unknown) => {
+    const folderId = positiveIntSchema.parse(rawFolderId);
+    if (deps.triggerScanFolder) {
+      return deps.triggerScanFolder(folderId);
+    }
+    return { started: false };
+  });
+
+  handleSecure('library:cancel-scan', () => {
+    return deps.cancelScan ? deps.cancelScan() : false;
   });
 
   // Playlists

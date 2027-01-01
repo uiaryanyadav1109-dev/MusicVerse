@@ -32,7 +32,7 @@ export interface VibePlayAPI {
   };
   folders: {
     list: () => Promise<MusicFolder[]>;
-    addViaDialog: () => Promise<MusicFolder | null>;
+    addViaDialog: () => Promise<MusicFolder[]>;
     remove: (folderId: number) => Promise<void>;
     setEnabled: (folderId: number, enabled: boolean) => Promise<void>;
   };
@@ -51,6 +51,8 @@ export interface VibePlayAPI {
     getStats: () => Promise<LibraryStats>;
     purgeMissing: () => Promise<number>;
     scanAll: () => Promise<{ started: boolean }>;
+    scanFolder: (folderId: number) => Promise<{ started: boolean }>;
+    cancelScan: () => Promise<boolean>;
     onScanProgress: (callback: (progress: ScanProgress) => void) => () => void;
     onLibraryUpdated: (callback: () => void) => () => void;
   };

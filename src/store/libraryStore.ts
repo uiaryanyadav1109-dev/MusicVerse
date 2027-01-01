@@ -31,6 +31,8 @@ interface LibraryState {
   addFolderViaDialog: () => Promise<void>;
   removeFolder: (folderId: number) => Promise<void>;
   scanAll: () => Promise<void>;
+  scanFolder: (folderId: number) => Promise<void>;
+  cancelScan: () => Promise<void>;
   purgeMissing: () => Promise<void>;
   setScanProgress: (progress: ScanProgress) => void;
 }
@@ -103,7 +105,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   addFolderViaDialog: async () => {
     const added = await window.vibeplay.folders.addViaDialog();
-    if (added) {
+    if (added.length > 0) {
       await get().refreshFolders();
     }
   },
@@ -115,6 +117,14 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   scanAll: async () => {
     await window.vibeplay.library.scanAll();
+  },
+
+  scanFolder: async (folderId) => {
+    await window.vibeplay.library.scanFolder(folderId);
+  },
+
+  cancelScan: async () => {
+    await window.vibeplay.library.cancelScan();
   },
 
   purgeMissing: async () => {

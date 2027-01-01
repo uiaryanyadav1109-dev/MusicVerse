@@ -44,6 +44,8 @@ const vibeplayApi: VibePlayAPI = {
     getStats: () => ipcRenderer.invoke('library:get-stats'),
     purgeMissing: () => ipcRenderer.invoke('library:purge-missing'),
     scanAll: () => ipcRenderer.invoke('library:scan-all'),
+    scanFolder: (folderId) => ipcRenderer.invoke('library:scan-folder', folderId),
+    cancelScan: () => ipcRenderer.invoke('library:cancel-scan'),
     onScanProgress: (callback) => subscribe<ScanProgress>('library:scan-progress', callback),
     onLibraryUpdated: (callback) => {
       const listener = () => callback();

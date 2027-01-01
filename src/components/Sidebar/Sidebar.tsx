@@ -3,6 +3,7 @@ import {
   Clock,
   Disc,
   Disc3,
+  FolderPlus,
   Heart,
   Home,
   ListMusic,
@@ -25,6 +26,7 @@ export function Sidebar() {
   const playlists = useLibraryStore((s) => s.playlists);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
 
   const [isCreating, setIsCreating] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
@@ -175,6 +177,14 @@ export function Sidebar() {
       </div>
 
       <div className="sidebar-footer">
+        <button
+          type="button"
+          className="sidebar-item"
+          onClick={() => void addFolderViaDialog()}
+        >
+          <FolderPlus size={16} />
+          <span>Import Music Folder</span>
+        </button>
         <button
           type="button"
           className={`sidebar-item ${activeView === 'settings' ? 'active' : ''}`}

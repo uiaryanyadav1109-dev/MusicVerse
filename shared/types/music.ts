@@ -101,7 +101,7 @@ export interface LibraryStats {
 }
 
 export interface ScanProgress {
-  status: 'idle' | 'scanning' | 'completed' | 'error';
+  status: 'idle' | 'scanning' | 'completed' | 'cancelled' | 'error';
   totalFiles: number;
   processedFiles: number;
   addedCount: number;

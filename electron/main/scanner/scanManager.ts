@@ -2,7 +2,7 @@ import { BrowserWindow } from 'electron';
 import chokidar, { type FSWatcher } from 'chokidar';
 import { extname, join } from 'path';
 import { Worker } from 'worker_threads';
-import type { ScanProgress } from '@shared/types/music';
+import type { MusicFolder, ScanProgress } from '@shared/types/music';
 import { getArtworkCacheDir } from '../db/connection';
 import { foldersRepo } from '../db/repositories/foldersRepo';
 import { libraryRepo, type ScannedTrackInput } from '../db/repositories/libraryRepo';
@@ -14,6 +14,14 @@ export class ScanManager {
   private activeWorker: Worker | null = null;
   private watcher: FSWatcher | null = null;
   private rescanTimer: NodeJS.Timeout | null = null;
+  private lastProgress: ScanProgress = {
+    status: 'idle',
+    totalFiles: 0,
+    processedFiles: 0,
+    addedCount: 0,
+    updatedCount: 0,
+    missingCount: 0
+  };
   private getMainWindow: () => BrowserWindow | null;
 
   constructor(getMainWindow: () => BrowserWindow | null) {
@@ -21,6 +29,7 @@ export class ScanManager {
   }
 
   private emitProgress(progress: ScanProgress): void {
+    this.lastProgress = progress;
     this.getMainWindow()?.webContents.send('library:scan-progress', progress);
   }
 
@@ -70,12 +79,39 @@ export class ScanManager {
   }
 
   public async scanAll(): Promise<{ started: boolean }> {
+    const enabledFolders = foldersRepo.listEnabled();
+    return this.runScan(enabledFolders);
+  }
+
+  public async scanFolder(folderId: number): Promise<{ started: boolean }> {
+    const folder = foldersRepo.list().find((f) => f.id === folderId && f.isEnabled);
+    if (!folder) return { started: false };
+    return this.runScan([folder]);
+  }
+
+  public cancelScan(): boolean {
+    if (!this.isScanning || !this.activeWorker) {
+      return false;
+    }
+    const worker = this.activeWorker;
+    this.activeWorker = null;
+    this.isScanning = false;
+    void worker.terminate();
+    this.emitProgress({
+      ...this.lastProgress,
+      status: 'cancelled',
+      currentFile: undefined
+    });
+    this.emitLibraryUpdated();
+    return true;
+  }
+
+  private async runScan(targetFolders: MusicFolder[]): Promise<{ started: boolean }> {
     if (this.isScanning) {
       return { started: false };
     }
 
-    const enabledFolders = foldersRepo.listEnabled();
-    if (enabledFolders.length === 0) {
+    if (targetFolders.length === 0) {
       this.emitProgress({
         status: 'completed',
         totalFiles: 0,
@@ -103,10 +139,10 @@ export class ScanManager {
 
     const existingByFolder: Record<
       number,
-      Array<[string, { id: number; fileSize: number; mtimeMs: number }]>
+      Array<[string, { id: number; fileSize: number; mtimeMs: number; isMissing: boolean }]>
     > = {};
 
-    for (const folder of enabledFolders) {
+    for (const folder of targetFolders) {
       existingByFolder[folder.id] = Array.from(libraryRepo.getExistingTrackSignatures(folder.id).entries());
     }
 
@@ -115,7 +151,7 @@ export class ScanManager {
     return new Promise((resolve) => {
       const worker = new Worker(workerPath, {
         workerData: {
-          folders: enabledFolders.map((f) => ({ id: f.id, path: f.path })),
+          folders: targetFolders.map((f) => ({ id: f.id, path: f.path })),
           artworkCacheDir: getArtworkCacheDir(),
           existingByFolder
         }
@@ -124,49 +160,58 @@ export class ScanManager {
       this.activeWorker = worker;
       resolve({ started: true });
 
-      worker.on('message', (msg: {
-        type: 'missing' | 'batch' | 'progress' | 'done';
-        filePaths?: string[];
-        items?: ScannedTrackInput[];
-        totalFiles?: number;
-        processedFiles?: number;
-        currentFile?: string;
-      }) => {
-        if (msg.type === 'missing' && msg.filePaths) {
-          missingCount += libraryRepo.markTracksMissingByPath(msg.filePaths);
-        } else if (msg.type === 'batch' && msg.items) {
-          const res = libraryRepo.upsertScannedBatch(msg.items);
-          addedCount += res.added;
-          updatedCount += res.updated;
-        } else if (msg.type === 'progress') {
-          this.emitProgress({
-            status: 'scanning',
-            totalFiles: msg.totalFiles ?? 0,
-            processedFiles: msg.processedFiles ?? 0,
-            addedCount,
-            updatedCount,
-            missingCount,
-            currentFile: msg.currentFile
-          });
-        } else if (msg.type === 'done') {
-          for (const folder of enabledFolders) {
-            foldersRepo.markScanned(folder.id);
+      worker.on(
+        'message',
+        (msg: {
+          type: 'missing' | 'restored' | 'batch' | 'progress' | 'done';
+          filePaths?: string[];
+          trackIds?: number[];
+          items?: ScannedTrackInput[];
+          totalFiles?: number;
+          processedFiles?: number;
+          currentFile?: string;
+        }) => {
+          if (this.activeWorker !== worker) return;
+
+          if (msg.type === 'missing' && msg.filePaths) {
+            missingCount += libraryRepo.markTracksMissingByPath(msg.filePaths);
+          } else if (msg.type === 'restored' && msg.trackIds) {
+            updatedCount += libraryRepo.restoreTracksById(msg.trackIds);
+          } else if (msg.type === 'batch' && msg.items) {
+            const res = libraryRepo.upsertScannedBatch(msg.items);
+            addedCount += res.added;
+            updatedCount += res.updated;
+          } else if (msg.type === 'progress') {
+            this.emitProgress({
+              status: 'scanning',
+              totalFiles: msg.totalFiles ?? 0,
+              processedFiles: msg.processedFiles ?? 0,
+              addedCount,
+              updatedCount,
+              missingCount,
+              currentFile: msg.currentFile
+            });
+          } else if (msg.type === 'done') {
+            for (const folder of targetFolders) {
+              foldersRepo.markScanned(folder.id);
+            }
+            this.isScanning = false;
+            this.activeWorker = null;
+            this.emitProgress({
+              status: 'completed',
+              totalFiles: msg.totalFiles ?? 0,
+              processedFiles: msg.processedFiles ?? 0,
+              addedCount,
+              updatedCount,
+              missingCount
+            });
+            this.emitLibraryUpdated();
           }
-          this.isScanning = false;
-          this.activeWorker = null;
-          this.emitProgress({
-            status: 'completed',
-            totalFiles: msg.totalFiles ?? 0,
-            processedFiles: msg.processedFiles ?? 0,
-            addedCount,
-            updatedCount,
-            missingCount
-          });
-          this.emitLibraryUpdated();
         }
-      });
+      );
 
       worker.on('error', (err) => {
+        if (this.activeWorker !== worker) return;
         this.isScanning = false;
         this.activeWorker = null;
         this.emitProgress({
@@ -181,8 +226,10 @@ export class ScanManager {
       });
 
       worker.on('exit', () => {
-        this.isScanning = false;
-        this.activeWorker = null;
+        if (this.activeWorker === worker) {
+          this.isScanning = false;
+          this.activeWorker = null;
+        }
       });
     });
   }
