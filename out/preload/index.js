@@ -11,13 +11,17 @@ function subscribe(channel, callback) {
 }
 const vibeplayApi = {
   app: {
-    getInfo: () => electron.ipcRenderer.invoke("app:get-info")
+    getInfo: () => electron.ipcRenderer.invoke("app:get-info"),
+    notifyTrack: (title, body) => electron.ipcRenderer.invoke("app:notify-track", { title, body }),
+    onGlobalCommand: (callback) => subscribe("app:global-command", callback)
   },
   window: {
     minimize: () => electron.ipcRenderer.invoke("window:minimize"),
     toggleMaximize: () => electron.ipcRenderer.invoke("window:toggle-maximize"),
     close: () => electron.ipcRenderer.invoke("window:close"),
     isMaximized: () => electron.ipcRenderer.invoke("window:is-maximized"),
+    setMiniMode: (enabled) => electron.ipcRenderer.invoke("window:set-mini-mode", enabled),
+    setAlwaysOnTop: (enabled) => electron.ipcRenderer.invoke("window:set-always-on-top", enabled),
     onMaximizedChange: (callback) => subscribe("window:maximized-changed", callback)
   },
   folders: {
@@ -39,6 +43,11 @@ const vibeplayApi = {
     toggleFavorite: (trackId) => electron.ipcRenderer.invoke("library:toggle-favorite", trackId),
     recordPlay: (trackId) => electron.ipcRenderer.invoke("library:record-play", trackId),
     getStats: () => electron.ipcRenderer.invoke("library:get-stats"),
+    getListeningStats: () => electron.ipcRenderer.invoke("library:get-listening-stats"),
+    findDuplicates: () => electron.ipcRenderer.invoke("library:find-duplicates"),
+    updateTrackMetadata: (update) => electron.ipcRenderer.invoke("library:update-track-metadata", update),
+    backupDatabase: () => electron.ipcRenderer.invoke("library:backup-database"),
+    restoreDatabase: () => electron.ipcRenderer.invoke("library:restore-database"),
     purgeMissing: () => electron.ipcRenderer.invoke("library:purge-missing"),
     scanAll: () => electron.ipcRenderer.invoke("library:scan-all"),
     scanFolder: (folderId) => electron.ipcRenderer.invoke("library:scan-folder", folderId),
@@ -60,7 +69,9 @@ const vibeplayApi = {
     delete: (playlistId) => electron.ipcRenderer.invoke("playlists:delete", playlistId),
     addTrack: (playlistId, trackId) => electron.ipcRenderer.invoke("playlists:add-track", { playlistId, trackId }),
     removeTrack: (playlistId, trackId) => electron.ipcRenderer.invoke("playlists:remove-track", { playlistId, trackId }),
-    reorder: (playlistId, orderedTrackIds) => electron.ipcRenderer.invoke("playlists:reorder", { playlistId, orderedTrackIds })
+    reorder: (playlistId, orderedTrackIds) => electron.ipcRenderer.invoke("playlists:reorder", { playlistId, orderedTrackIds }),
+    importM3u: () => electron.ipcRenderer.invoke("playlists:import-m3u"),
+    exportM3u: (playlistId) => electron.ipcRenderer.invoke("playlists:export-m3u", playlistId)
   },
   playerState: {
     get: () => electron.ipcRenderer.invoke("player-state:get"),

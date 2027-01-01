@@ -162,6 +162,31 @@ function runMigrations(db) {
   }
 }
 let dbInstance = null;
+let portableDetected = false;
+function configurePortableMode() {
+  const portableEnvDir = process.env.PORTABLE_EXECUTABLE_DIR;
+  const exeDir = path.dirname(electron.app.getPath("exe"));
+  const flagPath = path.join(exeDir, "vibeplay-portable.flag");
+  const localDataDir = path.join(exeDir, "VibePlayData");
+  if (portableEnvDir) {
+    const dir = path.join(portableEnvDir, "VibePlayData");
+    fs.mkdirSync(dir, { recursive: true });
+    electron.app.setPath("userData", dir);
+    portableDetected = true;
+    return true;
+  }
+  if (fs.existsSync(flagPath) || fs.existsSync(localDataDir)) {
+    fs.mkdirSync(localDataDir, { recursive: true });
+    electron.app.setPath("userData", localDataDir);
+    portableDetected = true;
+    return true;
+  }
+  portableDetected = false;
+  return false;
+}
+function isPortableMode() {
+  return portableDetected;
+}
 function getArtworkCacheDir() {
   const dir = path.join(electron.app.getPath("userData"), "artwork-cache");
   fs.mkdirSync(dir, { recursive: true });
@@ -186,12 +211,112 @@ function getDb() {
   }
   return dbInstance;
 }
+async function backupDatabaseToFile(destPath) {
+  const db = getDb();
+  await db.backup(destPath);
+}
+function restoreDatabaseFromFile(sourcePath) {
+  const probe = new Database(sourcePath, { readonly: true });
+  try {
+    const tableCheck = probe.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='tracks'").get();
+    if (!tableCheck) {
+      throw new Error("Selected file is not a valid VibePlay database backup.");
+    }
+  } finally {
+    probe.close();
+  }
+  const dbPath = path.join(electron.app.getPath("userData"), "vibeplay.db");
+  closeDatabase();
+  fs.copyFileSync(sourcePath, dbPath);
+  initDatabase();
+}
 function closeDatabase() {
   if (dbInstance) {
     dbInstance.close();
     dbInstance = null;
   }
 }
+const stateRepo = {
+  getPlaybackState() {
+    const row = getDb().prepare(`
+        SELECT current_track_id, queue_json, queue_index, position_sec,
+               volume, is_muted, repeat_mode, shuffle_enabled, eq_preset, eq_gains_json
+        FROM playback_state WHERE id = 1
+      `).get();
+    if (!row) {
+      return {
+        currentTrackId: null,
+        queue: [],
+        queueIndex: -1,
+        positionSec: 0,
+        volume: 1,
+        isMuted: false,
+        repeatMode: "off",
+        shuffleEnabled: false,
+        eqPreset: "flat",
+        eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      };
+    }
+    return {
+      currentTrackId: row.current_track_id,
+      queue: JSON.parse(row.queue_json),
+      queueIndex: row.queue_index,
+      positionSec: row.position_sec,
+      volume: row.volume,
+      isMuted: row.is_muted === 1,
+      repeatMode: row.repeat_mode || "off",
+      shuffleEnabled: row.shuffle_enabled === 1,
+      eqPreset: row.eq_preset,
+      eqGains: JSON.parse(row.eq_gains_json)
+    };
+  },
+  savePlaybackState(partial) {
+    const current = this.getPlaybackState();
+    const merged = { ...current, ...partial };
+    getDb().prepare(`
+        UPDATE playback_state SET
+          current_track_id = ?,
+          queue_json = ?,
+          queue_index = ?,
+          position_sec = ?,
+          volume = ?,
+          is_muted = ?,
+          repeat_mode = ?,
+          shuffle_enabled = ?,
+          eq_preset = ?,
+          eq_gains_json = ?,
+          updated_at = ?
+        WHERE id = 1
+      `).run(
+      merged.currentTrackId,
+      JSON.stringify(merged.queue),
+      merged.queueIndex,
+      merged.positionSec,
+      merged.volume,
+      merged.isMuted ? 1 : 0,
+      merged.repeatMode,
+      merged.shuffleEnabled ? 1 : 0,
+      merged.eqPreset,
+      JSON.stringify(merged.eqGains),
+      Date.now()
+    );
+  },
+  getAllSettings() {
+    const rows = getDb().prepare("SELECT key, value_json FROM app_settings").all();
+    const out = {};
+    for (const r of rows) {
+      out[r.key] = JSON.parse(r.value_json);
+    }
+    return out;
+  },
+  setSetting(key, value) {
+    getDb().prepare(`
+        INSERT INTO app_settings (key, value_json, updated_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
+      `).run(key, JSON.stringify(value), Date.now());
+  }
+};
 function mapFolder(row) {
   return {
     id: row.id,
@@ -467,6 +592,144 @@ const libraryRepo = {
   purgeMissing() {
     const result = getDb().prepare("DELETE FROM tracks WHERE is_missing = 1").run();
     return result.changes;
+  },
+  getListeningStats() {
+    const db = getDb();
+    const totalRow = db.prepare("SELECT COALESCE(SUM(play_count), 0) AS totalPlays FROM tracks WHERE is_missing = 0").get();
+    const mostPlayedRows = db.prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0 AND t.play_count > 0
+        ORDER BY t.play_count DESC, t.last_played_at DESC
+        LIMIT 25
+      `).all();
+    const mostPlayedArtists = db.prepare(`
+        SELECT
+          ar.id,
+          ar.name,
+          COALESCE(SUM(t.play_count), 0) AS playCount,
+          COUNT(t.id) AS trackCount
+        FROM artists ar
+        INNER JOIN tracks t ON t.artist_id = ar.id AND t.is_missing = 0
+        GROUP BY ar.id
+        HAVING playCount > 0
+        ORDER BY playCount DESC
+        LIMIT 15
+      `).all();
+    const recentlyAddedRows = db.prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0
+        ORDER BY t.date_added DESC
+        LIMIT 25
+      `).all();
+    return {
+      totalPlays: totalRow.totalPlays,
+      mostPlayedTracks: mostPlayedRows.map(mapTrack),
+      mostPlayedArtists,
+      recentlyAddedTracks: recentlyAddedRows.map(mapTrack)
+    };
+  },
+  findDuplicates() {
+    const rows = getDb().prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0
+        ORDER BY t.title COLLATE NOCASE ASC
+      `).all();
+    const groups = /* @__PURE__ */ new Map();
+    for (const row of rows) {
+      const track = mapTrack(row);
+      const key = `${track.title.trim().toLowerCase()}::${track.artistName.trim().toLowerCase()}`;
+      const list = groups.get(key);
+      if (list) {
+        list.push(track);
+      } else {
+        groups.set(key, [track]);
+      }
+    }
+    const result = [];
+    for (const [key, list] of groups.entries()) {
+      if (list.length > 1) {
+        result.push({
+          key,
+          title: list[0].title,
+          artistName: list[0].artistName,
+          tracks: list
+        });
+      }
+    }
+    return result;
+  },
+  updateTrackMetadata(update) {
+    const db = getDb();
+    const now = Date.now();
+    const tx = db.transaction(() => {
+      const artistName = update.artistName.trim() || "Unknown Artist";
+      let artistRow = db.prepare("SELECT id FROM artists WHERE name = ?").get(artistName);
+      if (!artistRow) {
+        const res = db.prepare("INSERT INTO artists (name, created_at) VALUES (?, ?)").run(artistName, now);
+        artistRow = { id: Number(res.lastInsertRowid) };
+      }
+      let albumArtistId = artistRow.id;
+      const aaName = update.albumArtist?.trim() || null;
+      if (aaName && aaName !== artistName) {
+        let aaRow = db.prepare("SELECT id FROM artists WHERE name = ?").get(aaName);
+        if (!aaRow) {
+          const res = db.prepare("INSERT INTO artists (name, created_at) VALUES (?, ?)").run(aaName, now);
+          aaRow = { id: Number(res.lastInsertRowid) };
+        }
+        albumArtistId = aaRow.id;
+      }
+      const albumTitle = update.albumTitle.trim() || "Unknown Album";
+      let albumRow = db.prepare("SELECT id FROM albums WHERE title = ? AND album_artist_id IS ?").get(albumTitle, albumArtistId);
+      if (!albumRow) {
+        const res = db.prepare("INSERT INTO albums (title, album_artist_id, year, created_at) VALUES (?, ?, ?, ?)").run(albumTitle, albumArtistId, update.year, now);
+        albumRow = { id: Number(res.lastInsertRowid) };
+      }
+      db.prepare(`
+        UPDATE tracks SET
+          title = ?, artist_id = ?, album_id = ?, album_artist = ?,
+          genre = ?, year = ?, track_number = ?
+        WHERE id = ?
+      `).run(
+        update.title.trim(),
+        artistRow.id,
+        albumRow.id,
+        aaName,
+        update.genre?.trim() || null,
+        update.year,
+        update.trackNumber,
+        update.trackId
+      );
+      db.prepare("DELETE FROM tracks_fts WHERE rowid = ?").run(update.trackId);
+      db.prepare("INSERT INTO tracks_fts (rowid, title, artist_name, album_title, genre) VALUES (?, ?, ?, ?, ?)").run(
+        update.trackId,
+        update.title.trim(),
+        artistName,
+        albumTitle,
+        update.genre?.trim() ?? ""
+      );
+    });
+    tx();
+  },
+  findTrackIdsByPaths(filePaths) {
+    if (filePaths.length === 0) return [];
+    const db = getDb();
+    const stmt = db.prepare("SELECT id FROM tracks WHERE file_path = ? AND is_missing = 0");
+    const ids = [];
+    for (const p of filePaths) {
+      const row = stmt.get(p);
+      if (row) ids.push(row.id);
+    }
+    return ids;
+  },
+  getPlaylistTrackPaths(playlistId) {
+    return getDb().prepare(`
+        SELECT t.title, COALESCE(ar.name, 'Unknown Artist') AS artist, t.duration_sec AS durationSec, t.file_path AS filePath
+        FROM playlist_tracks pt
+        INNER JOIN tracks t ON t.id = pt.track_id
+        LEFT JOIN artists ar ON ar.id = t.artist_id
+        WHERE pt.playlist_id = ? AND t.is_missing = 0
+        ORDER BY pt.position ASC
+      `).all(playlistId);
   },
   getTrackFileForStreaming(trackId) {
     const row = getDb().prepare(`
@@ -776,87 +1039,93 @@ const playlistsRepo = {
     tx();
   }
 };
-const stateRepo = {
-  getPlaybackState() {
-    const row = getDb().prepare(`
-        SELECT current_track_id, queue_json, queue_index, position_sec,
-               volume, is_muted, repeat_mode, shuffle_enabled, eq_preset, eq_gains_json
-        FROM playback_state WHERE id = 1
-      `).get();
-    if (!row) {
-      return {
-        currentTrackId: null,
-        queue: [],
-        queueIndex: -1,
-        positionSec: 0,
-        volume: 1,
-        isMuted: false,
-        repeatMode: "off",
-        shuffleEnabled: false,
-        eqPreset: "flat",
-        eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-      };
+let tray = null;
+let isQuitting = false;
+const TRAY_ICON_DATA_URL = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWElEQVR42mNgGAWjAAwMjP8ZGBgY/zMwMPxHk4MpwGQA0yAyBq8BjIwQNooYugZUMTQNsGlAswGdBqg0IKsBqg3IaoBqA7IaoNqArAaoNiCrAaoNRkEAABtZExH3H3n2AAAAAElFTkSuQmCC";
+function setAppQuitting(quitting) {
+  isQuitting = quitting;
+}
+function getAppQuitting() {
+  return isQuitting;
+}
+function createSystemTray(getMainWindow) {
+  if (tray) return;
+  const icon = electron.nativeImage.createFromDataURL(TRAY_ICON_DATA_URL);
+  tray = new electron.Tray(icon);
+  tray.setToolTip("VibePlay — Offline Music Player");
+  const sendCmd = (cmd) => {
+    getMainWindow()?.webContents.send("app:global-command", cmd);
+  };
+  const contextMenu = electron.Menu.buildFromTemplate([
+    {
+      label: "Show VibePlay",
+      click: () => {
+        const win = getMainWindow();
+        if (win) {
+          if (win.isMinimized()) win.restore();
+          win.show();
+          win.focus();
+        }
+      }
+    },
+    { type: "separator" },
+    { label: "Play / Pause", click: () => sendCmd("toggle-play") },
+    { label: "Next Track", click: () => sendCmd("next") },
+    { label: "Previous Track", click: () => sendCmd("previous") },
+    { type: "separator" },
+    {
+      label: "Quit VibePlay",
+      click: () => {
+        isQuitting = true;
+        electron.app.quit();
+      }
     }
-    return {
-      currentTrackId: row.current_track_id,
-      queue: JSON.parse(row.queue_json),
-      queueIndex: row.queue_index,
-      positionSec: row.position_sec,
-      volume: row.volume,
-      isMuted: row.is_muted === 1,
-      repeatMode: row.repeat_mode || "off",
-      shuffleEnabled: row.shuffle_enabled === 1,
-      eqPreset: row.eq_preset,
-      eqGains: JSON.parse(row.eq_gains_json)
-    };
-  },
-  savePlaybackState(partial) {
-    const current = this.getPlaybackState();
-    const merged = { ...current, ...partial };
-    getDb().prepare(`
-        UPDATE playback_state SET
-          current_track_id = ?,
-          queue_json = ?,
-          queue_index = ?,
-          position_sec = ?,
-          volume = ?,
-          is_muted = ?,
-          repeat_mode = ?,
-          shuffle_enabled = ?,
-          eq_preset = ?,
-          eq_gains_json = ?,
-          updated_at = ?
-        WHERE id = 1
-      `).run(
-      merged.currentTrackId,
-      JSON.stringify(merged.queue),
-      merged.queueIndex,
-      merged.positionSec,
-      merged.volume,
-      merged.isMuted ? 1 : 0,
-      merged.repeatMode,
-      merged.shuffleEnabled ? 1 : 0,
-      merged.eqPreset,
-      JSON.stringify(merged.eqGains),
-      Date.now()
-    );
-  },
-  getAllSettings() {
-    const rows = getDb().prepare("SELECT key, value_json FROM app_settings").all();
-    const out = {};
-    for (const r of rows) {
-      out[r.key] = JSON.parse(r.value_json);
+  ]);
+  tray.setContextMenu(contextMenu);
+  tray.on("click", () => {
+    const win = getMainWindow();
+    if (!win) return;
+    if (win.isVisible()) {
+      win.focus();
+    } else {
+      win.show();
     }
-    return out;
-  },
-  setSetting(key, value) {
-    getDb().prepare(`
-        INSERT INTO app_settings (key, value_json, updated_at)
-        VALUES (?, ?, ?)
-        ON CONFLICT(key) DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at
-      `).run(key, JSON.stringify(value), Date.now());
+  });
+}
+function registerGlobalShortcuts(getMainWindow) {
+  unregisterGlobalShortcuts();
+  const sendCmd = (cmd) => {
+    getMainWindow()?.webContents.send("app:global-command", cmd);
+  };
+  const shortcuts = [
+    ["MediaPlayPause", () => sendCmd("toggle-play")],
+    ["MediaNextTrack", () => sendCmd("next")],
+    ["MediaPreviousTrack", () => sendCmd("previous")],
+    ["CommandOrControl+Shift+Space", () => sendCmd("toggle-play")],
+    ["CommandOrControl+Shift+Right", () => sendCmd("next")],
+    ["CommandOrControl+Shift+Left", () => sendCmd("previous")]
+  ];
+  for (const [accel, fn] of shortcuts) {
+    try {
+      electron.globalShortcut.register(accel, fn);
+    } catch {
+    }
   }
-};
+}
+function unregisterGlobalShortcuts() {
+  electron.globalShortcut.unregisterAll();
+}
+function showTrackNotification(title, body) {
+  if (!electron.Notification.isSupported()) return;
+  const n = new electron.Notification({ title, body, silent: true });
+  n.show();
+}
+function destroyTray() {
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
+}
 const positiveIntSchema = zod.z.number().int().positive();
 const setFolderEnabledSchema = zod.z.object({
   folderId: positiveIntSchema,
@@ -905,6 +1174,20 @@ const settingSetSchema = zod.z.object({
   key: zod.z.string().trim().min(1).max(100),
   value: zod.z.unknown()
 });
+const trackMetadataUpdateSchema = zod.z.object({
+  trackId: positiveIntSchema,
+  title: zod.z.string().trim().min(1).max(300),
+  artistName: zod.z.string().trim().min(1).max(300),
+  albumTitle: zod.z.string().trim().min(1).max(300),
+  albumArtist: zod.z.string().max(300).nullable(),
+  genre: zod.z.string().max(120).nullable(),
+  year: zod.z.number().int().min(1e3).max(2999).nullable(),
+  trackNumber: zod.z.number().int().min(1).max(999).nullable()
+});
+const notifyTrackSchema = zod.z.object({
+  title: zod.z.string().min(1).max(200),
+  body: zod.z.string().max(300)
+});
 function isValidSender(event) {
   const senderUrl = event.senderFrame?.url ?? "";
   if (process.env.ELECTRON_RENDERER_URL) {
@@ -920,12 +1203,22 @@ function handleSecure(channel, handler) {
     return handler(event, ...args);
   });
 }
+let savedNormalBounds = null;
 function registerIpcHandlers(deps) {
   handleSecure("app:get-info", () => ({
     name: electron.app.getName(),
     version: electron.app.getVersion(),
-    platform: process.platform
+    platform: process.platform,
+    isPortable: isPortableMode(),
+    userDataPath: electron.app.getPath("userData")
   }));
+  handleSecure("app:notify-track", (_event, rawPayload) => {
+    const { title, body } = notifyTrackSchema.parse(rawPayload);
+    const win = deps.getMainWindow();
+    if (!win || win.isMinimized() || !win.isFocused()) {
+      showTrackNotification(title, body);
+    }
+  });
   handleSecure("window:minimize", () => {
     deps.getMainWindow()?.minimize();
   });
@@ -944,6 +1237,29 @@ function registerIpcHandlers(deps) {
   });
   handleSecure("window:is-maximized", () => {
     return deps.getMainWindow()?.isMaximized() ?? false;
+  });
+  handleSecure("window:set-mini-mode", (_event, rawEnabled) => {
+    const enabled = Boolean(rawEnabled);
+    const win = deps.getMainWindow();
+    if (!win) return;
+    if (enabled) {
+      if (win.isMaximized()) win.unmaximize();
+      savedNormalBounds = win.getBounds();
+      win.setMinimumSize(340, 150);
+      win.setBounds({ width: 390, height: 170 });
+    } else {
+      win.setMinimumSize(960, 640);
+      if (savedNormalBounds) {
+        win.setBounds(savedNormalBounds);
+        savedNormalBounds = null;
+      } else {
+        win.setSize(1280, 820);
+      }
+      win.setAlwaysOnTop(false);
+    }
+  });
+  handleSecure("window:set-always-on-top", (_event, rawEnabled) => {
+    deps.getMainWindow()?.setAlwaysOnTop(Boolean(rawEnabled));
   });
   handleSecure("folders:list", () => foldersRepo.list());
   handleSecure("folders:add-via-dialog", async () => {
@@ -1029,6 +1345,38 @@ function registerIpcHandlers(deps) {
     libraryRepo.recordPlay(trackId);
   });
   handleSecure("library:get-stats", () => libraryRepo.getStats());
+  handleSecure("library:get-listening-stats", () => libraryRepo.getListeningStats());
+  handleSecure("library:find-duplicates", () => libraryRepo.findDuplicates());
+  handleSecure("library:update-track-metadata", (_event, rawPayload) => {
+    const payload = trackMetadataUpdateSchema.parse(rawPayload);
+    libraryRepo.updateTrackMetadata(payload);
+    deps.getMainWindow()?.webContents.send("library:updated");
+  });
+  handleSecure("library:backup-database", async () => {
+    const win = deps.getMainWindow();
+    const options = {
+      title: "Backup VibePlay Library Database",
+      defaultPath: `vibeplay-backup-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.db`,
+      filters: [{ name: "SQLite Database", extensions: ["db"] }]
+    };
+    const res = win ? await electron.dialog.showSaveDialog(win, options) : await electron.dialog.showSaveDialog(options);
+    if (res.canceled || !res.filePath) return null;
+    await backupDatabaseToFile(res.filePath);
+    return res.filePath;
+  });
+  handleSecure("library:restore-database", async () => {
+    const win = deps.getMainWindow();
+    const options = {
+      title: "Restore VibePlay Library Database",
+      properties: ["openFile"],
+      filters: [{ name: "SQLite Database", extensions: ["db"] }]
+    };
+    const res = win ? await electron.dialog.showOpenDialog(win, options) : await electron.dialog.showOpenDialog(options);
+    if (res.canceled || res.filePaths.length === 0) return false;
+    restoreDatabaseFromFile(res.filePaths[0]);
+    deps.getMainWindow()?.webContents.send("library:updated");
+    return true;
+  });
   handleSecure("library:purge-missing", () => libraryRepo.purgeMissing());
   handleSecure("library:scan-all", async () => {
     if (deps.triggerScanAll) {
@@ -1075,6 +1423,48 @@ function registerIpcHandlers(deps) {
     const { playlistId, orderedTrackIds } = playlistReorderSchema.parse(rawPayload);
     playlistsRepo.reorder(playlistId, orderedTrackIds);
   });
+  handleSecure("playlists:import-m3u", async () => {
+    const win = deps.getMainWindow();
+    const options = {
+      title: "Import M3U Playlist",
+      properties: ["openFile"],
+      filters: [{ name: "M3U Playlists", extensions: ["m3u", "m3u8"] }]
+    };
+    const res = win ? await electron.dialog.showOpenDialog(win, options) : await electron.dialog.showOpenDialog(options);
+    if (res.canceled || res.filePaths.length === 0) return null;
+    const m3uPath = res.filePaths[0];
+    const m3uDir = path.dirname(m3uPath);
+    const content = await promises.readFile(m3uPath, "utf-8");
+    const paths = content.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 0 && !line.startsWith("#")).map((entry) => path.isAbsolute(entry) ? entry : path.resolve(m3uDir, entry));
+    const matchedIds = libraryRepo.findTrackIdsByPaths(paths);
+    const playlistName = path.basename(m3uPath, path.extname(m3uPath));
+    const playlist = playlistsRepo.create(playlistName);
+    if (matchedIds.length > 0) {
+      playlistsRepo.reorder(playlist.id, matchedIds);
+    }
+    return playlistsRepo.get(playlist.id);
+  });
+  handleSecure("playlists:export-m3u", async (_event, rawPlaylistId) => {
+    const playlistId = positiveIntSchema.parse(rawPlaylistId);
+    const playlist = playlistsRepo.get(playlistId);
+    if (!playlist) return null;
+    const win = deps.getMainWindow();
+    const options = {
+      title: "Export Playlist as M3U",
+      defaultPath: `${playlist.name}.m3u8`,
+      filters: [{ name: "M3U8 Playlist", extensions: ["m3u8", "m3u"] }]
+    };
+    const res = win ? await electron.dialog.showSaveDialog(win, options) : await electron.dialog.showSaveDialog(options);
+    if (res.canceled || !res.filePath) return null;
+    const rows = libraryRepo.getPlaylistTrackPaths(playlistId);
+    const lines = ["#EXTM3U"];
+    for (const r of rows) {
+      lines.push(`#EXTINF:${Math.round(r.durationSec)},${r.artist} - ${r.title}`);
+      lines.push(r.filePath);
+    }
+    await promises.writeFile(res.filePath, lines.join("\n"), "utf-8");
+    return res.filePath;
+  });
   handleSecure("player-state:get", () => stateRepo.getPlaybackState());
   handleSecure("player-state:save", (_event, rawPayload) => {
     const partial = playbackStateSaveSchema.parse(rawPayload);
@@ -1084,6 +1474,13 @@ function registerIpcHandlers(deps) {
   handleSecure("settings:set", (_event, rawPayload) => {
     const { key, value } = settingSetSchema.parse(rawPayload);
     stateRepo.setSetting(key, value);
+    if (key === "globalShortcutsEnabled") {
+      if (value === false) {
+        unregisterGlobalShortcuts();
+      } else {
+        registerGlobalShortcuts(deps.getMainWindow);
+      }
+    }
   });
 }
 const AUDIO_MIME_TYPES = {
@@ -1438,6 +1835,13 @@ function createMainWindow() {
   win.on("unmaximize", () => {
     win.webContents.send("window:maximized-changed", false);
   });
+  win.on("close", (event) => {
+    const settings = stateRepo.getAllSettings();
+    if (!getAppQuitting() && settings.minimizeToTray === true) {
+      event.preventDefault();
+      win.hide();
+    }
+  });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", (event, url) => {
     const allowedOrigin = process.env.ELECTRON_RENDERER_URL;
@@ -1463,6 +1867,8 @@ electron.app.on("second-instance", () => {
   }
 });
 electron.app.whenReady().then(() => {
+  electron.app.setAppUserModelId("com.vibeplay.desktop");
+  configurePortableMode();
   initDatabase();
   registerMediaProtocol();
   configureSecurityHeaders();
@@ -1482,12 +1888,22 @@ electron.app.whenReady().then(() => {
     }
   });
   mainWindow = createMainWindow();
+  createSystemTray(() => mainWindow);
+  const settings = stateRepo.getAllSettings();
+  if (settings.globalShortcutsEnabled !== false) {
+    registerGlobalShortcuts(() => mainWindow);
+  }
   scanManager.startWatching();
   mainWindow.once("ready-to-show", () => {
     void scanManager?.scanAll();
   });
 });
+electron.app.on("before-quit", () => {
+  setAppQuitting(true);
+});
 electron.app.on("will-quit", () => {
+  unregisterGlobalShortcuts();
+  destroyTray();
   scanManager?.shutdown();
   closeDatabase();
 });
