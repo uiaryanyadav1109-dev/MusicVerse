@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Play } from 'lucide-react';
+import { ArrowLeft, Play, Shuffle } from 'lucide-react';
 import type { Album, Track } from '@shared/types/music';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { TrackList } from '@/components/TrackList/TrackList';
@@ -12,6 +12,7 @@ export function AlbumDetailView({ albumId }: { albumId: number }) {
   const [detail, setDetail] = useState<{ album: Album; tracks: Track[] } | null>(null);
   const setView = useUiStore((s) => s.setView);
   const playTrack = usePlayerStore((s) => s.playTrack);
+  const playShuffled = usePlayerStore((s) => s.playShuffled);
 
   useEffect(() => {
     void window.vibeplay.library.getAlbumDetail(albumId).then(setDetail);
@@ -51,6 +52,13 @@ export function AlbumDetailView({ albumId }: { albumId: number }) {
                 onClick={() => void playTrack(detail.tracks[0], detail.tracks)}
               >
                 <Play size={15} fill="currentColor" /> Play Album
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => void playShuffled(detail.tracks)}
+              >
+                <Shuffle size={15} /> Shuffle Album
               </button>
             </div>
           )}

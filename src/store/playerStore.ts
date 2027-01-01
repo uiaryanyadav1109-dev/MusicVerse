@@ -21,6 +21,7 @@ interface PlayerState {
 
   hydrate: (allTracks: Track[]) => Promise<void>;
   playTrack: (track: Track, queueTracks?: Track[]) => Promise<void>;
+  playShuffled: (tracks: Track[]) => Promise<void>;
   playQueueIndex: (index: number) => Promise<void>;
   togglePlay: () => Promise<void>;
   stop: () => void;
@@ -206,6 +207,25 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
         errorMessage: null
       });
       await audioEngine.loadTrack(track, true, 0);
+      persistState(get());
+    },
+
+    playShuffled: async (tracks) => {
+      if (tracks.length === 0) return;
+      const first = tracks[Math.floor(Math.random() * tracks.length)];
+      const shuffled = shuffleWithCurrentFirst(tracks, first.id);
+      playRecordedForTrackId = null;
+      set({
+        currentTrack: first,
+        queue: shuffled,
+        originalQueue: tracks,
+        queueIndex: 0,
+        shuffleEnabled: true,
+        positionSec: 0,
+        durationSec: first.durationSec,
+        errorMessage: null
+      });
+      await audioEngine.loadTrack(first, true, 0);
       persistState(get());
     },
 

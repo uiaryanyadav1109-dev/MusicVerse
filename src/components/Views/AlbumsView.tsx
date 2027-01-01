@@ -34,7 +34,7 @@ export function AlbumsView() {
                 <div>
                   <div className="album-card-title">{album.title}</div>
                   <div className="album-card-sub">
-                    {album.artistName} {album.year ? `• ${album.year}` : ''}
+                    {album.artistName} • {album.trackCount} {album.trackCount === 1 ? 'track' : 'tracks'}
                   </div>
                 </div>
               </button>
