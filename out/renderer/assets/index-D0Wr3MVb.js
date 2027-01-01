@@ -7777,13 +7777,22 @@ class AudioEngine {
   ctx = null;
   decks;
   sources = [null, null];
+  deckGains = [null, null];
   activeDeckIndex = 0;
   filters = [];
-  gainNode = null;
+  compressor = null;
+  normalizationGain = null;
+  masterGain = null;
+  panner = null;
   analyser = null;
   preloadedTrackId = null;
+  isCrossfading = false;
+  crossfadeTimer = null;
   volume = 1;
   isMuted = false;
+  playbackSpeed = 1;
+  stereoBalance = 0;
+  normalizationEnabled = false;
   eqGains = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
   callbacks = null;
   constructor() {
@@ -7791,6 +7800,8 @@ class AudioEngine {
     const deckB = new Audio();
     deckA.preload = "auto";
     deckB.preload = "auto";
+    deckA.preservesPitch = true;
+    deckB.preservesPitch = true;
     this.decks = [deckA, deckB];
     this.bindDeckEvents(0);
     this.bindDeckEvents(1);
@@ -7805,6 +7816,9 @@ class AudioEngine {
   get standbyDeck() {
     return this.decks[this.activeDeckIndex === 0 ? 1 : 0];
   }
+  get standbyIndex() {
+    return this.activeDeckIndex === 0 ? 1 : 0;
+  }
   ensureAudioGraph() {
     if (!this.ctx) {
       this.ctx = new AudioContext();
@@ -7816,27 +7830,70 @@ class AudioEngine {
         filter.gain.value = this.eqGains[idx] ?? 0;
         return filter;
       });
-      this.gainNode = this.ctx.createGain();
-      this.gainNode.gain.value = this.isMuted ? 0 : this.volume;
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.normalizationGain = this.ctx.createGain();
+      this.applyNormalizationParams();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.isMuted ? 0 : this.volume;
+      this.panner = this.ctx.createStereoPanner();
+      this.panner.pan.value = this.stereoBalance;
       this.analyser = this.ctx.createAnalyser();
       this.analyser.fftSize = 2048;
       this.analyser.smoothingTimeConstant = 0.8;
       for (let i = 0; i < this.filters.length - 1; i++) {
         this.filters[i].connect(this.filters[i + 1]);
       }
-      this.filters[this.filters.length - 1].connect(this.gainNode);
-      this.gainNode.connect(this.analyser);
+      this.filters[this.filters.length - 1].connect(this.compressor);
+      this.compressor.connect(this.normalizationGain);
+      this.normalizationGain.connect(this.masterGain);
+      this.masterGain.connect(this.panner);
+      this.panner.connect(this.analyser);
       this.analyser.connect(this.ctx.destination);
     }
     for (let i = 0; i < 2; i++) {
       if (!this.sources[i]) {
         const src = this.ctx.createMediaElementSource(this.decks[i]);
-        src.connect(this.filters[0]);
+        const dGain = this.ctx.createGain();
+        dGain.gain.value = i === this.activeDeckIndex ? 1 : 0;
+        src.connect(dGain);
+        dGain.connect(this.filters[0]);
         this.sources[i] = src;
+        this.deckGains[i] = dGain;
       }
     }
     if (this.ctx.state === "suspended") {
       void this.ctx.resume();
+    }
+  }
+  applyNormalizationParams() {
+    if (!this.compressor || !this.normalizationGain || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    if (this.normalizationEnabled) {
+      this.compressor.threshold.setTargetAtTime(-20, now, 0.02);
+      this.compressor.knee.setTargetAtTime(14, now, 0.02);
+      this.compressor.ratio.setTargetAtTime(4, now, 0.02);
+      this.compressor.attack.setTargetAtTime(5e-3, now, 0.02);
+      this.compressor.release.setTargetAtTime(0.15, now, 0.02);
+      this.normalizationGain.gain.setTargetAtTime(1.25, now, 0.02);
+    } else {
+      this.compressor.threshold.setTargetAtTime(0, now, 0.02);
+      this.compressor.ratio.setTargetAtTime(1, now, 0.02);
+      this.normalizationGain.gain.setTargetAtTime(1, now, 0.02);
+    }
+  }
+  cancelPendingCrossfade() {
+    if (this.crossfadeTimer) {
+      clearTimeout(this.crossfadeTimer);
+      this.crossfadeTimer = null;
+    }
+    this.isCrossfading = false;
+    if (this.ctx) {
+      const now = this.ctx.currentTime;
+      this.deckGains.forEach((g, idx) => {
+        if (!g) return;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(idx === this.activeDeckIndex ? 1 : 0, now);
+      });
     }
   }
   bindDeckEvents(index) {
@@ -7847,6 +7904,8 @@ class AudioEngine {
     });
     deck.addEventListener("loadedmetadata", () => {
       if (index !== this.activeDeckIndex) return;
+      deck.playbackRate = this.playbackSpeed;
+      deck.preservesPitch = true;
       this.callbacks?.onTimeUpdate(deck.currentTime || 0, Number.isFinite(deck.duration) ? deck.duration : 0);
     });
     deck.addEventListener("play", () => {
@@ -7864,7 +7923,7 @@ class AudioEngine {
       }
     });
     deck.addEventListener("ended", () => {
-      if (index !== this.activeDeckIndex) return;
+      if (index !== this.activeDeckIndex || this.isCrossfading) return;
       this.callbacks?.onEnded();
     });
     deck.addEventListener("error", () => {
@@ -7903,17 +7962,21 @@ class AudioEngine {
   }
   async loadTrack(track, autoPlay, startPositionSec = 0) {
     this.ensureAudioGraph();
+    this.cancelPendingCrossfade();
     this.updateMediaMetadata(track);
     const targetUrl = `vibeplay-media://track/${track.id}`;
     if (this.preloadedTrackId === track.id && this.standbyDeck.src.endsWith(`/track/${track.id}`)) {
       this.activeDeck.pause();
-      this.activeDeckIndex = this.activeDeckIndex === 0 ? 1 : 0;
+      this.activeDeckIndex = this.standbyIndex;
       this.preloadedTrackId = null;
+      this.cancelPendingCrossfade();
     } else {
       this.activeDeck.pause();
       this.activeDeck.src = targetUrl;
       this.activeDeck.load();
     }
+    this.activeDeck.playbackRate = this.playbackSpeed;
+    this.activeDeck.preservesPitch = true;
     if (startPositionSec > 0) {
       const deck = this.activeDeck;
       const applyStartPos = () => {
@@ -7931,8 +7994,54 @@ class AudioEngine {
       await this.play();
     }
   }
+  async crossfadeToTrack(nextTrack, durationSec) {
+    if (this.isCrossfading || durationSec <= 0) return false;
+    this.ensureAudioGraph();
+    if (!this.ctx) return false;
+    const outgoingDeck = this.activeDeck;
+    const outgoingGain = this.deckGains[this.activeDeckIndex];
+    const incomingIdx = this.standbyIndex;
+    const incomingDeck = this.standbyDeck;
+    const incomingGain = this.deckGains[incomingIdx];
+    if (!outgoingGain || !incomingGain) return false;
+    if (this.preloadedTrackId !== nextTrack.id || !incomingDeck.src.endsWith(`/track/${nextTrack.id}`)) {
+      incomingDeck.src = `vibeplay-media://track/${nextTrack.id}`;
+      incomingDeck.load();
+    }
+    this.preloadedTrackId = null;
+    incomingDeck.currentTime = 0;
+    incomingDeck.playbackRate = this.playbackSpeed;
+    incomingDeck.preservesPitch = true;
+    this.isCrossfading = true;
+    const now = this.ctx.currentTime;
+    outgoingGain.gain.cancelScheduledValues(now);
+    incomingGain.gain.cancelScheduledValues(now);
+    outgoingGain.gain.setValueAtTime(1, now);
+    incomingGain.gain.setValueAtTime(0, now);
+    try {
+      await incomingDeck.play();
+    } catch {
+      this.cancelPendingCrossfade();
+      return false;
+    }
+    outgoingGain.gain.linearRampToValueAtTime(0, now + durationSec);
+    incomingGain.gain.linearRampToValueAtTime(1, now + durationSec);
+    this.activeDeckIndex = incomingIdx;
+    this.updateMediaMetadata(nextTrack);
+    this.callbacks?.onCrossfadeComplete?.(nextTrack.id);
+    this.crossfadeTimer = setTimeout(() => {
+      outgoingDeck.pause();
+      outgoingDeck.currentTime = 0;
+      this.isCrossfading = false;
+      this.crossfadeTimer = null;
+    }, durationSec * 1e3 + 50);
+    return true;
+  }
+  getIsCrossfading() {
+    return this.isCrossfading;
+  }
   preloadNext(trackId) {
-    if (!trackId || this.preloadedTrackId === trackId) return;
+    if (!trackId || this.preloadedTrackId === trackId || this.isCrossfading) return;
     const standby = this.standbyDeck;
     standby.src = `vibeplay-media://track/${trackId}`;
     standby.load();
@@ -7954,6 +8063,7 @@ class AudioEngine {
     this.activeDeck.pause();
   }
   stop() {
+    this.cancelPendingCrossfade();
     this.decks.forEach((deck) => {
       deck.pause();
       if (Number.isFinite(deck.duration)) {
@@ -7974,17 +8084,34 @@ class AudioEngine {
   }
   setVolume(value) {
     this.volume = Math.max(0, Math.min(1, value));
-    if (this.gainNode && this.ctx) {
+    if (this.masterGain && this.ctx) {
       const target = this.isMuted ? 0 : this.volume;
-      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
     }
   }
   setMuted(muted) {
     this.isMuted = muted;
-    if (this.gainNode && this.ctx) {
+    if (this.masterGain && this.ctx) {
       const target = this.isMuted ? 0 : this.volume;
-      this.gainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.015);
     }
+  }
+  setPlaybackSpeed(speed) {
+    this.playbackSpeed = Math.max(0.5, Math.min(2, speed));
+    this.decks.forEach((deck) => {
+      deck.playbackRate = this.playbackSpeed;
+      deck.preservesPitch = true;
+    });
+  }
+  setStereoBalance(pan) {
+    this.stereoBalance = Math.max(-1, Math.min(1, pan));
+    if (this.panner && this.ctx) {
+      this.panner.pan.setTargetAtTime(this.stereoBalance, this.ctx.currentTime, 0.015);
+    }
+  }
+  setNormalization(enabled) {
+    this.normalizationEnabled = enabled;
+    this.applyNormalizationParams();
   }
   setEqGains(gains) {
     this.eqGains = gains.slice(0, 10);
@@ -7999,11 +8126,18 @@ class AudioEngine {
     this.analyser.getByteFrequencyData(target);
     return true;
   }
+  getTimeDomainData(target) {
+    if (!this.analyser) return false;
+    this.analyser.getByteTimeDomainData(target);
+    return true;
+  }
 }
 const audioEngine = globalThis.__vibeplayAudioEngine ?? (globalThis.__vibeplayAudioEngine = new AudioEngine());
 let lastSavedAt = 0;
 let playRecordedForTrackId = null;
 let consecutiveErrors = 0;
+let sleepTimerHandle = null;
+let crossfadeTriggeredForTrackId = null;
 function shuffleWithCurrentFirst(tracks, currentId) {
   const copy = [...tracks];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -8045,8 +8179,25 @@ const usePlayerStore = create((set, get) => {
         playRecordedForTrackId = state.currentTrack.id;
         void window.vibeplay.library.recordPlay(state.currentTrack.id);
       }
-      if (dur > 0 && dur - pos <= 8 && state.queueIndex + 1 < state.queue.length) {
-        audioEngine.preloadNext(state.queue[state.queueIndex + 1].id);
+      const nextTrack = state.queueIndex + 1 < state.queue.length ? state.queue[state.queueIndex + 1] : state.repeatMode === "all" && state.queue.length > 1 ? state.queue[0] : null;
+      if (dur > 0 && dur - pos <= Math.max(8, state.crossfadeSec + 2) && nextTrack && (state.gaplessEnabled || state.crossfadeSec > 0)) {
+        audioEngine.preloadNext(nextTrack.id);
+      }
+      if (state.crossfadeSec > 0 && state.repeatMode !== "one" && nextTrack && state.currentTrack && dur > state.crossfadeSec + 1 && dur - pos <= state.crossfadeSec && crossfadeTriggeredForTrackId !== state.currentTrack.id && !audioEngine.getIsCrossfading()) {
+        crossfadeTriggeredForTrackId = state.currentTrack.id;
+        const nextIdx = state.queueIndex + 1 < state.queue.length ? state.queueIndex + 1 : 0;
+        void audioEngine.crossfadeToTrack(nextTrack, state.crossfadeSec).then((started) => {
+          if (started) {
+            playRecordedForTrackId = null;
+            set({
+              currentTrack: nextTrack,
+              queueIndex: nextIdx,
+              positionSec: 0,
+              durationSec: nextTrack.durationSec
+            });
+            persistState(get());
+          }
+        });
       }
       const now = Date.now();
       if (now - lastSavedAt > 5e3) {
@@ -8099,16 +8250,33 @@ const usePlayerStore = create((set, get) => {
     shuffleEnabled: false,
     eqPreset: "flat",
     eqGains: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    crossfadeSec: 0,
+    gaplessEnabled: true,
+    playbackSpeed: 1,
+    stereoBalance: 0,
+    normalizationEnabled: false,
+    sleepTimerEndsAt: null,
     errorMessage: null,
     hydrate: async (allTracks) => {
-      const saved = await window.vibeplay.playerState.get();
+      const [saved, appSettings] = await Promise.all([
+        window.vibeplay.playerState.get(),
+        window.vibeplay.settings.getAll()
+      ]);
       const byId = new Map(allTracks.map((t) => [t.id, t]));
       const restoredQueue = saved.queue.map((id) => byId.get(id)).filter((t) => Boolean(t));
       const currentTrack = saved.currentTrackId ? byId.get(saved.currentTrackId) ?? null : null;
       const queueIndex = currentTrack ? Math.max(0, restoredQueue.findIndex((t) => t.id === currentTrack.id)) : -1;
+      const crossfadeSec = typeof appSettings.crossfadeSec === "number" ? appSettings.crossfadeSec : 0;
+      const gaplessEnabled = typeof appSettings.gaplessEnabled === "boolean" ? appSettings.gaplessEnabled : true;
+      const playbackSpeed = typeof appSettings.playbackSpeed === "number" ? appSettings.playbackSpeed : 1;
+      const stereoBalance = typeof appSettings.stereoBalance === "number" ? appSettings.stereoBalance : 0;
+      const normalizationEnabled = typeof appSettings.normalizationEnabled === "boolean" ? appSettings.normalizationEnabled : false;
       audioEngine.setVolume(saved.volume);
       audioEngine.setMuted(saved.isMuted);
       audioEngine.setEqGains(saved.eqGains);
+      audioEngine.setPlaybackSpeed(playbackSpeed);
+      audioEngine.setStereoBalance(stereoBalance);
+      audioEngine.setNormalization(normalizationEnabled);
       set({
         currentTrack,
         queue: restoredQueue,
@@ -8121,7 +8289,12 @@ const usePlayerStore = create((set, get) => {
         repeatMode: saved.repeatMode,
         shuffleEnabled: saved.shuffleEnabled,
         eqPreset: saved.eqPreset,
-        eqGains: saved.eqGains
+        eqGains: saved.eqGains,
+        crossfadeSec,
+        gaplessEnabled,
+        playbackSpeed,
+        stereoBalance,
+        normalizationEnabled
       });
       if (currentTrack) {
         await audioEngine.loadTrack(currentTrack, false, saved.positionSec);
@@ -8133,6 +8306,7 @@ const usePlayerStore = create((set, get) => {
       const nextQueue = state.shuffleEnabled ? shuffleWithCurrentFirst(baseQueue, track.id) : baseQueue;
       const idx = nextQueue.findIndex((t) => t.id === track.id);
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: track,
         queue: nextQueue,
@@ -8150,6 +8324,7 @@ const usePlayerStore = create((set, get) => {
       const first = tracks[Math.floor(Math.random() * tracks.length)];
       const shuffled = shuffleWithCurrentFirst(tracks, first.id);
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: first,
         queue: shuffled,
@@ -8168,6 +8343,7 @@ const usePlayerStore = create((set, get) => {
       const target = state.queue[index];
       if (!target) return;
       playRecordedForTrackId = null;
+      crossfadeTriggeredForTrackId = null;
       set({
         currentTrack: target,
         queueIndex: index,
@@ -8274,6 +8450,49 @@ const usePlayerStore = create((set, get) => {
       audioEngine.setEqGains(nextGains);
       set({ eqPreset: "custom", eqGains: nextGains });
       persistState(get());
+    },
+    setCrossfadeSec: (sec) => {
+      const clamped = Math.max(0, Math.min(12, Math.round(sec)));
+      set({ crossfadeSec: clamped });
+      void window.vibeplay.settings.set("crossfadeSec", clamped);
+    },
+    setGaplessEnabled: (enabled) => {
+      set({ gaplessEnabled: enabled });
+      void window.vibeplay.settings.set("gaplessEnabled", enabled);
+    },
+    setPlaybackSpeed: (speed) => {
+      const clamped = Math.max(0.5, Math.min(2, Number(speed.toFixed(2))));
+      audioEngine.setPlaybackSpeed(clamped);
+      set({ playbackSpeed: clamped });
+      void window.vibeplay.settings.set("playbackSpeed", clamped);
+    },
+    setStereoBalance: (pan) => {
+      const clamped = Math.max(-1, Math.min(1, Number(pan.toFixed(2))));
+      audioEngine.setStereoBalance(clamped);
+      set({ stereoBalance: clamped });
+      void window.vibeplay.settings.set("stereoBalance", clamped);
+    },
+    setNormalizationEnabled: (enabled) => {
+      audioEngine.setNormalization(enabled);
+      set({ normalizationEnabled: enabled });
+      void window.vibeplay.settings.set("normalizationEnabled", enabled);
+    },
+    setSleepTimer: (minutes) => {
+      if (sleepTimerHandle) {
+        clearTimeout(sleepTimerHandle);
+        sleepTimerHandle = null;
+      }
+      if (!minutes || minutes <= 0) {
+        set({ sleepTimerEndsAt: null });
+        return;
+      }
+      const endsAt = Date.now() + minutes * 60 * 1e3;
+      set({ sleepTimerEndsAt: endsAt });
+      sleepTimerHandle = setTimeout(() => {
+        audioEngine.pause();
+        set({ sleepTimerEndsAt: null });
+        sleepTimerHandle = null;
+      }, minutes * 60 * 1e3);
     },
     addToQueue: (track) => {
       const state = get();
@@ -8442,6 +8661,7 @@ function LyricsPanel() {
   const closeRightPanel = useUiStore((s) => s.closeRightPanel);
   const [lyrics, setLyrics] = reactExports.useState(null);
   const [loading, setLoading] = reactExports.useState(false);
+  const activeLineRef = reactExports.useRef(null);
   reactExports.useEffect(() => {
     if (!currentTrack) {
       setLyrics(null);
@@ -8467,6 +8687,9 @@ function LyricsPanel() {
     }
     return active;
   }, [parsedLines, positionSec]);
+  reactExports.useEffect(() => {
+    activeLineRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [activeLineIdx]);
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("aside", { className: "lyrics-panel", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-header", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "lyrics-title-row", children: [
@@ -8490,6 +8713,7 @@ function LyricsPanel() {
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "lyrics-lines", children: parsedLines.map((line, idx) => /* @__PURE__ */ jsxRuntimeExports.jsx(
         "div",
         {
+          ref: idx === activeLineIdx ? activeLineRef : void 0,
           className: `lyrics-line ${idx === activeLineIdx ? "active" : ""} ${line.timeSec !== null ? "clickable" : ""}`,
           onClick: () => {
             if (line.timeSec !== null) seek(line.timeSec);
@@ -8625,79 +8849,311 @@ const useLibraryStore = create((set, get) => ({
   setScanProgress: (progress) => set({ scanProgress: progress })
 }));
 function EqualizerPopover() {
+  const [tab, setTab] = reactExports.useState("eq");
+  const [now, setNow] = reactExports.useState(() => Date.now());
   const eqPreset = usePlayerStore((s) => s.eqPreset);
   const eqGains = usePlayerStore((s) => s.eqGains);
   const setEqPreset = usePlayerStore((s) => s.setEqPreset);
   const setEqBand = usePlayerStore((s) => s.setEqBand);
+  const crossfadeSec = usePlayerStore((s) => s.crossfadeSec);
+  const gaplessEnabled = usePlayerStore((s) => s.gaplessEnabled);
+  const playbackSpeed = usePlayerStore((s) => s.playbackSpeed);
+  const stereoBalance = usePlayerStore((s) => s.stereoBalance);
+  const normalizationEnabled = usePlayerStore((s) => s.normalizationEnabled);
+  const sleepTimerEndsAt = usePlayerStore((s) => s.sleepTimerEndsAt);
+  const setCrossfadeSec = usePlayerStore((s) => s.setCrossfadeSec);
+  const setGaplessEnabled = usePlayerStore((s) => s.setGaplessEnabled);
+  const setPlaybackSpeed = usePlayerStore((s) => s.setPlaybackSpeed);
+  const setStereoBalance = usePlayerStore((s) => s.setStereoBalance);
+  const setNormalizationEnabled = usePlayerStore((s) => s.setNormalizationEnabled);
+  const setSleepTimer = usePlayerStore((s) => s.setSleepTimer);
+  reactExports.useEffect(() => {
+    if (!sleepTimerEndsAt) return;
+    const id = setInterval(() => setNow(Date.now()), 1e3);
+    return () => clearInterval(id);
+  }, [sleepTimerEndsAt]);
+  const remainingMin = sleepTimerEndsAt ? Math.max(0, Math.ceil((sleepTimerEndsAt - now) / 6e4)) : null;
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-popover", onClick: (e) => e.stopPropagation(), children: [
-    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-header", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-title", children: "10-Band Equalizer" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsxs(
-        "select",
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "studio-tabs", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
         {
-          value: eqPreset,
-          onChange: (e) => setEqPreset(e.target.value),
-          className: "eq-select",
+          type: "button",
+          className: `studio-tab ${tab === "eq" ? "active" : ""}`,
+          onClick: () => setTab("eq"),
+          children: "Equalizer"
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
+        {
+          type: "button",
+          className: `studio-tab ${tab === "fx" ? "active" : ""}`,
+          onClick: () => setTab("fx"),
+          children: "Audio FX"
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `studio-tab ${tab === "sleep" ? "active" : ""}`,
+          onClick: () => setTab("sleep"),
           children: [
-            Object.entries(EQ_PRESETS).map(([key, p]) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: key, children: p.label }, key)),
-            eqPreset === "custom" && /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "custom", children: "Custom" })
+            "Sleep ",
+            remainingMin !== null ? `(${remainingMin}m)` : ""
           ]
         }
       )
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "eq-bands", children: EQ_BAND_LABELS.map((label, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-band", children: [
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-db", children: eqGains[idx] > 0 ? `+${eqGains[idx]}` : eqGains[idx] }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx(
-        "input",
+    tab === "eq" && /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-header", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-title", children: "10-Band Equalizer" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "select",
+          {
+            value: eqPreset,
+            onChange: (e) => setEqPreset(e.target.value),
+            className: "eq-select",
+            children: [
+              Object.entries(EQ_PRESETS).map(([key, p]) => /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: key, children: p.label }, key)),
+              eqPreset === "custom" && /* @__PURE__ */ jsxRuntimeExports.jsx("option", { value: "custom", children: "Custom" })
+            ]
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "eq-bands", children: EQ_BAND_LABELS.map((label, idx) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "eq-band", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-db", children: eqGains[idx] > 0 ? `+${eqGains[idx]}` : eqGains[idx] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "range",
+            min: -12,
+            max: 12,
+            step: 1,
+            value: eqGains[idx] ?? 0,
+            onChange: (e) => setEqBand(idx, Number(e.target.value)),
+            className: "eq-slider",
+            "aria-label": `${label} Hz`
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-freq", children: label })
+      ] }, label)) })
+    ] }),
+    tab === "fx" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-list", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-label-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Crossfade" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fx-value", children: crossfadeSec === 0 ? "Off" : `${crossfadeSec}s` })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "range",
+            min: 0,
+            max: 12,
+            step: 1,
+            value: crossfadeSec,
+            onChange: (e) => setCrossfadeSec(Number(e.target.value)),
+            className: "fx-slider"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-label-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Playback Speed" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs(
+            "button",
+            {
+              type: "button",
+              className: "fx-reset-btn",
+              onClick: () => setPlaybackSpeed(1),
+              title: "Reset to 1.0x",
+              children: [
+                playbackSpeed.toFixed(2),
+                "x"
+              ]
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "range",
+            min: 0.5,
+            max: 2,
+            step: 0.05,
+            value: playbackSpeed,
+            onChange: (e) => setPlaybackSpeed(Number(e.target.value)),
+            className: "fx-slider"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fx-label-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Stereo Balance" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              className: "fx-reset-btn",
+              onClick: () => setStereoBalance(0),
+              title: "Center",
+              children: stereoBalance === 0 ? "Center" : stereoBalance < 0 ? `L ${Math.round(Math.abs(stereoBalance) * 100)}%` : `R ${Math.round(stereoBalance * 100)}%`
+            }
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "range",
+            min: -1,
+            max: 1,
+            step: 0.05,
+            value: stereoBalance,
+            onChange: (e) => setStereoBalance(Number(e.target.value)),
+            className: "fx-slider"
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "fx-toggle-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Volume Normalization (Limiter)" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: normalizationEnabled,
+            onChange: (e) => setNormalizationEnabled(e.target.checked)
+          }
+        )
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("label", { className: "fx-toggle-row", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Gapless Preloading" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "checkbox",
+            checked: gaplessEnabled,
+            onChange: (e) => setGaplessEnabled(e.target.checked)
+          }
+        )
+      ] })
+    ] }),
+    tab === "sleep" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sleep-panel", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sleep-status", children: remainingMin !== null ? `Playback will pause in ${remainingMin} min` : "Sleep timer is off" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sleep-grid", children: [null, 15, 30, 45, 60, 90].map((mins) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "button",
         {
-          type: "range",
-          min: -12,
-          max: 12,
-          step: 1,
-          value: eqGains[idx] ?? 0,
-          onChange: (e) => setEqBand(idx, Number(e.target.value)),
-          className: "eq-slider",
-          "aria-label": `${label} Hz`
-        }
-      ),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "eq-freq", children: label })
-    ] }, label)) })
+          type: "button",
+          className: `sleep-pill ${mins === null && sleepTimerEndsAt === null ? "active" : ""}`,
+          onClick: () => setSleepTimer(mins),
+          children: mins === null ? "Off" : `${mins} min`
+        },
+        String(mins)
+      )) })
+    ] })
   ] });
 }
 function VisualizerBar() {
   const canvasRef = reactExports.useRef(null);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const [mode, setMode] = reactExports.useState("spectrum");
   reactExports.useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const buffer = new Uint8Array(1024);
+    const freqBuffer = new Uint8Array(1024);
+    const timeBuffer = new Uint8Array(2048);
     let animId = 0;
     const draw = () => {
       const width = canvas.width;
       const height = canvas.height;
       ctx.clearRect(0, 0, width, height);
-      const hasData = audioEngine.getFrequencyData(buffer);
-      const bars = 48;
-      const gap = 3;
-      const barWidth = (width - gap * (bars - 1)) / bars;
-      for (let i = 0; i < bars; i++) {
-        const val = hasData ? buffer[Math.floor(i * 220 / bars)] / 255 : 0;
-        const barH = Math.max(2, val * (height - 6));
-        const x = i * (barWidth + gap);
-        const y = height - barH;
-        ctx.fillStyle = isPlaying ? "#8f74ff" : "rgba(255,255,255,0.14)";
+      if (mode === "spectrum") {
+        const hasData = audioEngine.getFrequencyData(freqBuffer);
+        const bars = 56;
+        const gap = 3;
+        const barWidth = (width - gap * (bars - 1)) / bars;
+        for (let i = 0; i < bars; i++) {
+          const val = hasData ? freqBuffer[Math.floor(i * 220 / bars)] / 255 : 0;
+          const barH = Math.max(2, val * (height - 8));
+          const x = i * (barWidth + gap);
+          const y = height - barH;
+          ctx.fillStyle = isPlaying ? "#a78bfa" : "rgba(255,255,255,0.14)";
+          ctx.beginPath();
+          ctx.roundRect(x, y, barWidth, barH, 2);
+          ctx.fill();
+        }
+      } else if (mode === "waveform") {
+        const hasData = audioEngine.getTimeDomainData(timeBuffer);
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isPlaying ? "#a78bfa" : "rgba(255,255,255,0.22)";
         ctx.beginPath();
-        ctx.roundRect(x, y, barWidth, barH, 2);
-        ctx.fill();
+        const sliceWidth = width / timeBuffer.length;
+        let x = 0;
+        for (let i = 0; i < timeBuffer.length; i++) {
+          const v = hasData ? timeBuffer[i] / 128 : 1;
+          const y = v * height / 2;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx.stroke();
+      } else if (mode === "circular") {
+        const hasData = audioEngine.getFrequencyData(freqBuffer);
+        const cx = width / 2;
+        const cy = height / 2;
+        const baseRadius = Math.min(width, height) * 0.25;
+        const bars = 64;
+        ctx.strokeStyle = "rgba(139, 92, 246, 0.28)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, baseRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let i = 0; i < bars; i++) {
+          const angle = i / bars * Math.PI * 2 - Math.PI / 2;
+          const val = hasData ? freqBuffer[Math.floor(i * 180 / bars)] / 255 : 0;
+          const len = 3 + val * (Math.min(width, height) * 0.22);
+          const x1 = cx + Math.cos(angle) * baseRadius;
+          const y1 = cy + Math.sin(angle) * baseRadius;
+          const x2 = cx + Math.cos(angle) * (baseRadius + len);
+          const y2 = cy + Math.sin(angle) * (baseRadius + len);
+          ctx.strokeStyle = isPlaying ? "#a78bfa" : "rgba(255,255,255,0.18)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
       }
       animId = requestAnimationFrame(draw);
     };
     animId = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animId);
-  }, [isPlaying]);
-  return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "visualizer-strip", children: /* @__PURE__ */ jsxRuntimeExports.jsx("canvas", { ref: canvasRef, width: 720, height: 54, className: "visualizer-canvas" }) });
+  }, [isPlaying, mode]);
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "visualizer-strip", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "canvas",
+      {
+        ref: canvasRef,
+        width: 680,
+        height: mode === "circular" ? 110 : 62,
+        className: "visualizer-canvas",
+        style: { height: mode === "circular" ? 110 : 62 }
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "visualizer-modes", children: ["spectrum", "waveform", "circular"].map((m) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "button",
+      {
+        type: "button",
+        className: `vis-mode-btn ${mode === m ? "active" : ""}`,
+        onClick: () => setMode(m),
+        children: m === "spectrum" ? "Spectrum" : m === "waveform" ? "Waveform" : "Circular"
+      },
+      m
+    )) })
+  ] });
 }
 function PlayerBar() {
   const currentTrack = usePlayerStore((s) => s.currentTrack);
