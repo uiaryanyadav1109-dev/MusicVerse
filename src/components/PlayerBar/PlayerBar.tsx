@@ -57,6 +57,7 @@ export function PlayerBar() {
   const toggleLyrics = useUiStore((s) => s.toggleLyrics);
   const toggleEq = useUiStore((s) => s.toggleEq);
   const toggleVisualizer = useUiStore((s) => s.toggleVisualizer);
+  const setView = useUiStore((s) => s.setView);
 
   const liveTrack = currentTrack
     ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack
@@ -79,10 +80,16 @@ export function PlayerBar() {
         <div className="playerbar-left">
           {liveTrack ? (
             <>
-              <Artwork hash={liveTrack.artworkHash} size={48} radius={6} />
-              <div className="player-track-info">
-                <div className="player-track-title">{liveTrack.title}</div>
-                <div className="player-track-artist">{liveTrack.artistName}</div>
+              <div
+                style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1, cursor: 'pointer' }}
+                onClick={() => setView('now-playing')}
+                title="Open Now Playing"
+              >
+                <Artwork hash={liveTrack.artworkHash} size={48} radius={6} />
+                <div className="player-track-info">
+                  <div className="player-track-title">{liveTrack.title}</div>
+                  <div className="player-track-artist">{liveTrack.artistName}</div>
+                </div>
               </div>
               <button
                 type="button"

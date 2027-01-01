@@ -11,8 +11,10 @@ import {
   ListMusic,
   Mic2,
   Music,
+  PlayCircle,
   Plus,
   Settings,
+  SlidersHorizontal,
   Tag
 } from 'lucide-react';
 import { libraryService } from '@/services/libraryService';
@@ -160,6 +162,22 @@ export function Sidebar() {
           >
             <BarChart3 size={16} />
             <span>Insights</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-item ${activeView === 'now-playing' ? 'active' : ''}`}
+            onClick={() => navigate('now-playing')}
+          >
+            <PlayCircle size={16} />
+            <span>Now Playing</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-item ${activeView === 'equalizer' ? 'active' : ''}`}
+            onClick={() => navigate('equalizer')}
+          >
+            <SlidersHorizontal size={16} />
+            <span>Equalizer & FX</span>
           </button>
         </div>
 

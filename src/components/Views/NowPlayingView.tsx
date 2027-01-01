@@ -1,0 +1,166 @@
+import {
+  FileText,
+  Heart,
+  ListMusic,
+  Music,
+  Pause,
+  Play,
+  Repeat,
+  Repeat1,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  SlidersHorizontal
+} from 'lucide-react';
+import { Artwork } from '@/components/Artwork/Artwork';
+import { useLibraryStore } from '@/store/libraryStore';
+import { usePlayerStore } from '@/store/playerStore';
+import { useUiStore } from '@/store/uiStore';
+import { formatDuration } from '@/utils/format';
+import './Views.css';
+
+export function NowPlayingView() {
+  const currentTrack = usePlayerStore((s) => s.currentTrack);
+  const isPlaying = usePlayerStore((s) => s.isPlaying);
+  const positionSec = usePlayerStore((s) => s.positionSec);
+  const durationSec = usePlayerStore((s) => s.durationSec);
+  const repeatMode = usePlayerStore((s) => s.repeatMode);
+  const shuffleEnabled = usePlayerStore((s) => s.shuffleEnabled);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const next = usePlayerStore((s) => s.next);
+  const previous = usePlayerStore((s) => s.previous);
+  const seek = usePlayerStore((s) => s.seek);
+  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
+  const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+
+  const tracks = useLibraryStore((s) => s.tracks);
+  const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
+  const setView = useUiStore((s) => s.setView);
+  const toggleLyrics = useUiStore((s) => s.toggleLyrics);
+  const toggleQueue = useUiStore((s) => s.toggleQueue);
+
+  const liveTrack = currentTrack
+    ? tracks.find((t) => t.id === currentTrack.id) ?? currentTrack
+    : null;
+
+  if (!liveTrack) {
+    return (
+      <div className="view-container">
+        <div className="home-empty-state">
+          <div className="home-empty-icon">
+            <Music size={34} />
+          </div>
+          <h1 className="home-empty-title">Nothing Playing</h1>
+          <p className="home-empty-desc">
+            Select any song from your offline library to see artwork, controls, and track details
+            here.
+          </p>
+          <button type="button" className="primary-btn" onClick={() => setView('tracks')}>
+            Browse Songs
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="view-container">
+      <div
+        className="home-scroll"
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          textAlign: 'center',
+          gap: 20
+        }}
+      >
+        <Artwork hash={liveTrack.artworkHash} size={240} radius={16} />
+
+        <div>
+          <h1 className="view-title" style={{ fontSize: 24 }}>
+            {liveTrack.title}
+          </h1>
+          <p className="view-subtitle" style={{ fontSize: 15 }}>
+            {liveTrack.artistName} • {liveTrack.albumTitle}
+          </p>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 6 }}>
+            {liveTrack.codec ?? 'Audio'}
+            {liveTrack.bitrate ? ` • ${Math.round(liveTrack.bitrate / 1000)} kbps` : ''}
+            {liveTrack.lossless ? ' • Lossless' : ''}
+          </p>
+        </div>
+
+        <div className="player-seek-row" style={{ maxWidth: 480, width: '100%' }}>
+          <span className="player-time">{formatDuration(positionSec)}</span>
+          <input
+            type="range"
+            min={0}
+            max={Math.max(durationSec, 1)}
+            step={0.1}
+            value={Math.min(positionSec, durationSec || 0)}
+            onChange={(e) => seek(Number(e.target.value))}
+            className="player-seek-slider"
+          />
+          <span className="player-time">{formatDuration(durationSec)}</span>
+        </div>
+
+        <div className="player-controls" style={{ gap: 20 }}>
+          <button
+            type="button"
+            className={`player-icon-btn ${shuffleEnabled ? 'active' : ''}`}
+            onClick={toggleShuffle}
+            title="Shuffle"
+          >
+            <Shuffle size={18} />
+          </button>
+          <button type="button" className="player-icon-btn" onClick={() => void previous()}>
+            <SkipBack size={22} fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            className="player-play-btn"
+            style={{ width: 48, height: 48 }}
+            onClick={() => void togglePlay()}
+          >
+            {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
+          </button>
+          <button type="button" className="player-icon-btn" onClick={() => void next()}>
+            <SkipForward size={22} fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            className={`player-icon-btn ${repeatMode !== 'off' ? 'active' : ''}`}
+            onClick={cycleRepeat}
+            title="Repeat"
+          >
+            {repeatMode === 'one' ? <Repeat1 size={18} /> : <Repeat size={18} />}
+          </button>
+        </div>
+
+        <div className="view-actions">
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={() => void toggleFavorite(liveTrack.id)}
+          >
+            <Heart
+              size={14}
+              fill={liveTrack.isFavorite ? '#f43f5e' : 'none'}
+              color={liveTrack.isFavorite ? '#f43f5e' : 'currentColor'}
+            />
+            {liveTrack.isFavorite ? 'Favorited' : 'Favorite'}
+          </button>
+          <button type="button" className="secondary-btn" onClick={() => setView('equalizer')}>
+            <SlidersHorizontal size={14} /> Equalizer
+          </button>
+          <button type="button" className="secondary-btn" onClick={toggleLyrics}>
+            <FileText size={14} /> Lyrics
+          </button>
+          <button type="button" className="secondary-btn" onClick={toggleQueue}>
+            <ListMusic size={14} /> Queue
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

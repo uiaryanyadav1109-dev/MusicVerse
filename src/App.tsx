@@ -1,18 +1,22 @@
 import { useEffect, useMemo } from 'react';
 import { FolderPlus, Play } from 'lucide-react';
+import { MobileBottomNav } from '@/components/MobileNav/MobileBottomNav';
 import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
 import { PlayerBar } from '@/components/PlayerBar/PlayerBar';
 import { QueueDrawer } from '@/components/QueueDrawer/QueueDrawer';
 import { Sidebar } from '@/components/Sidebar/Sidebar';
+import { CardGridSkeleton, TrackListSkeleton } from '@/components/Skeleton/Skeleton';
 import { TitleBar } from '@/components/TitleBar/TitleBar';
 import { TrackList } from '@/components/TrackList/TrackList';
 import { AlbumDetailView } from '@/components/Views/AlbumDetailView';
 import { AlbumsView } from '@/components/Views/AlbumsView';
 import { ArtistDetailView } from '@/components/Views/ArtistDetailView';
 import { ArtistsView } from '@/components/Views/ArtistsView';
+import { EqualizerView } from '@/components/Views/EqualizerView';
 import { GenreDetailView } from '@/components/Views/GenreDetailView';
 import { GenresView } from '@/components/Views/GenresView';
 import { HomeView } from '@/components/Views/HomeView';
+import { NowPlayingView } from '@/components/Views/NowPlayingView';
 import { PlaylistDetailView } from '@/components/Views/PlaylistDetailView';
 import { SettingsView } from '@/components/Views/SettingsView';
 import { StatsView } from '@/components/Views/StatsView';
@@ -33,6 +37,7 @@ export function App() {
   const setAccentColor = useUiStore((s) => s.setAccentColor);
 
   const tracks = useLibraryStore((s) => s.tracks);
+  const isLoading = useLibraryStore((s) => s.isLoading);
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const searchResults = useLibraryStore((s) => s.searchResults);
   const folders = useLibraryStore((s) => s.folders);
@@ -128,6 +133,10 @@ export function App() {
       );
     }
 
+    if (isLoading) {
+      return activeView === 'albums' ? <CardGridSkeleton /> : <TrackListSkeleton />;
+    }
+
     if (activeView === 'home') return <HomeView />;
     if (activeView === 'albums') return <AlbumsView />;
     if (activeView === 'album-detail' && selectedAlbumId !== null) {
@@ -142,6 +151,8 @@ export function App() {
       return <GenreDetailView genreName={selectedGenre} />;
     }
     if (activeView === 'stats') return <StatsView />;
+    if (activeView === 'now-playing') return <NowPlayingView />;
+    if (activeView === 'equalizer') return <EqualizerView />;
     if (activeView === 'playlist' && selectedPlaylistId !== null) {
       return <PlaylistDetailView playlistId={selectedPlaylistId} />;
     }
@@ -231,6 +242,7 @@ export function App() {
         {rightPanel === 'lyrics' && <LyricsPanel />}
       </div>
       <PlayerBar />
+      <MobileBottomNav />
     </div>
   );
 }

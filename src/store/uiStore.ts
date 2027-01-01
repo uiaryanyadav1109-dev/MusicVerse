@@ -13,6 +13,8 @@ export type ActiveView =
   | 'favorites'
   | 'recent'
   | 'stats'
+  | 'now-playing'
+  | 'equalizer'
   | 'playlist'
   | 'settings';
 
