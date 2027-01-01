@@ -482,12 +482,30 @@ const libraryRepo = {
     return row ?? null;
   },
   getExistingTrackSignatures(folderId) {
-    const rows = getDb().prepare("SELECT id, file_path, file_size, mtime_ms FROM tracks WHERE folder_id = ?").all(folderId);
+    const rows = getDb().prepare("SELECT id, file_path, file_size, mtime_ms, is_missing FROM tracks WHERE folder_id = ?").all(folderId);
     const map = /* @__PURE__ */ new Map();
     for (const r of rows) {
-      map.set(r.file_path, { id: r.id, fileSize: r.file_size, mtimeMs: r.mtime_ms });
+      map.set(r.file_path, {
+        id: r.id,
+        fileSize: r.file_size,
+        mtimeMs: r.mtime_ms,
+        isMissing: r.is_missing === 1
+      });
     }
     return map;
+  },
+  restoreTracksById(trackIds) {
+    if (trackIds.length === 0) return 0;
+    const db = getDb();
+    const stmt = db.prepare("UPDATE tracks SET is_missing = 0 WHERE id = ?");
+    const tx = db.transaction((ids) => {
+      let count = 0;
+      for (const id of ids) {
+        count += stmt.run(id).changes;
+      }
+      return count;
+    });
+    return tx(trackIds);
   },
   markTracksMissingByPath(filePaths) {
     if (filePaths.length === 0) return 0;
@@ -930,13 +948,17 @@ function registerIpcHandlers(deps) {
   handleSecure("folders:list", () => foldersRepo.list());
   handleSecure("folders:add-via-dialog", async () => {
     const win = deps.getMainWindow();
-    const result = win ? await electron.dialog.showOpenDialog(win, { properties: ["openDirectory"], title: "Select Music Folder" }) : await electron.dialog.showOpenDialog({ properties: ["openDirectory"], title: "Select Music Folder" });
+    const options = {
+      properties: ["openDirectory", "multiSelections"],
+      title: "Select Music Folder(s)"
+    };
+    const result = win ? await electron.dialog.showOpenDialog(win, options) : await electron.dialog.showOpenDialog(options);
     if (result.canceled || result.filePaths.length === 0) {
-      return null;
+      return [];
     }
-    const folder = foldersRepo.add(result.filePaths[0]);
-    deps.onFolderAdded?.(folder.id);
-    return folder;
+    const addedFolders = result.filePaths.map((p) => foldersRepo.add(p));
+    deps.onFolderAdded?.(addedFolders.map((f) => f.id));
+    return addedFolders;
   });
   handleSecure("folders:remove", (_event, rawFolderId) => {
     const folderId = positiveIntSchema.parse(rawFolderId);
@@ -1013,6 +1035,16 @@ function registerIpcHandlers(deps) {
       return deps.triggerScanAll();
     }
     return { started: false };
+  });
+  handleSecure("library:scan-folder", async (_event, rawFolderId) => {
+    const folderId = positiveIntSchema.parse(rawFolderId);
+    if (deps.triggerScanFolder) {
+      return deps.triggerScanFolder(folderId);
+    }
+    return { started: false };
+  });
+  handleSecure("library:cancel-scan", () => {
+    return deps.cancelScan ? deps.cancelScan() : false;
   });
   handleSecure("playlists:list", () => playlistsRepo.list());
   handleSecure("playlists:get", (_event, rawPlaylistId) => {
@@ -1156,11 +1188,20 @@ class ScanManager {
   activeWorker = null;
   watcher = null;
   rescanTimer = null;
+  lastProgress = {
+    status: "idle",
+    totalFiles: 0,
+    processedFiles: 0,
+    addedCount: 0,
+    updatedCount: 0,
+    missingCount: 0
+  };
   getMainWindow;
   constructor(getMainWindow) {
     this.getMainWindow = getMainWindow;
   }
   emitProgress(progress) {
+    this.lastProgress = progress;
     this.getMainWindow()?.webContents.send("library:scan-progress", progress);
   }
   emitLibraryUpdated() {
@@ -1203,11 +1244,35 @@ class ScanManager {
     }
   }
   async scanAll() {
+    const enabledFolders = foldersRepo.listEnabled();
+    return this.runScan(enabledFolders);
+  }
+  async scanFolder(folderId) {
+    const folder = foldersRepo.list().find((f) => f.id === folderId && f.isEnabled);
+    if (!folder) return { started: false };
+    return this.runScan([folder]);
+  }
+  cancelScan() {
+    if (!this.isScanning || !this.activeWorker) {
+      return false;
+    }
+    const worker = this.activeWorker;
+    this.activeWorker = null;
+    this.isScanning = false;
+    void worker.terminate();
+    this.emitProgress({
+      ...this.lastProgress,
+      status: "cancelled",
+      currentFile: void 0
+    });
+    this.emitLibraryUpdated();
+    return true;
+  }
+  async runScan(targetFolders) {
     if (this.isScanning) {
       return { started: false };
     }
-    const enabledFolders = foldersRepo.listEnabled();
-    if (enabledFolders.length === 0) {
+    if (targetFolders.length === 0) {
       this.emitProgress({
         status: "completed",
         totalFiles: 0,
@@ -1231,55 +1296,62 @@ class ScanManager {
       missingCount: 0
     });
     const existingByFolder = {};
-    for (const folder of enabledFolders) {
+    for (const folder of targetFolders) {
       existingByFolder[folder.id] = Array.from(libraryRepo.getExistingTrackSignatures(folder.id).entries());
     }
     const workerPath = path.join(__dirname, "scanWorker.js");
     return new Promise((resolve) => {
       const worker = new worker_threads.Worker(workerPath, {
         workerData: {
-          folders: enabledFolders.map((f) => ({ id: f.id, path: f.path })),
+          folders: targetFolders.map((f) => ({ id: f.id, path: f.path })),
           artworkCacheDir: getArtworkCacheDir(),
           existingByFolder
         }
       });
       this.activeWorker = worker;
       resolve({ started: true });
-      worker.on("message", (msg) => {
-        if (msg.type === "missing" && msg.filePaths) {
-          missingCount += libraryRepo.markTracksMissingByPath(msg.filePaths);
-        } else if (msg.type === "batch" && msg.items) {
-          const res = libraryRepo.upsertScannedBatch(msg.items);
-          addedCount += res.added;
-          updatedCount += res.updated;
-        } else if (msg.type === "progress") {
-          this.emitProgress({
-            status: "scanning",
-            totalFiles: msg.totalFiles ?? 0,
-            processedFiles: msg.processedFiles ?? 0,
-            addedCount,
-            updatedCount,
-            missingCount,
-            currentFile: msg.currentFile
-          });
-        } else if (msg.type === "done") {
-          for (const folder of enabledFolders) {
-            foldersRepo.markScanned(folder.id);
+      worker.on(
+        "message",
+        (msg) => {
+          if (this.activeWorker !== worker) return;
+          if (msg.type === "missing" && msg.filePaths) {
+            missingCount += libraryRepo.markTracksMissingByPath(msg.filePaths);
+          } else if (msg.type === "restored" && msg.trackIds) {
+            updatedCount += libraryRepo.restoreTracksById(msg.trackIds);
+          } else if (msg.type === "batch" && msg.items) {
+            const res = libraryRepo.upsertScannedBatch(msg.items);
+            addedCount += res.added;
+            updatedCount += res.updated;
+          } else if (msg.type === "progress") {
+            this.emitProgress({
+              status: "scanning",
+              totalFiles: msg.totalFiles ?? 0,
+              processedFiles: msg.processedFiles ?? 0,
+              addedCount,
+              updatedCount,
+              missingCount,
+              currentFile: msg.currentFile
+            });
+          } else if (msg.type === "done") {
+            for (const folder of targetFolders) {
+              foldersRepo.markScanned(folder.id);
+            }
+            this.isScanning = false;
+            this.activeWorker = null;
+            this.emitProgress({
+              status: "completed",
+              totalFiles: msg.totalFiles ?? 0,
+              processedFiles: msg.processedFiles ?? 0,
+              addedCount,
+              updatedCount,
+              missingCount
+            });
+            this.emitLibraryUpdated();
           }
-          this.isScanning = false;
-          this.activeWorker = null;
-          this.emitProgress({
-            status: "completed",
-            totalFiles: msg.totalFiles ?? 0,
-            processedFiles: msg.processedFiles ?? 0,
-            addedCount,
-            updatedCount,
-            missingCount
-          });
-          this.emitLibraryUpdated();
         }
-      });
+      );
       worker.on("error", (err) => {
+        if (this.activeWorker !== worker) return;
         this.isScanning = false;
         this.activeWorker = null;
         this.emitProgress({
@@ -1293,8 +1365,10 @@ class ScanManager {
         });
       });
       worker.on("exit", () => {
-        this.isScanning = false;
-        this.activeWorker = null;
+        if (this.activeWorker === worker) {
+          this.isScanning = false;
+          this.activeWorker = null;
+        }
       });
     });
   }
@@ -1351,7 +1425,8 @@ function createMainWindow() {
       nodeIntegration: false,
       sandbox: true,
       webSecurity: true,
-      allowRunningInsecureContent: false
+      allowRunningInsecureContent: false,
+      backgroundThrottling: false
     }
   });
   win.once("ready-to-show", () => {
@@ -1395,6 +1470,8 @@ electron.app.whenReady().then(() => {
   registerIpcHandlers({
     getMainWindow: () => mainWindow,
     triggerScanAll: () => scanManager.scanAll(),
+    triggerScanFolder: (folderId) => scanManager.scanFolder(folderId),
+    cancelScan: () => scanManager.cancelScan(),
     onFolderAdded: () => {
       scanManager?.startWatching();
       void scanManager?.scanAll();
@@ -1406,6 +1483,9 @@ electron.app.whenReady().then(() => {
   });
   mainWindow = createMainWindow();
   scanManager.startWatching();
+  mainWindow.once("ready-to-show", () => {
+    void scanManager?.scanAll();
+  });
 });
 electron.app.on("will-quit", () => {
   scanManager?.shutdown();

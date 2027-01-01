@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Heart, ListPlus, Pause, Play, PlusCircle, Trash2 } from 'lucide-react';
+import { Heart, ListPlus, ListStart, Pause, Play, PlusCircle, Trash2 } from 'lucide-react';
 import type { Track } from '@shared/types/music';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -27,6 +27,7 @@ export function TrackList({
   const playTrack = usePlayerStore((s) => s.playTrack);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const addToQueue = usePlayerStore((s) => s.addToQueue);
+  const playNext = usePlayerStore((s) => s.playNext);
 
   const playlists = useLibraryStore((s) => s.playlists);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
@@ -132,6 +133,15 @@ export function TrackList({
                     onClick={() => void toggleFavorite(track.id)}
                   >
                     <Heart size={14} fill={track.isFavorite ? 'currentColor' : 'none'} />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="row-action-btn"
+                    title="Play Next"
+                    onClick={() => playNext(track)}
+                  >
+                    <ListStart size={14} />
                   </button>
 
                   <button

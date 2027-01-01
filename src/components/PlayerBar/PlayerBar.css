@@ -5,6 +5,25 @@
   flex-direction: column;
 }
 
+.player-error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 5px 14px;
+  background-color: rgba(239, 68, 68, 0.16);
+  border-bottom: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  font-size: 12px;
+}
+
+.player-error-close {
+  display: flex;
+  align-items: center;
+  color: #fca5a5;
+  padding: 2px;
+}
+
 .visualizer-strip {
   display: flex;
   justify-content: center;

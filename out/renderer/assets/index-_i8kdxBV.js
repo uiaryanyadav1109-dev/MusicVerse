@@ -8442,7 +8442,7 @@ const useLibraryStore = create((set, get) => ({
   },
   addFolderViaDialog: async () => {
     const added = await window.vibeplay.folders.addViaDialog();
-    if (added) {
+    if (added.length > 0) {
       await get().refreshFolders();
     }
   },
@@ -8452,6 +8452,12 @@ const useLibraryStore = create((set, get) => ({
   },
   scanAll: async () => {
     await window.vibeplay.library.scanAll();
+  },
+  scanFolder: async (folderId) => {
+    await window.vibeplay.library.scanFolder(folderId);
+  },
+  cancelScan: async () => {
+    await window.vibeplay.library.cancelScan();
   },
   purgeMissing: async () => {
     await window.vibeplay.library.purgeMissing();
@@ -8828,6 +8834,7 @@ function Sidebar() {
   const playlists = useLibraryStore((s) => s.playlists);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
+  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
   const [isCreating, setIsCreating] = reactExports.useState(false);
   const [newPlaylistName, setNewPlaylistName] = reactExports.useState("");
   const navigate = (view) => {
@@ -8991,18 +8998,32 @@ function Sidebar() {
         playlists.length === 0 && !isCreating && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-empty-hint", children: "No playlists yet" })
       ] })
     ] }),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "sidebar-footer", children: /* @__PURE__ */ jsxRuntimeExports.jsxs(
-      "button",
-      {
-        type: "button",
-        className: `sidebar-item ${activeView === "settings" ? "active" : ""}`,
-        onClick: () => navigate("settings"),
-        children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }),
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Settings" })
-        ]
-      }
-    ) })
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "sidebar-footer", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: "sidebar-item",
+          onClick: () => void addFolderViaDialog(),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Import Music Folder" })
+          ]
+        }
+      ),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "button",
+        {
+          type: "button",
+          className: `sidebar-item ${activeView === "settings" ? "active" : ""}`,
+          onClick: () => navigate("settings"),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx(Settings, { size: 16 }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "Settings" })
+          ]
+        }
+      )
+    ] })
   ] });
 }
 function TitleBar() {
@@ -9011,6 +9032,7 @@ function TitleBar() {
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
+  const cancelScan = useLibraryStore((s) => s.cancelScan);
   const historyIndex = useUiStore((s) => s.historyIndex);
   const historyLength = useUiStore((s) => s.history.length);
   const goBack = useUiStore((s) => s.goBack);
@@ -9093,8 +9115,19 @@ function TitleBar() {
         /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
           "Scanning ",
           scanProgress.processedFiles,
-          scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : ""
-        ] })
+          scanProgress.totalFiles > 0 ? ` / ${scanProgress.totalFiles}` : "..."
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            className: "scan-cancel-btn",
+            title: "Cancel scan",
+            "aria-label": "Cancel scan",
+            onClick: () => void cancelScan(),
+            children: /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 12 })
+          }
+        )
       ] })
     ] }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "titlebar-right", children: [
@@ -12422,17 +12455,68 @@ function SettingsView() {
   const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
   const removeFolder = useLibraryStore((s) => s.removeFolder);
   const scanAll = useLibraryStore((s) => s.scanAll);
+  const scanFolder = useLibraryStore((s) => s.scanFolder);
+  const cancelScan = useLibraryStore((s) => s.cancelScan);
   const purgeMissing = useLibraryStore((s) => s.purgeMissing);
   const isScanning = scanProgress.status === "scanning";
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-container", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "view-header", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("h1", { className: "view-title", children: "Folders & Settings" }),
-      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "view-subtitle", children: "Manage your local offline music directories and library database" })
+      /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "view-subtitle", children: "Manage your local offline music directories and SQLite library index" })
     ] }) }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-scroll", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "settings-card", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "settings-card-header", children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("h2", { className: "settings-card-title", children: "Music Folders" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
+            isScanning ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "danger-btn", onClick: () => void cancelScan(), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(X, { size: 14 }),
+              " Cancel Scan (",
+              scanProgress.processedFiles,
+              "/",
+              scanProgress.totalFiles || "?",
+              ")"
+            ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "secondary-btn",
+                disabled: folders.length === 0,
+                onClick: () => void scanAll(),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 14 }),
+                  " Rescan All"
+                ]
+              }
+            ),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "primary-btn", onClick: () => void addFolderViaDialog(), children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 15 }),
+              " Import Music Folder"
+            ] })
+          ] })
+        ] }),
+        scanProgress.status === "completed" && scanProgress.totalFiles > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12.5, color: "var(--text-secondary)" }, children: [
+          "Last scan: ",
+          scanProgress.addedCount,
+          " added, ",
+          scanProgress.updatedCount,
+          " updated,",
+          " ",
+          scanProgress.missingCount,
+          " missing."
+        ] }),
+        scanProgress.status === "cancelled" && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12.5, color: "#fbbf24" }, children: [
+          "Scan cancelled (",
+          scanProgress.processedFiles,
+          " of ",
+          scanProgress.totalFiles,
+          " files processed)."
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "folder-list", children: folders.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", fontSize: "13px" }, children: "No folders added yet. Click “Import Music Folder” to select one or more directories." }) : folders.map((folder) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "folder-row", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { minWidth: 0, flex: 1 }, children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "folder-path", children: folder.path }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }, children: folder.lastScannedAt ? `Last scanned: ${new Date(folder.lastScannedAt).toLocaleString()}` : "Not scanned yet" })
+          ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "view-actions", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs(
               "button",
@@ -12440,33 +12524,26 @@ function SettingsView() {
                 type: "button",
                 className: "secondary-btn",
                 disabled: isScanning,
-                onClick: () => void scanAll(),
+                onClick: () => void scanFolder(folder.id),
                 children: [
-                  /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 14, className: isScanning ? "spin" : "" }),
-                  isScanning ? "Scanning..." : "Rescan Library"
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { size: 13 }),
+                  " Rescan"
                 ]
               }
             ),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "primary-btn", onClick: () => void addFolderViaDialog(), children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx(FolderPlus, { size: 15 }),
-              " Add Folder"
-            ] })
+            /* @__PURE__ */ jsxRuntimeExports.jsxs(
+              "button",
+              {
+                type: "button",
+                className: "danger-btn",
+                onClick: () => void removeFolder(folder.id),
+                children: [
+                  /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }),
+                  " Remove"
+                ]
+              }
+            )
           ] })
-        ] }),
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "folder-list", children: folders.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { color: "var(--text-muted)", fontSize: "13px" }, children: "No folders added yet. Click “Add Folder” to scan music from your computer." }) : folders.map((folder) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "folder-row", children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "folder-path", children: folder.path }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs(
-            "button",
-            {
-              type: "button",
-              className: "danger-btn",
-              onClick: () => void removeFolder(folder.id),
-              children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(Trash2, { size: 14 }),
-                " Remove"
-              ]
-            }
-          )
         ] }, folder.id)) })
       ] }),
       stats && /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "settings-card", children: [

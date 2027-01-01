@@ -42,6 +42,7 @@ export function App() {
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const seek = usePlayerStore((s) => s.seek);
   const positionSec = usePlayerStore((s) => s.positionSec);
+  const persistNow = usePlayerStore((s) => s.persistNow);
 
   useEffect(() => {
     let mounted = true;
@@ -63,13 +64,18 @@ export function App() {
     const unsubUpdated = window.vibeplay.library.onLibraryUpdated(() => {
       void loadLibrary();
     });
+    const onBeforeUnload = () => {
+      persistNow();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
 
     return () => {
       mounted = false;
       unsubProgress();
       unsubUpdated();
+      window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [hydratePlayer, loadLibrary, setScanProgress, setTheme]);
+  }, [hydratePlayer, loadLibrary, persistNow, setScanProgress, setTheme]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

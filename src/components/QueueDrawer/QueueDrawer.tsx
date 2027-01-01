@@ -12,6 +12,7 @@ export function QueueDrawer() {
   const playQueueIndex = usePlayerStore((s) => s.playQueueIndex);
   const removeFromQueue = usePlayerStore((s) => s.removeFromQueue);
   const reorderQueue = usePlayerStore((s) => s.reorderQueue);
+  const clearQueue = usePlayerStore((s) => s.clearQueue);
   const closeRightPanel = useUiStore((s) => s.closeRightPanel);
 
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -22,9 +23,16 @@ export function QueueDrawer() {
     <aside className="queue-drawer">
       <div className="queue-header">
         <span>Play Queue</span>
-        <button type="button" className="queue-close-btn" onClick={closeRightPanel}>
-          <X size={16} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {queue.length > 0 && (
+            <button type="button" className="queue-clear-btn" onClick={clearQueue}>
+              Clear
+            </button>
+          )}
+          <button type="button" className="queue-close-btn" onClick={closeRightPanel}>
+            <X size={16} />
+          </button>
+        </div>
       </div>
 
       {currentTrack && (

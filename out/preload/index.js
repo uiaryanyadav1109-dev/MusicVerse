@@ -41,6 +41,8 @@ const vibeplayApi = {
     getStats: () => electron.ipcRenderer.invoke("library:get-stats"),
     purgeMissing: () => electron.ipcRenderer.invoke("library:purge-missing"),
     scanAll: () => electron.ipcRenderer.invoke("library:scan-all"),
+    scanFolder: (folderId) => electron.ipcRenderer.invoke("library:scan-folder", folderId),
+    cancelScan: () => electron.ipcRenderer.invoke("library:cancel-scan"),
     onScanProgress: (callback) => subscribe("library:scan-progress", callback),
     onLibraryUpdated: (callback) => {
       const listener = () => callback();

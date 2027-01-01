@@ -7,7 +7,7 @@
 
 .tracklist-header {
   display: grid;
-  grid-template-columns: 44px minmax(200px, 2.2fr) minmax(140px, 1.3fr) 82px 116px 68px;
+  grid-template-columns: 44px minmax(200px, 2.2fr) minmax(140px, 1.3fr) 82px 144px 68px;
   align-items: center;
   padding: 8px 16px;
   border-bottom: 1px solid var(--border-subtle);
@@ -30,7 +30,7 @@
   left: 0;
   width: 100%;
   display: grid;
-  grid-template-columns: 44px minmax(200px, 2.2fr) minmax(140px, 1.3fr) 82px 116px 68px;
+  grid-template-columns: 44px minmax(200px, 2.2fr) minmax(140px, 1.3fr) 82px 144px 68px;
   align-items: center;
   padding: 0 8px;
   border-radius: 7px;

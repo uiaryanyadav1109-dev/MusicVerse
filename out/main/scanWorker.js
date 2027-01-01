@@ -15,7 +15,18 @@ const SUPPORTED_EXTENSIONS = /* @__PURE__ */ new Set([
   ".aac",
   ".webm"
 ]);
-const FOLDER_COVER_NAMES = ["cover.jpg", "cover.png", "folder.jpg", "folder.png", "front.jpg", "album.jpg"];
+const FOLDER_COVER_NAMES = [
+  "cover.jpg",
+  "cover.png",
+  "folder.jpg",
+  "folder.png",
+  "front.jpg",
+  "front.png",
+  "album.jpg",
+  "album.png",
+  "artwork.jpg",
+  "artwork.png"
+];
 const savedArtworkHashes = /* @__PURE__ */ new Set();
 function mimeToExt(mime) {
   if (mime.includes("png")) return ".png";
@@ -70,13 +81,14 @@ async function run() {
   const folderCoverCache = /* @__PURE__ */ new Map();
   const filesToParse = [];
   const missingPaths = [];
+  const restoredIds = [];
   for (const folder of input.folders) {
     const discovered = [];
     await walkAudioFiles(folder.path, discovered);
     const discoveredSet = new Set(discovered);
     const existingMap = new Map(input.existingByFolder[folder.id] ?? []);
-    for (const [existingPath] of existingMap) {
-      if (!discoveredSet.has(existingPath)) {
+    for (const [existingPath, sig] of existingMap) {
+      if (!discoveredSet.has(existingPath) && !sig.isMissing) {
         missingPaths.push(existingPath);
       }
     }
@@ -85,6 +97,9 @@ async function run() {
         const s = await promises.stat(filePath);
         const prev = existingMap.get(filePath);
         if (prev && prev.fileSize === s.size && Math.abs(prev.mtimeMs - s.mtimeMs) < 1) {
+          if (prev.isMissing) {
+            restoredIds.push(prev.id);
+          }
           continue;
         }
         filesToParse.push({
@@ -100,7 +115,15 @@ async function run() {
   if (missingPaths.length > 0) {
     worker_threads.parentPort?.postMessage({ type: "missing", filePaths: missingPaths });
   }
+  if (restoredIds.length > 0) {
+    worker_threads.parentPort?.postMessage({ type: "restored", trackIds: restoredIds });
+  }
   const totalFiles = filesToParse.length;
+  worker_threads.parentPort?.postMessage({
+    type: "progress",
+    totalFiles,
+    processedFiles: 0
+  });
   let processedFiles = 0;
   let batch = [];
   const BATCH_SIZE = 50;

@@ -1,5 +1,6 @@
 import {
   Activity,
+  AlertCircle,
   FileText,
   Heart,
   ListMusic,
@@ -11,8 +12,10 @@ import {
   SkipBack,
   SkipForward,
   SlidersHorizontal,
+  Square,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -33,8 +36,11 @@ export function PlayerBar() {
   const repeatMode = usePlayerStore((s) => s.repeatMode);
   const shuffleEnabled = usePlayerStore((s) => s.shuffleEnabled);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const stop = usePlayerStore((s) => s.stop);
   const next = usePlayerStore((s) => s.next);
   const previous = usePlayerStore((s) => s.previous);
+  const errorMessage = usePlayerStore((s) => s.errorMessage);
+  const clearError = usePlayerStore((s) => s.clearError);
   const seek = usePlayerStore((s) => s.seek);
   const setVolume = usePlayerStore((s) => s.setVolume);
   const toggleMute = usePlayerStore((s) => s.toggleMute);
@@ -58,6 +64,15 @@ export function PlayerBar() {
 
   return (
     <footer className="playerbar-shell">
+      {errorMessage && (
+        <div className="player-error-banner">
+          <AlertCircle size={14} />
+          <span>{errorMessage}</span>
+          <button type="button" className="player-error-close" onClick={clearError} aria-label="Dismiss">
+            <X size={13} />
+          </button>
+        </div>
+      )}
       {isVisualizerOpen && <VisualizerBar />}
 
       <div className="playerbar">
@@ -108,6 +123,14 @@ export function PlayerBar() {
               onClick={() => void togglePlay()}
             >
               {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+            </button>
+            <button
+              type="button"
+              className="player-icon-btn"
+              title="Stop"
+              onClick={stop}
+            >
+              <Square size={14} fill="currentColor" />
             </button>
             <button
               type="button"

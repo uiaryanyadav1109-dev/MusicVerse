@@ -23,6 +23,7 @@ interface PlayerState {
   playTrack: (track: Track, queueTracks?: Track[]) => Promise<void>;
   playQueueIndex: (index: number) => Promise<void>;
   togglePlay: () => Promise<void>;
+  stop: () => void;
   next: () => Promise<void>;
   previous: () => Promise<void>;
   seek: (seconds: number) => void;
@@ -33,13 +34,17 @@ interface PlayerState {
   setEqPreset: (presetKey: string) => void;
   setEqBand: (index: number, gainDb: number) => void;
   addToQueue: (track: Track) => void;
+  playNext: (track: Track) => void;
   removeFromQueue: (index: number) => void;
   reorderQueue: (fromIndex: number, toIndex: number) => void;
+  clearQueue: () => void;
+  persistNow: () => void;
   clearError: () => void;
 }
 
 let lastSavedAt = 0;
 let playRecordedForTrackId: number | null = null;
+let consecutiveErrors = 0;
 
 function shuffleWithCurrentFirst(tracks: Track[], currentId: number | null): Track[] {
   const copy = [...tracks];
@@ -76,6 +81,9 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
   audioEngine.setCallbacks({
     onTimeUpdate: (pos, dur) => {
       const state = get();
+      if (pos > 0.2) {
+        consecutiveErrors = 0;
+      }
       set({ positionSec: pos, durationSec: dur || state.currentTrack?.durationSec || 0 });
 
       // Record play count once per track after 5s or 50%
@@ -117,7 +125,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       }
     },
     onError: (message) => {
+      const state = get();
+      consecutiveErrors += 1;
       set({ errorMessage: message, isPlaying: false });
+      if (state.queue.length > 1 && consecutiveErrors < state.queue.length) {
+        void state.next();
+      }
     },
     onMediaNext: () => {
       void get().next();
@@ -221,6 +234,12 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       } else {
         await audioEngine.play();
       }
+    },
+
+    stop: () => {
+      audioEngine.stop();
+      set({ isPlaying: false, positionSec: 0 });
+      persistState(get());
     },
 
     next: async () => {
@@ -328,6 +347,23 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       persistState(get());
     },
 
+    playNext: (track) => {
+      const state = get();
+      if (state.queue.length === 0 || state.queueIndex < 0) {
+        void state.playTrack(track, [track]);
+        return;
+      }
+      const nextQueue = [...state.queue];
+      nextQueue.splice(state.queueIndex + 1, 0, track);
+      const nextOrig = [...state.originalQueue];
+      const origIdx = state.currentTrack
+        ? nextOrig.findIndex((t) => t.id === state.currentTrack!.id)
+        : -1;
+      nextOrig.splice(origIdx >= 0 ? origIdx + 1 : nextOrig.length, 0, track);
+      set({ queue: nextQueue, originalQueue: nextOrig });
+      persistState(get());
+    },
+
     removeFromQueue: (index) => {
       const state = get();
       const nextQueue = [...state.queue];
@@ -365,6 +401,24 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       }
 
       set({ queue: nextQueue, queueIndex: nextIdx });
+      persistState(get());
+    },
+
+    clearQueue: () => {
+      audioEngine.stop();
+      set({
+        currentTrack: null,
+        queue: [],
+        originalQueue: [],
+        queueIndex: -1,
+        isPlaying: false,
+        positionSec: 0,
+        durationSec: 0
+      });
+      persistState(get());
+    },
+
+    persistNow: () => {
       persistState(get());
     },
 

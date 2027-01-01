@@ -203,13 +203,31 @@ class AudioEngine {
     if (!this.activeDeck.src) return;
     try {
       await this.activeDeck.play();
-    } catch {
-      // Ignore autoplay interruption
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        return;
+      }
+      this.callbacks?.onError('Unable to play this audio file.');
     }
   }
 
   public pause(): void {
     this.activeDeck.pause();
+  }
+
+  public stop(): void {
+    this.decks.forEach((deck) => {
+      deck.pause();
+      if (Number.isFinite(deck.duration)) {
+        deck.currentTime = 0;
+      }
+    });
+    this.preloadedTrackId = null;
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.playbackState = 'none';
+    }
+    this.callbacks?.onPlayStateChange(false);
+    this.callbacks?.onTimeUpdate(0, Number.isFinite(this.activeDeck.duration) ? this.activeDeck.duration : 0);
   }
 
   public seek(seconds: number): void {
@@ -250,4 +268,9 @@ class AudioEngine {
   }
 }
 
-export const audioEngine = new AudioEngine();
+declare global {
+  var __vibeplayAudioEngine: AudioEngine | undefined;
+}
+
+export const audioEngine: AudioEngine =
+  globalThis.__vibeplayAudioEngine ?? (globalThis.__vibeplayAudioEngine = new AudioEngine());
