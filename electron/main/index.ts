@@ -1,6 +1,9 @@
-import { app, BrowserWindow, ipcMain, protocol, session, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, protocol, session } from 'electron';
 import { join } from 'path';
-import type { AppInfo } from '@shared/types/ipc';
+import { closeDatabase, initDatabase } from './db/connection';
+import { registerIpcHandlers } from './ipc/registerHandlers';
+import { registerMediaProtocol } from './protocol';
+import { ScanManager } from './scanner/scanManager';
 
 // Register custom media scheme before app ready so Chromium treats it as a secure streaming origin
 protocol.registerSchemesAsPrivileged([
@@ -22,14 +25,7 @@ if (!gotSingleInstanceLock) {
 }
 
 let mainWindow: BrowserWindow | null = null;
-
-function isValidSender(event: IpcMainInvokeEvent): boolean {
-  const senderUrl = event.senderFrame?.url ?? '';
-  if (process.env.ELECTRON_RENDERER_URL) {
-    return senderUrl.startsWith(process.env.ELECTRON_RENDERER_URL);
-  }
-  return senderUrl.startsWith('file://');
-}
+let scanManager: ScanManager | null = null;
 
 function configureSecurityHeaders(): void {
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {
@@ -100,45 +96,6 @@ function createMainWindow(): BrowserWindow {
   return win;
 }
 
-function registerBaseIpc(): void {
-  ipcMain.handle('app:get-info', (event): AppInfo => {
-    if (!isValidSender(event)) {
-      throw new Error('Unauthorized IPC sender');
-    }
-    return {
-      name: app.getName(),
-      version: app.getVersion(),
-      platform: process.platform
-    };
-  });
-
-  ipcMain.handle('window:minimize', (event) => {
-    if (!isValidSender(event)) throw new Error('Unauthorized IPC sender');
-    mainWindow?.minimize();
-  });
-
-  ipcMain.handle('window:toggle-maximize', (event) => {
-    if (!isValidSender(event)) throw new Error('Unauthorized IPC sender');
-    if (!mainWindow) return false;
-    if (mainWindow.isMaximized()) {
-      mainWindow.unmaximize();
-      return false;
-    }
-    mainWindow.maximize();
-    return true;
-  });
-
-  ipcMain.handle('window:close', (event) => {
-    if (!isValidSender(event)) throw new Error('Unauthorized IPC sender');
-    mainWindow?.close();
-  });
-
-  ipcMain.handle('window:is-maximized', (event) => {
-    if (!isValidSender(event)) throw new Error('Unauthorized IPC sender');
-    return mainWindow?.isMaximized() ?? false;
-  });
-}
-
 app.on('second-instance', () => {
   if (mainWindow) {
     if (mainWindow.isMinimized()) mainWindow.restore();
@@ -147,9 +104,31 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  initDatabase();
+  registerMediaProtocol();
   configureSecurityHeaders();
-  registerBaseIpc();
+
+  scanManager = new ScanManager(() => mainWindow);
+  registerIpcHandlers({
+    getMainWindow: () => mainWindow,
+    triggerScanAll: () => scanManager!.scanAll(),
+    onFolderAdded: () => {
+      scanManager?.startWatching();
+      void scanManager?.scanAll();
+    },
+    onFolderRemoved: () => {
+      scanManager?.startWatching();
+      mainWindow?.webContents.send('library:updated');
+    }
+  });
+
   mainWindow = createMainWindow();
+  scanManager.startWatching();
+});
+
+app.on('will-quit', () => {
+  scanManager?.shutdown();
+  closeDatabase();
 });
 
 app.on('window-all-closed', () => {

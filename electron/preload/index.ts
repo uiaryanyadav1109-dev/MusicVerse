@@ -1,5 +1,16 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { VibePlayAPI } from '@shared/types/ipc';
+import type { ScanProgress } from '@shared/types/music';
+
+function subscribe<T>(channel: string, callback: (payload: T) => void): () => void {
+  const listener = (_event: Electron.IpcRendererEvent, payload: T) => {
+    callback(payload);
+  };
+  ipcRenderer.on(channel, listener);
+  return () => {
+    ipcRenderer.removeListener(channel, listener);
+  };
+}
 
 const vibeplayApi: VibePlayAPI = {
   app: {
@@ -10,15 +21,53 @@ const vibeplayApi: VibePlayAPI = {
     toggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),
     close: () => ipcRenderer.invoke('window:close'),
     isMaximized: () => ipcRenderer.invoke('window:is-maximized'),
-    onMaximizedChange: (callback) => {
-      const listener = (_event: Electron.IpcRendererEvent, isMaximized: boolean) => {
-        callback(isMaximized);
-      };
-      ipcRenderer.on('window:maximized-changed', listener);
+    onMaximizedChange: (callback) => subscribe<boolean>('window:maximized-changed', callback)
+  },
+  folders: {
+    list: () => ipcRenderer.invoke('folders:list'),
+    addViaDialog: () => ipcRenderer.invoke('folders:add-via-dialog'),
+    remove: (folderId) => ipcRenderer.invoke('folders:remove', folderId),
+    setEnabled: (folderId, enabled) => ipcRenderer.invoke('folders:set-enabled', { folderId, enabled })
+  },
+  library: {
+    getTracks: (options) => ipcRenderer.invoke('library:get-tracks', options),
+    getAlbums: () => ipcRenderer.invoke('library:get-albums'),
+    getAlbumDetail: (albumId) => ipcRenderer.invoke('library:get-album-detail', albumId),
+    getArtists: () => ipcRenderer.invoke('library:get-artists'),
+    getArtistDetail: (artistId) => ipcRenderer.invoke('library:get-artist-detail', artistId),
+    search: (query) => ipcRenderer.invoke('library:search', query),
+    toggleFavorite: (trackId) => ipcRenderer.invoke('library:toggle-favorite', trackId),
+    recordPlay: (trackId) => ipcRenderer.invoke('library:record-play', trackId),
+    getStats: () => ipcRenderer.invoke('library:get-stats'),
+    purgeMissing: () => ipcRenderer.invoke('library:purge-missing'),
+    scanAll: () => ipcRenderer.invoke('library:scan-all'),
+    onScanProgress: (callback) => subscribe<ScanProgress>('library:scan-progress', callback),
+    onLibraryUpdated: (callback) => {
+      const listener = () => callback();
+      ipcRenderer.on('library:updated', listener);
       return () => {
-        ipcRenderer.removeListener('window:maximized-changed', listener);
+        ipcRenderer.removeListener('library:updated', listener);
       };
     }
+  },
+  playlists: {
+    list: () => ipcRenderer.invoke('playlists:list'),
+    get: (playlistId) => ipcRenderer.invoke('playlists:get', playlistId),
+    create: (name, description) => ipcRenderer.invoke('playlists:create', { name, description }),
+    rename: (playlistId, name) => ipcRenderer.invoke('playlists:rename', { playlistId, name }),
+    delete: (playlistId) => ipcRenderer.invoke('playlists:delete', playlistId),
+    addTrack: (playlistId, trackId) => ipcRenderer.invoke('playlists:add-track', { playlistId, trackId }),
+    removeTrack: (playlistId, trackId) => ipcRenderer.invoke('playlists:remove-track', { playlistId, trackId }),
+    reorder: (playlistId, orderedTrackIds) =>
+      ipcRenderer.invoke('playlists:reorder', { playlistId, orderedTrackIds })
+  },
+  playerState: {
+    get: () => ipcRenderer.invoke('player-state:get'),
+    save: (state) => ipcRenderer.invoke('player-state:save', state)
+  },
+  settings: {
+    getAll: () => ipcRenderer.invoke('settings:get-all'),
+    set: (key, value) => ipcRenderer.invoke('settings:set', { key, value })
   }
 };
 

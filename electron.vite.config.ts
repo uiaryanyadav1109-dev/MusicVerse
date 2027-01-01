@@ -13,7 +13,8 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: {
-          index: resolve('electron/main/index.ts')
+          index: resolve('electron/main/index.ts'),
+          scanWorker: resolve('electron/main/scanner/scanWorker.ts')
         }
       }
     }
