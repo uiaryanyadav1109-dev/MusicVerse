@@ -1,4 +1,14 @@
-import type { Album, Artist, Genre, LibraryStats, Track, TrackQueryOptions } from '@shared/types/music';
+import type {
+  Album,
+  Artist,
+  DuplicateGroup,
+  Genre,
+  LibraryStats,
+  ListeningStats,
+  Track,
+  TrackMetadataUpdate,
+  TrackQueryOptions
+} from '@shared/types/music';
 import { getDb } from '../connection';
 
 interface TrackRow {
@@ -337,6 +347,179 @@ export const libraryRepo = {
   purgeMissing(): number {
     const result = getDb().prepare('DELETE FROM tracks WHERE is_missing = 1').run();
     return result.changes;
+  },
+
+  getListeningStats(): ListeningStats {
+    const db = getDb();
+    const totalRow = db
+      .prepare('SELECT COALESCE(SUM(play_count), 0) AS totalPlays FROM tracks WHERE is_missing = 0')
+      .get() as { totalPlays: number };
+
+    const mostPlayedRows = db
+      .prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0 AND t.play_count > 0
+        ORDER BY t.play_count DESC, t.last_played_at DESC
+        LIMIT 25
+      `)
+      .all() as TrackRow[];
+
+    const mostPlayedArtists = db
+      .prepare(`
+        SELECT
+          ar.id,
+          ar.name,
+          COALESCE(SUM(t.play_count), 0) AS playCount,
+          COUNT(t.id) AS trackCount
+        FROM artists ar
+        INNER JOIN tracks t ON t.artist_id = ar.id AND t.is_missing = 0
+        GROUP BY ar.id
+        HAVING playCount > 0
+        ORDER BY playCount DESC
+        LIMIT 15
+      `)
+      .all() as Array<{ id: number; name: string; playCount: number; trackCount: number }>;
+
+    const recentlyAddedRows = db
+      .prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0
+        ORDER BY t.date_added DESC
+        LIMIT 25
+      `)
+      .all() as TrackRow[];
+
+    return {
+      totalPlays: totalRow.totalPlays,
+      mostPlayedTracks: mostPlayedRows.map(mapTrack),
+      mostPlayedArtists,
+      recentlyAddedTracks: recentlyAddedRows.map(mapTrack)
+    };
+  },
+
+  findDuplicates(): DuplicateGroup[] {
+    const rows = getDb()
+      .prepare(`
+        ${BASE_TRACK_SELECT}
+        WHERE t.is_missing = 0
+        ORDER BY t.title COLLATE NOCASE ASC
+      `)
+      .all() as TrackRow[];
+
+    const groups = new Map<string, Track[]>();
+    for (const row of rows) {
+      const track = mapTrack(row);
+      const key = `${track.title.trim().toLowerCase()}::${track.artistName.trim().toLowerCase()}`;
+      const list = groups.get(key);
+      if (list) {
+        list.push(track);
+      } else {
+        groups.set(key, [track]);
+      }
+    }
+
+    const result: DuplicateGroup[] = [];
+    for (const [key, list] of groups.entries()) {
+      if (list.length > 1) {
+        result.push({
+          key,
+          title: list[0].title,
+          artistName: list[0].artistName,
+          tracks: list
+        });
+      }
+    }
+    return result;
+  },
+
+  updateTrackMetadata(update: TrackMetadataUpdate): void {
+    const db = getDb();
+    const now = Date.now();
+    const tx = db.transaction(() => {
+      const artistName = update.artistName.trim() || 'Unknown Artist';
+      let artistRow = db.prepare('SELECT id FROM artists WHERE name = ?').get(artistName) as
+        | { id: number }
+        | undefined;
+      if (!artistRow) {
+        const res = db.prepare('INSERT INTO artists (name, created_at) VALUES (?, ?)').run(artistName, now);
+        artistRow = { id: Number(res.lastInsertRowid) };
+      }
+
+      let albumArtistId = artistRow.id;
+      const aaName = update.albumArtist?.trim() || null;
+      if (aaName && aaName !== artistName) {
+        let aaRow = db.prepare('SELECT id FROM artists WHERE name = ?').get(aaName) as
+          | { id: number }
+          | undefined;
+        if (!aaRow) {
+          const res = db.prepare('INSERT INTO artists (name, created_at) VALUES (?, ?)').run(aaName, now);
+          aaRow = { id: Number(res.lastInsertRowid) };
+        }
+        albumArtistId = aaRow.id;
+      }
+
+      const albumTitle = update.albumTitle.trim() || 'Unknown Album';
+      let albumRow = db
+        .prepare('SELECT id FROM albums WHERE title = ? AND album_artist_id IS ?')
+        .get(albumTitle, albumArtistId) as { id: number } | undefined;
+      if (!albumRow) {
+        const res = db
+          .prepare('INSERT INTO albums (title, album_artist_id, year, created_at) VALUES (?, ?, ?, ?)')
+          .run(albumTitle, albumArtistId, update.year, now);
+        albumRow = { id: Number(res.lastInsertRowid) };
+      }
+
+      db.prepare(`
+        UPDATE tracks SET
+          title = ?, artist_id = ?, album_id = ?, album_artist = ?,
+          genre = ?, year = ?, track_number = ?
+        WHERE id = ?
+      `).run(
+        update.title.trim(),
+        artistRow.id,
+        albumRow.id,
+        aaName,
+        update.genre?.trim() || null,
+        update.year,
+        update.trackNumber,
+        update.trackId
+      );
+
+      db.prepare('DELETE FROM tracks_fts WHERE rowid = ?').run(update.trackId);
+      db.prepare('INSERT INTO tracks_fts (rowid, title, artist_name, album_title, genre) VALUES (?, ?, ?, ?, ?)').run(
+        update.trackId,
+        update.title.trim(),
+        artistName,
+        albumTitle,
+        update.genre?.trim() ?? ''
+      );
+    });
+    tx();
+  },
+
+  findTrackIdsByPaths(filePaths: string[]): number[] {
+    if (filePaths.length === 0) return [];
+    const db = getDb();
+    const stmt = db.prepare('SELECT id FROM tracks WHERE file_path = ? AND is_missing = 0');
+    const ids: number[] = [];
+    for (const p of filePaths) {
+      const row = stmt.get(p) as { id: number } | undefined;
+      if (row) ids.push(row.id);
+    }
+    return ids;
+  },
+
+  getPlaylistTrackPaths(playlistId: number): Array<{ title: string; artist: string; durationSec: number; filePath: string }> {
+    return getDb()
+      .prepare(`
+        SELECT t.title, COALESCE(ar.name, 'Unknown Artist') AS artist, t.duration_sec AS durationSec, t.file_path AS filePath
+        FROM playlist_tracks pt
+        INNER JOIN tracks t ON t.id = pt.track_id
+        LEFT JOIN artists ar ON ar.id = t.artist_id
+        WHERE pt.playlist_id = ? AND t.is_missing = 0
+        ORDER BY pt.position ASC
+      `)
+      .all(playlistId) as Array<{ title: string; artist: string; durationSec: number; filePath: string }>;
   },
 
   getTrackFileForStreaming(trackId: number): { filePath: string; codec: string | null } | null {

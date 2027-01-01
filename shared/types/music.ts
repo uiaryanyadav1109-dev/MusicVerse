@@ -64,6 +64,31 @@ export interface LyricsData {
   source: 'sidecar-lrc' | 'embedded' | 'none';
 }
 
+export interface ListeningStats {
+  totalPlays: number;
+  mostPlayedTracks: Track[];
+  mostPlayedArtists: Array<{ id: number; name: string; playCount: number; trackCount: number }>;
+  recentlyAddedTracks: Track[];
+}
+
+export interface DuplicateGroup {
+  key: string;
+  title: string;
+  artistName: string;
+  tracks: Track[];
+}
+
+export interface TrackMetadataUpdate {
+  trackId: number;
+  title: string;
+  artistName: string;
+  albumTitle: string;
+  albumArtist: string | null;
+  genre: string | null;
+  year: number | null;
+  trackNumber: number | null;
+}
+
 export interface Playlist {
   id: number;
   name: string;

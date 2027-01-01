@@ -10,6 +10,7 @@ import {
   ListPlus,
   ListStart,
   Pause,
+  Pencil,
   Play,
   PlusCircle,
   Trash2
@@ -19,6 +20,7 @@ import { Artwork } from '@/components/Artwork/Artwork';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { formatDuration } from '@/utils/format';
+import { MetadataModal } from './MetadataModal';
 import { SongInfoModal } from './SongInfoModal';
 import './TrackList.css';
 
@@ -45,6 +47,7 @@ export function TrackList({
   const [playlistMenuTrackId, setPlaylistMenuTrackId] = useState<number | null>(null);
   const [contextMenu, setContextMenu] = useState<{ track: Track; x: number; y: number } | null>(null);
   const [infoTrack, setInfoTrack] = useState<Track | null>(null);
+  const [editTrack, setEditTrack] = useState<Track | null>(null);
 
   const currentTrack = usePlayerStore((s) => s.currentTrack);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
@@ -56,6 +59,7 @@ export function TrackList({
   const playlists = useLibraryStore((s) => s.playlists);
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
+  const loadLibrary = useLibraryStore((s) => s.loadLibrary);
 
   useEffect(() => {
     const closeMenus = () => {
@@ -397,10 +401,27 @@ export function TrackList({
           >
             <Info size={14} /> View Song Information
           </button>
+          <button
+            type="button"
+            className="context-item"
+            onClick={() => {
+              setEditTrack(contextMenu.track);
+              setContextMenu(null);
+            }}
+          >
+            <Pencil size={14} /> Edit Metadata
+          </button>
         </div>
       )}
 
       {infoTrack && <SongInfoModal track={infoTrack} onClose={() => setInfoTrack(null)} />}
+      {editTrack && (
+        <MetadataModal
+          track={editTrack}
+          onClose={() => setEditTrack(null)}
+          onSaved={() => void loadLibrary()}
+        />
+      )}
     </div>
   );
 }

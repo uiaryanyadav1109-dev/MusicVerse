@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import {
+  BarChart3,
   Clock,
   Disc,
   Disc3,
+  FileUp,
   FolderPlus,
   Heart,
   Home,
@@ -120,19 +122,44 @@ export function Sidebar() {
           <Clock size={16} />
           <span>Recently Played</span>
         </button>
+        <button
+          type="button"
+          className={`sidebar-item ${activeView === 'stats' ? 'active' : ''}`}
+          onClick={() => navigate('stats')}
+        >
+          <BarChart3 size={16} />
+          <span>Insights</span>
+        </button>
       </div>
 
       <div className="sidebar-section sidebar-playlists">
         <div className="sidebar-heading-row">
           <span className="sidebar-heading">Playlists</span>
-          <button
-            type="button"
-            className="sidebar-add-btn"
-            title="New Playlist"
-            onClick={() => setIsCreating((v) => !v)}
-          >
-            <Plus size={14} />
-          </button>
+          <div style={{ display: 'flex', gap: 2 }}>
+            <button
+              type="button"
+              className="sidebar-add-btn"
+              title="Import M3U Playlist"
+              onClick={() => {
+                void window.vibeplay.playlists.importM3u().then((pl) => {
+                  if (pl) {
+                    void refreshPlaylists();
+                    openPlaylist(pl.id);
+                  }
+                });
+              }}
+            >
+              <FileUp size={13} />
+            </button>
+            <button
+              type="button"
+              className="sidebar-add-btn"
+              title="New Playlist"
+              onClick={() => setIsCreating((v) => !v)}
+            >
+              <Plus size={14} />
+            </button>
+          </div>
         </div>
 
         {isCreating && (

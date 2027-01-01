@@ -1,8 +1,10 @@
 import type {
   Album,
   Artist,
+  DuplicateGroup,
   Genre,
   LibraryStats,
+  ListeningStats,
   LyricsData,
   MusicFolder,
   PlaybackState,
@@ -10,6 +12,7 @@ import type {
   PlaylistDetail,
   ScanProgress,
   Track,
+  TrackMetadataUpdate,
   TrackQueryOptions
 } from './music';
 
@@ -17,17 +20,23 @@ export interface AppInfo {
   name: string;
   version: string;
   platform: string;
+  isPortable: boolean;
+  userDataPath: string;
 }
 
 export interface VibePlayAPI {
   app: {
     getInfo: () => Promise<AppInfo>;
+    notifyTrack: (title: string, body: string) => Promise<void>;
+    onGlobalCommand: (callback: (cmd: 'toggle-play' | 'next' | 'previous') => void) => () => void;
   };
   window: {
     minimize: () => Promise<void>;
     toggleMaximize: () => Promise<boolean>;
     close: () => Promise<void>;
     isMaximized: () => Promise<boolean>;
+    setMiniMode: (enabled: boolean) => Promise<void>;
+    setAlwaysOnTop: (enabled: boolean) => Promise<void>;
     onMaximizedChange: (callback: (isMaximized: boolean) => void) => () => void;
   };
   folders: {
@@ -49,6 +58,11 @@ export interface VibePlayAPI {
     toggleFavorite: (trackId: number) => Promise<boolean>;
     recordPlay: (trackId: number) => Promise<void>;
     getStats: () => Promise<LibraryStats>;
+    getListeningStats: () => Promise<ListeningStats>;
+    findDuplicates: () => Promise<DuplicateGroup[]>;
+    updateTrackMetadata: (update: TrackMetadataUpdate) => Promise<void>;
+    backupDatabase: () => Promise<string | null>;
+    restoreDatabase: () => Promise<boolean>;
     purgeMissing: () => Promise<number>;
     scanAll: () => Promise<{ started: boolean }>;
     scanFolder: (folderId: number) => Promise<{ started: boolean }>;
@@ -65,6 +79,8 @@ export interface VibePlayAPI {
     addTrack: (playlistId: number, trackId: number) => Promise<void>;
     removeTrack: (playlistId: number, trackId: number) => Promise<void>;
     reorder: (playlistId: number, orderedTrackIds: number[]) => Promise<void>;
+    importM3u: () => Promise<Playlist | null>;
+    exportM3u: (playlistId: number) => Promise<string | null>;
   };
   playerState: {
     get: () => Promise<PlaybackState>;

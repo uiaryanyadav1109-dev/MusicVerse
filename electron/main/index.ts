@@ -1,9 +1,18 @@
 import { app, BrowserWindow, protocol, session } from 'electron';
 import { join } from 'path';
-import { closeDatabase, initDatabase } from './db/connection';
+import { closeDatabase, configurePortableMode, initDatabase } from './db/connection';
+import { stateRepo } from './db/repositories/stateRepo';
 import { registerIpcHandlers } from './ipc/registerHandlers';
 import { registerMediaProtocol } from './protocol';
 import { ScanManager } from './scanner/scanManager';
+import {
+  createSystemTray,
+  destroyTray,
+  getAppQuitting,
+  registerGlobalShortcuts,
+  setAppQuitting,
+  unregisterGlobalShortcuts
+} from './trayAndShortcuts';
 
 // Register custom media scheme before app ready so Chromium treats it as a secure streaming origin
 protocol.registerSchemesAsPrivileged([
@@ -75,6 +84,14 @@ function createMainWindow(): BrowserWindow {
     win.webContents.send('window:maximized-changed', false);
   });
 
+  win.on('close', (event) => {
+    const settings = stateRepo.getAllSettings();
+    if (!getAppQuitting() && settings.minimizeToTray === true) {
+      event.preventDefault();
+      win.hide();
+    }
+  });
+
   // Block all external navigations and new-window popups
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (event, url) => {
@@ -105,6 +122,8 @@ app.on('second-instance', () => {
 });
 
 app.whenReady().then(() => {
+  app.setAppUserModelId('com.vibeplay.desktop');
+  configurePortableMode();
   initDatabase();
   registerMediaProtocol();
   configureSecurityHeaders();
@@ -126,6 +145,11 @@ app.whenReady().then(() => {
   });
 
   mainWindow = createMainWindow();
+  createSystemTray(() => mainWindow);
+  const settings = stateRepo.getAllSettings();
+  if (settings.globalShortcutsEnabled !== false) {
+    registerGlobalShortcuts(() => mainWindow);
+  }
   scanManager.startWatching();
   // Incremental startup sync for remembered folders
   mainWindow.once('ready-to-show', () => {
@@ -133,7 +157,13 @@ app.whenReady().then(() => {
   });
 });
 
+app.on('before-quit', () => {
+  setAppQuitting(true);
+});
+
 app.on('will-quit', () => {
+  unregisterGlobalShortcuts();
+  destroyTray();
   scanManager?.shutdown();
   closeDatabase();
 });

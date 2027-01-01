@@ -1,5 +1,5 @@
 :root,
-[data-theme='obsidian'] {
+[data-theme='dark'] {
   --bg-base: #09090d;
   --bg-elevated: #0f1016;
   --bg-surface: #171822;
@@ -18,18 +18,28 @@
   --font-sans: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-[data-theme='midnight'] {
-  --bg-base: #0c0a14;
-  --bg-elevated: #131020;
-  --bg-surface: #1c1830;
-  --bg-hover: #262040;
-  --bg-card: #161226;
-  --border-subtle: rgba(196, 181, 253, 0.09);
-  --border-strong: rgba(196, 181, 253, 0.18);
-  --text-primary: #f5f3ff;
-  --text-secondary: #b6add8;
-  --text-muted: #7a709e;
-  --accent: #9333ea;
-  --accent-hover: #b779ff;
-  --accent-soft: rgba(147, 51, 234, 0.2);
+[data-theme='amoled'] {
+  --bg-base: #000000;
+  --bg-elevated: #050507;
+  --bg-surface: #0e0e13;
+  --bg-hover: #181822;
+  --bg-card: #08080b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3b8;
+  --text-muted: #66667a;
+}
+
+[data-theme='light'] {
+  --bg-base: #f4f5f9;
+  --bg-elevated: #ffffff;
+  --bg-surface: #eceef5;
+  --bg-hover: #e2e5f0;
+  --bg-card: #ffffff;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text-primary: #111827;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
 }

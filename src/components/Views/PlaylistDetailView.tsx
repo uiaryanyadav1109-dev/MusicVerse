@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Pencil, Play, Shuffle, Trash2 } from 'lucide-react';
+import { Check, Download, Pencil, Play, Shuffle, Trash2 } from 'lucide-react';
 import type { PlaylistDetail } from '@shared/types/music';
 import { TrackList } from '@/components/TrackList/TrackList';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -39,6 +39,7 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
   };
 
   const handleDelete = async () => {
+    if (!window.confirm(`Delete playlist "${playlist?.name ?? ''}"?`)) return;
     await window.vibeplay.playlists.delete(playlistId);
     await refreshPlaylists();
     setView('tracks');
@@ -121,6 +122,13 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
                 onClick={() => void playShuffled(playlist.tracks)}
               >
                 <Shuffle size={15} /> Shuffle
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => void window.vibeplay.playlists.exportM3u(playlistId)}
+              >
+                <Download size={14} /> Export M3U
               </button>
             </>
           )}

@@ -59,3 +59,19 @@ export const settingSetSchema = z.object({
   key: z.string().trim().min(1).max(100),
   value: z.unknown()
 });
+
+export const trackMetadataUpdateSchema = z.object({
+  trackId: positiveIntSchema,
+  title: z.string().trim().min(1).max(300),
+  artistName: z.string().trim().min(1).max(300),
+  albumTitle: z.string().trim().min(1).max(300),
+  albumArtist: z.string().max(300).nullable(),
+  genre: z.string().max(120).nullable(),
+  year: z.number().int().min(1000).max(2999).nullable(),
+  trackNumber: z.number().int().min(1).max(999).nullable()
+});
+
+export const notifyTrackSchema = z.object({
+  title: z.string().min(1).max(200),
+  body: z.string().max(300)
+});

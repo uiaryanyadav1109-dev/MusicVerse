@@ -14,13 +14,17 @@ function subscribe<T>(channel: string, callback: (payload: T) => void): () => vo
 
 const vibeplayApi: VibePlayAPI = {
   app: {
-    getInfo: () => ipcRenderer.invoke('app:get-info')
+    getInfo: () => ipcRenderer.invoke('app:get-info'),
+    notifyTrack: (title, body) => ipcRenderer.invoke('app:notify-track', { title, body }),
+    onGlobalCommand: (callback) => subscribe<'toggle-play' | 'next' | 'previous'>('app:global-command', callback)
   },
   window: {
     minimize: () => ipcRenderer.invoke('window:minimize'),
     toggleMaximize: () => ipcRenderer.invoke('window:toggle-maximize'),
     close: () => ipcRenderer.invoke('window:close'),
     isMaximized: () => ipcRenderer.invoke('window:is-maximized'),
+    setMiniMode: (enabled) => ipcRenderer.invoke('window:set-mini-mode', enabled),
+    setAlwaysOnTop: (enabled) => ipcRenderer.invoke('window:set-always-on-top', enabled),
     onMaximizedChange: (callback) => subscribe<boolean>('window:maximized-changed', callback)
   },
   folders: {
@@ -42,6 +46,11 @@ const vibeplayApi: VibePlayAPI = {
     toggleFavorite: (trackId) => ipcRenderer.invoke('library:toggle-favorite', trackId),
     recordPlay: (trackId) => ipcRenderer.invoke('library:record-play', trackId),
     getStats: () => ipcRenderer.invoke('library:get-stats'),
+    getListeningStats: () => ipcRenderer.invoke('library:get-listening-stats'),
+    findDuplicates: () => ipcRenderer.invoke('library:find-duplicates'),
+    updateTrackMetadata: (update) => ipcRenderer.invoke('library:update-track-metadata', update),
+    backupDatabase: () => ipcRenderer.invoke('library:backup-database'),
+    restoreDatabase: () => ipcRenderer.invoke('library:restore-database'),
     purgeMissing: () => ipcRenderer.invoke('library:purge-missing'),
     scanAll: () => ipcRenderer.invoke('library:scan-all'),
     scanFolder: (folderId) => ipcRenderer.invoke('library:scan-folder', folderId),
@@ -64,7 +73,9 @@ const vibeplayApi: VibePlayAPI = {
     addTrack: (playlistId, trackId) => ipcRenderer.invoke('playlists:add-track', { playlistId, trackId }),
     removeTrack: (playlistId, trackId) => ipcRenderer.invoke('playlists:remove-track', { playlistId, trackId }),
     reorder: (playlistId, orderedTrackIds) =>
-      ipcRenderer.invoke('playlists:reorder', { playlistId, orderedTrackIds })
+      ipcRenderer.invoke('playlists:reorder', { playlistId, orderedTrackIds }),
+    importM3u: () => ipcRenderer.invoke('playlists:import-m3u'),
+    exportM3u: (playlistId) => ipcRenderer.invoke('playlists:export-m3u', playlistId)
   },
   playerState: {
     get: () => ipcRenderer.invoke('player-state:get'),

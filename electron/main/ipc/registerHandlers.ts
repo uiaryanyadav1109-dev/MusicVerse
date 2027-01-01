@@ -1,14 +1,25 @@
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { existsSync } from 'fs';
-import { readFile } from 'fs/promises';
-import { dirname, extname, join, basename } from 'path';
+import { readFile, writeFile } from 'fs/promises';
+import { basename, dirname, extname, isAbsolute, join, resolve } from 'path';
 import { parseFile } from 'music-metadata';
 import type { AppInfo } from '@shared/types/ipc';
+import {
+  backupDatabaseToFile,
+  isPortableMode,
+  restoreDatabaseFromFile
+} from '../db/connection';
 import { foldersRepo } from '../db/repositories/foldersRepo';
 import { libraryRepo } from '../db/repositories/libraryRepo';
 import { playlistsRepo } from '../db/repositories/playlistsRepo';
 import { stateRepo } from '../db/repositories/stateRepo';
 import {
+  registerGlobalShortcuts,
+  showTrackNotification,
+  unregisterGlobalShortcuts
+} from '../trayAndShortcuts';
+import {
+  notifyTrackSchema,
   playbackStateSaveSchema,
   playlistCreateSchema,
   playlistRenameSchema,
@@ -18,6 +29,7 @@ import {
   searchQuerySchema,
   setFolderEnabledSchema,
   settingSetSchema,
+  trackMetadataUpdateSchema,
   trackQueryOptionsSchema
 } from './schemas';
 
@@ -50,13 +62,25 @@ export interface IpcDependencies {
   onFolderRemoved?: (folderId: number) => void;
 }
 
+let savedNormalBounds: Electron.Rectangle | null = null;
+
 export function registerIpcHandlers(deps: IpcDependencies): void {
   // App & Window
   handleSecure('app:get-info', (): AppInfo => ({
     name: app.getName(),
     version: app.getVersion(),
-    platform: process.platform
+    platform: process.platform,
+    isPortable: isPortableMode(),
+    userDataPath: app.getPath('userData')
   }));
+
+  handleSecure('app:notify-track', (_event, rawPayload: unknown) => {
+    const { title, body } = notifyTrackSchema.parse(rawPayload);
+    const win = deps.getMainWindow();
+    if (!win || win.isMinimized() || !win.isFocused()) {
+      showTrackNotification(title, body);
+    }
+  });
 
   handleSecure('window:minimize', () => {
     deps.getMainWindow()?.minimize();
@@ -79,6 +103,32 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 
   handleSecure('window:is-maximized', () => {
     return deps.getMainWindow()?.isMaximized() ?? false;
+  });
+
+  handleSecure('window:set-mini-mode', (_event, rawEnabled: unknown) => {
+    const enabled = Boolean(rawEnabled);
+    const win = deps.getMainWindow();
+    if (!win) return;
+
+    if (enabled) {
+      if (win.isMaximized()) win.unmaximize();
+      savedNormalBounds = win.getBounds();
+      win.setMinimumSize(340, 150);
+      win.setBounds({ width: 390, height: 170 });
+    } else {
+      win.setMinimumSize(960, 640);
+      if (savedNormalBounds) {
+        win.setBounds(savedNormalBounds);
+        savedNormalBounds = null;
+      } else {
+        win.setSize(1280, 820);
+      }
+      win.setAlwaysOnTop(false);
+    }
+  });
+
+  handleSecure('window:set-always-on-top', (_event, rawEnabled: unknown) => {
+    deps.getMainWindow()?.setAlwaysOnTop(Boolean(rawEnabled));
   });
 
   // Folders
@@ -191,6 +241,43 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
 
   handleSecure('library:get-stats', () => libraryRepo.getStats());
 
+  handleSecure('library:get-listening-stats', () => libraryRepo.getListeningStats());
+
+  handleSecure('library:find-duplicates', () => libraryRepo.findDuplicates());
+
+  handleSecure('library:update-track-metadata', (_event, rawPayload: unknown) => {
+    const payload = trackMetadataUpdateSchema.parse(rawPayload);
+    libraryRepo.updateTrackMetadata(payload);
+    deps.getMainWindow()?.webContents.send('library:updated');
+  });
+
+  handleSecure('library:backup-database', async () => {
+    const win = deps.getMainWindow();
+    const options: Electron.SaveDialogOptions = {
+      title: 'Backup VibePlay Library Database',
+      defaultPath: `vibeplay-backup-${new Date().toISOString().slice(0, 10)}.db`,
+      filters: [{ name: 'SQLite Database', extensions: ['db'] }]
+    };
+    const res = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+    if (res.canceled || !res.filePath) return null;
+    await backupDatabaseToFile(res.filePath);
+    return res.filePath;
+  });
+
+  handleSecure('library:restore-database', async () => {
+    const win = deps.getMainWindow();
+    const options: Electron.OpenDialogOptions = {
+      title: 'Restore VibePlay Library Database',
+      properties: ['openFile'],
+      filters: [{ name: 'SQLite Database', extensions: ['db'] }]
+    };
+    const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    if (res.canceled || res.filePaths.length === 0) return false;
+    restoreDatabaseFromFile(res.filePaths[0]);
+    deps.getMainWindow()?.webContents.send('library:updated');
+    return true;
+  });
+
   handleSecure('library:purge-missing', () => libraryRepo.purgeMissing());
 
   handleSecure('library:scan-all', async () => {
@@ -250,6 +337,58 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
     playlistsRepo.reorder(playlistId, orderedTrackIds);
   });
 
+  handleSecure('playlists:import-m3u', async () => {
+    const win = deps.getMainWindow();
+    const options: Electron.OpenDialogOptions = {
+      title: 'Import M3U Playlist',
+      properties: ['openFile'],
+      filters: [{ name: 'M3U Playlists', extensions: ['m3u', 'm3u8'] }]
+    };
+    const res = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+    if (res.canceled || res.filePaths.length === 0) return null;
+
+    const m3uPath = res.filePaths[0];
+    const m3uDir = dirname(m3uPath);
+    const content = await readFile(m3uPath, 'utf-8');
+    const paths = content
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith('#'))
+      .map((entry) => (isAbsolute(entry) ? entry : resolve(m3uDir, entry)));
+
+    const matchedIds = libraryRepo.findTrackIdsByPaths(paths);
+    const playlistName = basename(m3uPath, extname(m3uPath));
+    const playlist = playlistsRepo.create(playlistName);
+    if (matchedIds.length > 0) {
+      playlistsRepo.reorder(playlist.id, matchedIds);
+    }
+    return playlistsRepo.get(playlist.id);
+  });
+
+  handleSecure('playlists:export-m3u', async (_event, rawPlaylistId: unknown) => {
+    const playlistId = positiveIntSchema.parse(rawPlaylistId);
+    const playlist = playlistsRepo.get(playlistId);
+    if (!playlist) return null;
+
+    const win = deps.getMainWindow();
+    const options: Electron.SaveDialogOptions = {
+      title: 'Export Playlist as M3U',
+      defaultPath: `${playlist.name}.m3u8`,
+      filters: [{ name: 'M3U8 Playlist', extensions: ['m3u8', 'm3u'] }]
+    };
+    const res = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
+    if (res.canceled || !res.filePath) return null;
+
+    const rows = libraryRepo.getPlaylistTrackPaths(playlistId);
+    const lines = ['#EXTM3U'];
+    for (const r of rows) {
+      lines.push(`#EXTINF:${Math.round(r.durationSec)},${r.artist} - ${r.title}`);
+      lines.push(r.filePath);
+    }
+    await writeFile(res.filePath, lines.join('\n'), 'utf-8');
+    return res.filePath;
+  });
+
   // Player State & Settings
   handleSecure('player-state:get', () => stateRepo.getPlaybackState());
 
@@ -263,5 +402,12 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
   handleSecure('settings:set', (_event, rawPayload: unknown) => {
     const { key, value } = settingSetSchema.parse(rawPayload);
     stateRepo.setSetting(key, value);
+    if (key === 'globalShortcutsEnabled') {
+      if (value === false) {
+        unregisterGlobalShortcuts();
+      } else {
+        registerGlobalShortcuts(deps.getMainWindow);
+      }
+    }
   });
 }

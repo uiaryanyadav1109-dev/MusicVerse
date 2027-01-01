@@ -1,7 +1,22 @@
-import { FolderPlus, RefreshCw, Trash2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  CopyCheck,
+  DatabaseBackup,
+  FolderPlus,
+  HardDrive,
+  RefreshCw,
+  Trash2,
+  Upload,
+  X
+} from 'lucide-react';
+import type { AppInfo } from '@shared/types/ipc';
+import type { DuplicateGroup } from '@shared/types/music';
 import { useLibraryStore } from '@/store/libraryStore';
+import { type ThemeMode, useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
 import './Views.css';
+
+const ACCENT_SWATCHES = ['#8b5cf6', '#6366f1', '#10b981', '#f43f5e', '#f59e0b', '#06b6d4'];
 
 export function SettingsView() {
   const folders = useLibraryStore((s) => s.folders);
@@ -13,21 +28,152 @@ export function SettingsView() {
   const scanFolder = useLibraryStore((s) => s.scanFolder);
   const cancelScan = useLibraryStore((s) => s.cancelScan);
   const purgeMissing = useLibraryStore((s) => s.purgeMissing);
+  const loadLibrary = useLibraryStore((s) => s.loadLibrary);
+
+  const theme = useUiStore((s) => s.theme);
+  const setTheme = useUiStore((s) => s.setTheme);
+  const accentColor = useUiStore((s) => s.accentColor);
+  const setAccentColor = useUiStore((s) => s.setAccentColor);
+  const notificationsEnabled = useUiStore((s) => s.notificationsEnabled);
+  const setNotificationsEnabled = useUiStore((s) => s.setNotificationsEnabled);
+  const minimizeToTray = useUiStore((s) => s.minimizeToTray);
+  const setMinimizeToTray = useUiStore((s) => s.setMinimizeToTray);
+  const globalShortcutsEnabled = useUiStore((s) => s.globalShortcutsEnabled);
+  const setGlobalShortcutsEnabled = useUiStore((s) => s.setGlobalShortcutsEnabled);
+
+  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [duplicates, setDuplicates] = useState<DuplicateGroup[] | null>(null);
+  const [statusNote, setStatusNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    void window.vibeplay.app.getInfo().then(setAppInfo);
+  }, []);
 
   const isScanning = scanProgress.status === 'scanning';
+
+  const handleFindDuplicates = async () => {
+    const res = await window.vibeplay.library.findDuplicates();
+    setDuplicates(res);
+  };
+
+  const handleBackup = async () => {
+    const savedPath = await window.vibeplay.library.backupDatabase();
+    if (savedPath) {
+      setStatusNote(`Library backup saved to ${savedPath}`);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!window.confirm('Restoring a backup replaces your current library database. Continue?')) {
+      return;
+    }
+    try {
+      const ok = await window.vibeplay.library.restoreDatabase();
+      if (ok) {
+        await loadLibrary();
+        setStatusNote('Library database restored successfully.');
+      }
+    } catch (err) {
+      setStatusNote(err instanceof Error ? err.message : 'Failed to restore backup.');
+    }
+  };
 
   return (
     <div className="view-container">
       <div className="view-header">
         <div>
-          <h1 className="view-title">Folders & Settings</h1>
+          <h1 className="view-title">Settings & Library</h1>
           <p className="view-subtitle">
-            Manage your local offline music directories and SQLite library index
+            Appearance, desktop integration, local folders, duplicates, and offline backups
           </p>
         </div>
       </div>
 
       <div className="settings-scroll">
+        {statusNote && (
+          <div
+            style={{
+              padding: '10px 14px',
+              borderRadius: 8,
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--accent-hover)',
+              fontSize: 13
+            }}
+          >
+            {statusNote}
+          </div>
+        )}
+
+        <section className="settings-card">
+          <h2 className="settings-card-title">Appearance & Theme</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+            {(['dark', 'amoled', 'light'] as ThemeMode[]).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                className={theme === mode ? 'primary-btn' : 'secondary-btn'}
+                onClick={() => setTheme(mode)}
+              >
+                {mode === 'dark' ? 'Dark' : mode === 'amoled' ? 'AMOLED Black' : 'Light'}
+              </button>
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 4 }}>
+            <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Accent Color:</span>
+            {ACCENT_SWATCHES.map((hex) => (
+              <button
+                key={hex}
+                type="button"
+                aria-label={`Accent ${hex}`}
+                onClick={() => setAccentColor(hex)}
+                style={{
+                  width: 24,
+                  height: 24,
+                  borderRadius: '999px',
+                  backgroundColor: hex,
+                  border: accentColor === hex ? '2px solid var(--text-primary)' : '2px solid transparent'
+                }}
+              />
+            ))}
+            <input
+              type="color"
+              value={accentColor}
+              onChange={(e) => setAccentColor(e.target.value)}
+              title="Custom Accent Color"
+              style={{ width: 28, height: 28, border: 'none', background: 'none', cursor: 'pointer' }}
+            />
+          </div>
+        </section>
+
+        <section className="settings-card">
+          <h2 className="settings-card-title">Desktop & Shortcuts</h2>
+          <label className="fx-toggle-row">
+            <span>Global Media Keys & Shortcuts (Ctrl+Shift+Space / Left / Right)</span>
+            <input
+              type="checkbox"
+              checked={globalShortcutsEnabled}
+              onChange={(e) => setGlobalShortcutsEnabled(e.target.checked)}
+            />
+          </label>
+          <label className="fx-toggle-row">
+            <span>Desktop Notifications on Track Change (when minimized)</span>
+            <input
+              type="checkbox"
+              checked={notificationsEnabled}
+              onChange={(e) => setNotificationsEnabled(e.target.checked)}
+            />
+          </label>
+          <label className="fx-toggle-row">
+            <span>Minimize to System Tray on Close</span>
+            <input
+              type="checkbox"
+              checked={minimizeToTray}
+              onChange={(e) => setMinimizeToTray(e.target.checked)}
+            />
+          </label>
+        </section>
+
         <section className="settings-card">
           <div className="settings-card-header">
             <h2 className="settings-card-title">Music Folders</h2>
@@ -52,19 +198,6 @@ export function SettingsView() {
               </button>
             </div>
           </div>
-
-          {scanProgress.status === 'completed' && scanProgress.totalFiles > 0 && (
-            <div style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
-              Last scan: {scanProgress.addedCount} added, {scanProgress.updatedCount} updated,{' '}
-              {scanProgress.missingCount} missing.
-            </div>
-          )}
-          {scanProgress.status === 'cancelled' && (
-            <div style={{ fontSize: 12.5, color: '#fbbf24' }}>
-              Scan cancelled ({scanProgress.processedFiles} of {scanProgress.totalFiles} files
-              processed).
-            </div>
-          )}
 
           <div className="folder-list">
             {folders.length === 0 ? (
@@ -95,7 +228,11 @@ export function SettingsView() {
                     <button
                       type="button"
                       className="danger-btn"
-                      onClick={() => void removeFolder(folder.id)}
+                      onClick={() => {
+                        if (window.confirm(`Remove folder "${folder.path}" from VibePlay?`)) {
+                          void removeFolder(folder.id);
+                        }
+                      }}
                     >
                       <Trash2 size={14} /> Remove
                     </button>
@@ -106,16 +243,61 @@ export function SettingsView() {
           </div>
         </section>
 
-        {stats && (
-          <section className="settings-card">
-            <div className="settings-card-header">
-              <h2 className="settings-card-title">Library Statistics</h2>
-              {stats.missingTracks > 0 && (
-                <button type="button" className="danger-btn" onClick={() => void purgeMissing()}>
-                  Purge {stats.missingTracks} Missing Tracks
-                </button>
-              )}
+        <section className="settings-card">
+          <div className="settings-card-header">
+            <h2 className="settings-card-title">Duplicate Track Detection</h2>
+            <button type="button" className="secondary-btn" onClick={() => void handleFindDuplicates()}>
+              <CopyCheck size={14} /> Scan for Duplicates
+            </button>
+          </div>
+          {duplicates === null ? (
+            <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Detect tracks with matching Title and Artist across your library.
             </div>
+          ) : duplicates.length === 0 ? (
+            <div style={{ fontSize: 13, color: '#34d399' }}>No duplicate tracks detected.</div>
+          ) : (
+            <div className="folder-list">
+              {duplicates.map((grp) => (
+                <div key={grp.key} className="folder-row">
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>
+                      {grp.title} — {grp.artistName}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {grp.tracks.length} copies ({grp.tracks.map((t) => t.codec ?? 'Audio').join(', ')})
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="settings-card">
+          <div className="settings-card-header">
+            <h2 className="settings-card-title">Backup, Restore & Portable Mode</h2>
+            <div className="view-actions">
+              <button type="button" className="secondary-btn" onClick={() => void handleBackup()}>
+                <DatabaseBackup size={14} /> Backup Database
+              </button>
+              <button type="button" className="secondary-btn" onClick={() => void handleRestore()}>
+                <Upload size={14} /> Restore Backup
+              </button>
+            </div>
+          </div>
+
+          {appInfo && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text-secondary)' }}>
+              <HardDrive size={15} />
+              <span>
+                Mode: <strong>{appInfo.isPortable ? 'Portable Mode' : 'Standard Desktop'}</strong> • Data
+                directory: <code>{appInfo.userDataPath}</code>
+              </span>
+            </div>
+          )}
+
+          {stats && (
             <div className="stats-grid">
               <div className="stat-box">
                 <div className="stat-value">{stats.totalTracks}</div>
@@ -134,8 +316,16 @@ export function SettingsView() {
                 <div className="stat-label">Total Playtime</div>
               </div>
             </div>
-          </section>
-        )}
+          )}
+
+          {stats && stats.missingTracks > 0 && (
+            <div>
+              <button type="button" className="danger-btn" onClick={() => void purgeMissing()}>
+                Purge {stats.missingTracks} Missing Tracks
+              </button>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
