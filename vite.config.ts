@@ -14,10 +14,29 @@ export default defineConfig({
   },
   build: {
     outDir: resolve('dist'),
-    emptyOutDir: true
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'zustand'],
+          dexie: ['dexie'],
+          icons: ['lucide-react']
+        }
+      }
+    }
   },
   plugins: [
     react(),
+    {
+      name: 'inject-production-csp',
+      apply: 'build',
+      transformIndexHtml(html) {
+        return html.replace(
+          '<head>',
+          `<head>\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />`
+        );
+      }
+    },
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'offline.html'],

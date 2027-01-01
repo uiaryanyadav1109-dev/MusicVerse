@@ -507,25 +507,65 @@ export const libraryService = {
   },
 
   async importBackupJson(jsonText: string): Promise<void> {
+    if (jsonText.length > 5_000_000) {
+      throw new Error('Backup file is too large.');
+    }
     const parsed = JSON.parse(jsonText) as {
-      version?: number;
-      playlists?: Array<{ id?: number; name: string; description: string | null; artworkHash: string | null; createdAt: number; updatedAt: number }>;
-      playlistTracks?: Array<{ playlistId: number; trackId: number; position: number; addedAt: number }>;
-      settings?: Array<{ key: string; value: unknown }>;
+      version?: unknown;
+      playlists?: unknown;
+      playlistTracks?: unknown;
+      settings?: unknown;
     };
     if (parsed.version !== 1) throw new Error('Unsupported MusicVault backup format.');
+
+    const ALLOWED_SETTINGS = new Set([
+      'theme',
+      'accentColor',
+      'crossfadeSec',
+      'gaplessEnabled',
+      'playbackSpeed',
+      'stereoBalance',
+      'normalizationEnabled'
+    ]);
+
+    const validPlaylists = Array.isArray(parsed.playlists)
+      ? parsed.playlists.filter(
+          (p): p is { id?: number; name: string; description: string | null; artworkHash: string | null; createdAt: number; updatedAt: number } =>
+            typeof p === 'object' &&
+            p !== null &&
+            typeof (p as { name?: unknown }).name === 'string' &&
+            (p as { name: string }).name.trim().length > 0 &&
+            (p as { name: string }).name.length <= 200
+        )
+      : [];
+
+    const validLinks = Array.isArray(parsed.playlistTracks)
+      ? parsed.playlistTracks.filter(
+          (l): l is { playlistId: number; trackId: number; position: number; addedAt: number } =>
+            typeof l === 'object' &&
+            l !== null &&
+            Number.isInteger((l as { playlistId?: unknown }).playlistId) &&
+            Number.isInteger((l as { trackId?: unknown }).trackId) &&
+            Number.isInteger((l as { position?: unknown }).position)
+        )
+      : [];
+
+    const validSettings = Array.isArray(parsed.settings)
+      ? parsed.settings.filter(
+          (s): s is { key: string; value: unknown } =>
+            typeof s === 'object' &&
+            s !== null &&
+            typeof (s as { key?: unknown }).key === 'string' &&
+            ALLOWED_SETTINGS.has((s as { key: string }).key)
+        )
+      : [];
+
     await db.transaction('rw', db.playlists, db.playlistTracks, db.settings, async () => {
-      if (parsed.playlists) {
-        await db.playlists.clear();
-        await db.playlists.bulkAdd(parsed.playlists);
-      }
-      if (parsed.playlistTracks) {
-        await db.playlistTracks.clear();
-        await db.playlistTracks.bulkAdd(parsed.playlistTracks);
-      }
-      if (parsed.settings) {
-        await db.settings.bulkPut(parsed.settings);
-      }
+      await db.playlists.clear();
+      if (validPlaylists.length > 0) await db.playlists.bulkAdd(validPlaylists);
+      await db.playlistTracks.clear();
+      if (validLinks.length > 0) await db.playlistTracks.bulkAdd(validLinks);
+      if (validSettings.length > 0) await db.settings.bulkPut(validSettings);
     });
   }
 };

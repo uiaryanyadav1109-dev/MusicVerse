@@ -54,6 +54,7 @@ interface UiState {
   isEqOpen: boolean;
   isVisualizerOpen: boolean;
   isMobileNavOpen: boolean;
+  isMiniPlayer: boolean;
   theme: ThemeMode;
   accentColor: string;
 
@@ -71,6 +72,7 @@ interface UiState {
   toggleVisualizer: () => void;
   toggleMobileNav: () => void;
   closeMobileNav: () => void;
+  toggleMiniPlayer: () => void;
   toggleTheme: () => void;
   setTheme: (theme: ThemeMode, persist?: boolean) => void;
   setAccentColor: (hex: string, persist?: boolean) => void;
@@ -114,6 +116,7 @@ export const useUiStore = create<UiState>((set) => ({
   isEqOpen: false,
   isVisualizerOpen: false,
   isMobileNavOpen: false,
+  isMiniPlayer: false,
   theme: 'dark',
   accentColor: '#8b5cf6',
 
@@ -160,6 +163,7 @@ export const useUiStore = create<UiState>((set) => ({
   toggleVisualizer: () => set((s) => ({ isVisualizerOpen: !s.isVisualizerOpen })),
   toggleMobileNav: () => set((s) => ({ isMobileNavOpen: !s.isMobileNavOpen })),
   closeMobileNav: () => set({ isMobileNavOpen: false }),
+  toggleMiniPlayer: () => set((s) => ({ isMiniPlayer: !s.isMiniPlayer })),
 
   toggleTheme: () =>
     set((s) => {

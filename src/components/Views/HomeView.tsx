@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { FolderPlus, Heart, Mic2, Music, Play, Settings, Shuffle } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { useLibraryStore } from '@/store/libraryStore';
@@ -19,6 +19,20 @@ export function HomeView() {
   const albums = useLibraryStore((s) => s.albums);
   const artists = useLibraryStore((s) => s.artists);
   const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
+  const folderFallbackRef = useRef<HTMLInputElement>(null);
+
+  const handleImport = async () => {
+    if (window.showDirectoryPicker) {
+      try {
+        await addFolderViaDialog();
+      } catch {
+        // User cancelled
+      }
+    } else {
+      folderFallbackRef.current?.click();
+    }
+  };
 
   const playTrack = usePlayerStore((s) => s.playTrack);
   const setView = useUiStore((s) => s.setView);
@@ -66,13 +80,27 @@ export function HomeView() {
             OGG, or M4A files to build your library.
           </p>
           <div className="home-empty-actions">
-            <button type="button" className="primary-btn" onClick={() => void addFolderViaDialog()}>
+            <button type="button" className="primary-btn" onClick={() => void handleImport()}>
               <FolderPlus size={16} /> Import Music Folder
             </button>
             <button type="button" className="secondary-btn" onClick={() => setView('settings')}>
               <Settings size={15} /> Open Settings
             </button>
           </div>
+          <input
+            ref={folderFallbackRef}
+            type="file"
+            style={{ display: 'none' }}
+            multiple
+            // @ts-expect-error webkitdirectory is supported in Chromium/Edge
+            webkitdirectory=""
+            onChange={(e) => {
+              if (e.target.files && e.target.files.length > 0) {
+                void importFilesFallback(e.target.files);
+                e.target.value = '';
+              }
+            }}
+          />
         </div>
       </div>
     );

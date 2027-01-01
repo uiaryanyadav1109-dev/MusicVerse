@@ -4,6 +4,7 @@ import {
   FileText,
   Heart,
   ListMusic,
+  Minimize2,
   Pause,
   Play,
   Repeat,
@@ -57,6 +58,7 @@ export function PlayerBar() {
   const toggleLyrics = useUiStore((s) => s.toggleLyrics);
   const toggleEq = useUiStore((s) => s.toggleEq);
   const toggleVisualizer = useUiStore((s) => s.toggleVisualizer);
+  const toggleMiniPlayer = useUiStore((s) => s.toggleMiniPlayer);
   const setView = useUiStore((s) => s.setView);
 
   const liveTrack = currentTrack
@@ -211,6 +213,15 @@ export function PlayerBar() {
             onClick={toggleQueue}
           >
             <ListMusic size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="player-icon-btn"
+            title="Mini Player (Ctrl+M)"
+            onClick={toggleMiniPlayer}
+          >
+            <Minimize2 size={15} />
           </button>
 
           <div className="player-volume">

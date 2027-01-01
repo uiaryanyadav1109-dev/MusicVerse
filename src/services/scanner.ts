@@ -327,7 +327,19 @@ export async function scanDirectoryFolders(
           await db.tracks.add(trackData);
           addedCount += 1;
         }
-      } catch {
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'QuotaExceededError') {
+          onProgress({
+            status: 'error',
+            totalFiles,
+            processedFiles,
+            addedCount,
+            updatedCount,
+            missingCount,
+            error: 'Browser storage quota exceeded. Free up space or use folder-handle import.'
+          });
+          return;
+        }
         // Skip corrupted or unreadable file safely
       }
 

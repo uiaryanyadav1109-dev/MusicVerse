@@ -1,0 +1,112 @@
+.pwa-mini-player {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.6);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pwa-mini-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pwa-mini-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-hover);
+}
+
+.pwa-mini-expand {
+  color: var(--text-secondary);
+  padding: 3px;
+  border-radius: 5px;
+  display: flex;
+}
+
+.pwa-mini-expand:hover {
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.pwa-mini-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pwa-mini-meta {
+  flex: 1;
+  min-width: 0;
+}
+
+.pwa-mini-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-mini-artist {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pwa-mini-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pwa-mini-btn {
+  color: var(--text-secondary);
+  display: flex;
+  padding: 4px;
+}
+
+.pwa-mini-btn:hover {
+  color: var(--text-primary);
+}
+
+.pwa-mini-play {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pwa-mini-seek {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pwa-mini-seek input {
+  flex: 1;
+  accent-color: var(--accent);
+  height: 3px;
+  cursor: pointer;
+}

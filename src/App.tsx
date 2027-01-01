@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { FolderPlus, Play } from 'lucide-react';
+import { PwaMiniPlayer } from '@/components/MiniPlayer/PwaMiniPlayer';
 import { MobileBottomNav } from '@/components/MobileNav/MobileBottomNav';
 import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
 import { PlayerBar } from '@/components/PlayerBar/PlayerBar';
@@ -34,6 +35,8 @@ export function App() {
   const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
   const selectedGenre = useUiStore((s) => s.selectedGenre);
   const rightPanel = useUiStore((s) => s.rightPanel);
+  const isMiniPlayer = useUiStore((s) => s.isMiniPlayer);
+  const toggleMiniPlayer = useUiStore((s) => s.toggleMiniPlayer);
   const setTheme = useUiStore((s) => s.setTheme);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
 
@@ -89,6 +92,11 @@ export function App() {
       ) {
         return;
       }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleMiniPlayer();
+        return;
+      }
       if (e.code === 'Space') {
         e.preventDefault();
         void togglePlay();
@@ -106,7 +114,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [positionSec, seek, setVolume, togglePlay, volume]);
+  }, [positionSec, seek, setVolume, toggleMiniPlayer, togglePlay, volume]);
 
   const favoriteTracks = useMemo(() => tracks.filter((t) => t.isFavorite), [tracks]);
   const recentTracks = useMemo(
@@ -245,6 +253,7 @@ export function App() {
       </div>
       <PlayerBar />
       <MobileBottomNav />
+      {isMiniPlayer && <PwaMiniPlayer />}
     </div>
   );
 }
