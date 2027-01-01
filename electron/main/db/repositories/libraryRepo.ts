@@ -1,4 +1,4 @@
-import type { Album, Artist, LibraryStats, Track, TrackQueryOptions } from '@shared/types/music';
+import type { Album, Artist, Genre, LibraryStats, Track, TrackQueryOptions } from '@shared/types/music';
 import { getDb } from '../connection';
 
 interface TrackRow {
@@ -277,6 +277,29 @@ export const libraryRepo = {
 
     const tracks = this.getTracks({ artistId });
     return { artist, albums, tracks };
+  },
+
+  getGenres(): Genre[] {
+    const sql = `
+      SELECT
+        COALESCE(NULLIF(TRIM(genre), ''), 'Unknown Genre') AS name,
+        COUNT(id) AS trackCount,
+        COALESCE(SUM(duration_sec), 0) AS totalDurationSec
+      FROM tracks
+      WHERE is_missing = 0
+      GROUP BY name
+      ORDER BY trackCount DESC, name COLLATE NOCASE ASC
+    `;
+    return getDb().prepare(sql).all() as Genre[];
+  },
+
+  getGenreDetail(genre: string): { genre: string; tracks: Track[] } {
+    const isUnknown = genre === 'Unknown Genre';
+    const sql = isUnknown
+      ? `${BASE_TRACK_SELECT} WHERE t.is_missing = 0 AND (t.genre IS NULL OR TRIM(t.genre) = '') ORDER BY t.title COLLATE NOCASE ASC`
+      : `${BASE_TRACK_SELECT} WHERE t.is_missing = 0 AND TRIM(t.genre) = ? ORDER BY t.title COLLATE NOCASE ASC`;
+    const rows = (isUnknown ? getDb().prepare(sql).all() : getDb().prepare(sql).all(genre)) as TrackRow[];
+    return { genre, tracks: rows.map(mapTrack) };
   },
 
   toggleFavorite(trackId: number): boolean {

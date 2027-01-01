@@ -52,6 +52,18 @@ export interface Artist {
   trackCount: number;
 }
 
+export interface Genre {
+  name: string;
+  trackCount: number;
+  totalDurationSec: number;
+}
+
+export interface LyricsData {
+  trackId: number;
+  text: string | null;
+  source: 'sidecar-lrc' | 'embedded' | 'none';
+}
+
 export interface Playlist {
   id: number;
   name: string;

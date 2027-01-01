@@ -1,5 +1,6 @@
 import {
   Activity,
+  FileText,
   Heart,
   ListMusic,
   Pause,
@@ -43,10 +44,11 @@ export function PlayerBar() {
   const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
   const tracks = useLibraryStore((s) => s.tracks);
 
-  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const rightPanel = useUiStore((s) => s.rightPanel);
   const isEqOpen = useUiStore((s) => s.isEqOpen);
   const isVisualizerOpen = useUiStore((s) => s.isVisualizerOpen);
   const toggleQueue = useUiStore((s) => s.toggleQueue);
+  const toggleLyrics = useUiStore((s) => s.toggleLyrics);
   const toggleEq = useUiStore((s) => s.toggleEq);
   const toggleVisualizer = useUiStore((s) => s.toggleVisualizer);
 
@@ -165,7 +167,16 @@ export function PlayerBar() {
 
           <button
             type="button"
-            className={`player-icon-btn ${isQueueOpen ? 'active' : ''}`}
+            className={`player-icon-btn ${rightPanel === 'lyrics' ? 'active' : ''}`}
+            title="Lyrics"
+            onClick={toggleLyrics}
+          >
+            <FileText size={16} />
+          </button>
+
+          <button
+            type="button"
+            className={`player-icon-btn ${rightPanel === 'queue' ? 'active' : ''}`}
             title="Up Next Queue"
             onClick={toggleQueue}
           >

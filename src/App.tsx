@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { FolderPlus, Play } from 'lucide-react';
+import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
 import { PlayerBar } from '@/components/PlayerBar/PlayerBar';
 import { QueueDrawer } from '@/components/QueueDrawer/QueueDrawer';
 import { Sidebar } from '@/components/Sidebar/Sidebar';
@@ -9,11 +10,14 @@ import { AlbumDetailView } from '@/components/Views/AlbumDetailView';
 import { AlbumsView } from '@/components/Views/AlbumsView';
 import { ArtistDetailView } from '@/components/Views/ArtistDetailView';
 import { ArtistsView } from '@/components/Views/ArtistsView';
+import { GenreDetailView } from '@/components/Views/GenreDetailView';
+import { GenresView } from '@/components/Views/GenresView';
+import { HomeView } from '@/components/Views/HomeView';
 import { PlaylistDetailView } from '@/components/Views/PlaylistDetailView';
 import { SettingsView } from '@/components/Views/SettingsView';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
-import { useUiStore } from '@/store/uiStore';
+import { type ThemeMode, useUiStore } from '@/store/uiStore';
 import '@/components/Views/Views.css';
 
 export function App() {
@@ -21,7 +25,9 @@ export function App() {
   const selectedAlbumId = useUiStore((s) => s.selectedAlbumId);
   const selectedArtistId = useUiStore((s) => s.selectedArtistId);
   const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
-  const isQueueOpen = useUiStore((s) => s.isQueueOpen);
+  const selectedGenre = useUiStore((s) => s.selectedGenre);
+  const rightPanel = useUiStore((s) => s.rightPanel);
+  const setTheme = useUiStore((s) => s.setTheme);
 
   const tracks = useLibraryStore((s) => s.tracks);
   const searchQuery = useLibraryStore((s) => s.searchQuery);
@@ -39,6 +45,12 @@ export function App() {
 
   useEffect(() => {
     let mounted = true;
+    void window.vibeplay.settings.getAll().then((settings) => {
+      if (mounted && (settings.theme === 'obsidian' || settings.theme === 'midnight')) {
+        setTheme(settings.theme as ThemeMode);
+      }
+    });
+
     void loadLibrary().then((loadedTracks) => {
       if (mounted) {
         void hydratePlayer(loadedTracks);
@@ -57,12 +69,15 @@ export function App() {
       unsubProgress();
       unsubUpdated();
     };
-  }, [hydratePlayer, loadLibrary, setScanProgress]);
+  }, [hydratePlayer, loadLibrary, setScanProgress, setTheme]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+      ) {
         return;
       }
       if (e.code === 'Space') {
@@ -104,6 +119,7 @@ export function App() {
       );
     }
 
+    if (activeView === 'home') return <HomeView />;
     if (activeView === 'albums') return <AlbumsView />;
     if (activeView === 'album-detail' && selectedAlbumId !== null) {
       return <AlbumDetailView albumId={selectedAlbumId} />;
@@ -111,6 +127,10 @@ export function App() {
     if (activeView === 'artists') return <ArtistsView />;
     if (activeView === 'artist-detail' && selectedArtistId !== null) {
       return <ArtistDetailView artistId={selectedArtistId} />;
+    }
+    if (activeView === 'genres') return <GenresView />;
+    if (activeView === 'genre-detail' && selectedGenre !== null) {
+      return <GenreDetailView genreName={selectedGenre} />;
     }
     if (activeView === 'playlist' && selectedPlaylistId !== null) {
       return <PlaylistDetailView playlistId={selectedPlaylistId} />;
@@ -137,7 +157,7 @@ export function App() {
           </div>
           <TrackList
             tracks={favoriteTracks}
-            emptyMessage="No favorites yet. Click the heart icon on any track."
+            emptyMessage="No favorites yet. Click the heart icon on any song."
           />
         </div>
       );
@@ -157,13 +177,12 @@ export function App() {
       );
     }
 
-    // Default: All Tracks
     return (
       <div className="view-container">
         <div className="view-header">
           <div>
-            <h1 className="view-title">All Tracks</h1>
-            <p className="view-subtitle">{tracks.length} tracks in your offline library</p>
+            <h1 className="view-title">Songs</h1>
+            <p className="view-subtitle">{tracks.length} songs in your offline library</p>
           </div>
           <div className="view-actions">
             {folders.length === 0 && (
@@ -198,7 +217,8 @@ export function App() {
         <main style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0 }}>
           {renderMainContent()}
         </main>
-        {isQueueOpen && <QueueDrawer />}
+        {rightPanel === 'queue' && <QueueDrawer />}
+        {rightPanel === 'lyrics' && <LyricsPanel />}
       </div>
       <PlayerBar />
     </div>

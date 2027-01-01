@@ -1,7 +1,9 @@
 import type {
   Album,
   Artist,
+  Genre,
   LibraryStats,
+  LyricsData,
   MusicFolder,
   PlaybackState,
   Playlist,
@@ -40,6 +42,9 @@ export interface VibePlayAPI {
     getAlbumDetail: (albumId: number) => Promise<{ album: Album; tracks: Track[] } | null>;
     getArtists: () => Promise<Artist[]>;
     getArtistDetail: (artistId: number) => Promise<{ artist: Artist; albums: Album[]; tracks: Track[] } | null>;
+    getGenres: () => Promise<Genre[]>;
+    getGenreDetail: (genre: string) => Promise<{ genre: string; tracks: Track[] }>;
+    getLyrics: (trackId: number) => Promise<LyricsData>;
     search: (query: string) => Promise<Track[]>;
     toggleFavorite: (trackId: number) => Promise<boolean>;
     recordPlay: (trackId: number) => Promise<void>;

@@ -34,6 +34,7 @@ interface PlayerState {
   setEqBand: (index: number, gainDb: number) => void;
   addToQueue: (track: Track) => void;
   removeFromQueue: (index: number) => void;
+  reorderQueue: (fromIndex: number, toIndex: number) => void;
   clearError: () => void;
 }
 
@@ -334,6 +335,35 @@ export const usePlayerStore = create<PlayerState>((set, get) => {
       let nextIdx = state.queueIndex;
       if (index < nextIdx) nextIdx -= 1;
       if (index === nextIdx && nextIdx >= nextQueue.length) nextIdx = nextQueue.length - 1;
+      set({ queue: nextQueue, queueIndex: nextIdx });
+      persistState(get());
+    },
+
+    reorderQueue: (fromIndex, toIndex) => {
+      const state = get();
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= state.queue.length ||
+        toIndex >= state.queue.length
+      ) {
+        return;
+      }
+
+      const nextQueue = [...state.queue];
+      const [moved] = nextQueue.splice(fromIndex, 1);
+      nextQueue.splice(toIndex, 0, moved);
+
+      let nextIdx = state.queueIndex;
+      if (state.queueIndex === fromIndex) {
+        nextIdx = toIndex;
+      } else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) {
+        nextIdx -= 1;
+      } else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) {
+        nextIdx += 1;
+      }
+
       set({ queue: nextQueue, queueIndex: nextIdx });
       persistState(get());
     },

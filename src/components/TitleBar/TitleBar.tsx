@@ -1,14 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
-import { Disc3, Loader2, Minus, Square, Copy, Search, X } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Loader2,
+  Minus,
+  Palette,
+  Search,
+  Settings,
+  Square,
+  X
+} from 'lucide-react';
 import { useLibraryStore } from '@/store/libraryStore';
+import { useUiStore } from '@/store/uiStore';
 import './TitleBar.css';
 
 export function TitleBar() {
   const [isMaximized, setIsMaximized] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
+
+  const historyIndex = useUiStore((s) => s.historyIndex);
+  const historyLength = useUiStore((s) => s.history.length);
+  const goBack = useUiStore((s) => s.goBack);
+  const goForward = useUiStore((s) => s.goForward);
+  const setView = useUiStore((s) => s.setView);
+  const toggleTheme = useUiStore((s) => s.toggleTheme);
+  const theme = useUiStore((s) => s.theme);
+
+  const canGoBack = historyIndex > 0;
+  const canGoForward = historyIndex < historyLength - 1;
 
   useEffect(() => {
     void window.vibeplay.window.isMaximized().then(setIsMaximized);
@@ -31,9 +55,27 @@ export function TitleBar() {
 
   return (
     <header className="titlebar">
-      <div className="titlebar-brand">
-        <Disc3 size={18} className="titlebar-icon" />
-        <span className="titlebar-title">VibePlay</span>
+      <div className="titlebar-nav">
+        <button
+          type="button"
+          className="nav-circle-btn"
+          disabled={!canGoBack}
+          onClick={goBack}
+          title="Back"
+          aria-label="Back"
+        >
+          <ChevronLeft size={16} />
+        </button>
+        <button
+          type="button"
+          className="nav-circle-btn"
+          disabled={!canGoForward}
+          onClick={goForward}
+          title="Forward"
+          aria-label="Forward"
+        >
+          <ChevronRight size={16} />
+        </button>
       </div>
 
       <div className="titlebar-center">
@@ -44,7 +86,7 @@ export function TitleBar() {
             type="text"
             value={searchQuery}
             onChange={(e) => void setSearchQuery(e.target.value)}
-            placeholder="Search tracks, artists, albums... (Ctrl+K)"
+            placeholder="Search songs, artists, albums, genres... (Ctrl+K)"
             className="titlebar-search-input"
           />
           {searchQuery && (
@@ -70,31 +112,55 @@ export function TitleBar() {
         )}
       </div>
 
-      <div className="titlebar-controls">
-        <button
-          type="button"
-          className="titlebar-btn"
-          aria-label="Minimize"
-          onClick={() => void window.vibeplay.window.minimize()}
-        >
-          <Minus size={15} />
-        </button>
-        <button
-          type="button"
-          className="titlebar-btn"
-          aria-label={isMaximized ? 'Restore' : 'Maximize'}
-          onClick={() => void window.vibeplay.window.toggleMaximize()}
-        >
-          {isMaximized ? <Copy size={13} /> : <Square size={13} />}
-        </button>
-        <button
-          type="button"
-          className="titlebar-btn titlebar-btn--close"
-          aria-label="Close"
-          onClick={() => void window.vibeplay.window.close()}
-        >
-          <X size={15} />
-        </button>
+      <div className="titlebar-right">
+        <div className="titlebar-shortcuts">
+          <button
+            type="button"
+            className="shortcut-btn"
+            title={`Switch Theme (Current: ${theme})`}
+            onClick={toggleTheme}
+          >
+            <Palette size={15} />
+          </button>
+          <button
+            type="button"
+            className="shortcut-btn"
+            title="Settings & Folders"
+            onClick={() => {
+              void setSearchQuery('');
+              setView('settings');
+            }}
+          >
+            <Settings size={15} />
+          </button>
+        </div>
+
+        <div className="titlebar-controls">
+          <button
+            type="button"
+            className="titlebar-btn"
+            aria-label="Minimize"
+            onClick={() => void window.vibeplay.window.minimize()}
+          >
+            <Minus size={15} />
+          </button>
+          <button
+            type="button"
+            className="titlebar-btn"
+            aria-label={isMaximized ? 'Restore' : 'Maximize'}
+            onClick={() => void window.vibeplay.window.toggleMaximize()}
+          >
+            {isMaximized ? <Copy size={13} /> : <Square size={13} />}
+          </button>
+          <button
+            type="button"
+            className="titlebar-btn titlebar-btn--close"
+            aria-label="Close"
+            onClick={() => void window.vibeplay.window.close()}
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
     </header>
   );

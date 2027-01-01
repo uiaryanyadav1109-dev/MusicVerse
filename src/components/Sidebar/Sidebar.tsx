@@ -2,12 +2,15 @@ import { useState } from 'react';
 import {
   Clock,
   Disc,
+  Disc3,
   Heart,
+  Home,
   ListMusic,
   Mic2,
   Music,
   Plus,
-  Settings
+  Settings,
+  Tag
 } from 'lucide-react';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useUiStore } from '@/store/uiStore';
@@ -44,15 +47,36 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
+      <div className="sidebar-logo">
+        <div className="sidebar-logo-badge">
+          <Disc3 size={20} />
+        </div>
+        <div className="sidebar-logo-text">
+          <span className="sidebar-brand-name">VibePlay</span>
+          <span className="sidebar-brand-tag">Offline Audio</span>
+        </div>
+      </div>
+
       <div className="sidebar-section">
-        <div className="sidebar-heading">Library</div>
+        <button
+          type="button"
+          className={`sidebar-item ${activeView === 'home' ? 'active' : ''}`}
+          onClick={() => navigate('home')}
+        >
+          <Home size={16} />
+          <span>Home</span>
+        </button>
+      </div>
+
+      <div className="sidebar-section">
+        <div className="sidebar-heading">Music Library</div>
         <button
           type="button"
           className={`sidebar-item ${activeView === 'tracks' ? 'active' : ''}`}
           onClick={() => navigate('tracks')}
         >
           <Music size={16} />
-          <span>All Tracks</span>
+          <span>Songs</span>
         </button>
         <button
           type="button"
@@ -69,6 +93,14 @@ export function Sidebar() {
         >
           <Mic2 size={16} />
           <span>Artists</span>
+        </button>
+        <button
+          type="button"
+          className={`sidebar-item ${activeView === 'genres' || activeView === 'genre-detail' ? 'active' : ''}`}
+          onClick={() => navigate('genres')}
+        >
+          <Tag size={16} />
+          <span>Genres</span>
         </button>
         <button
           type="button"
@@ -149,7 +181,7 @@ export function Sidebar() {
           onClick={() => navigate('settings')}
         >
           <Settings size={16} />
-          <span>Folders & Settings</span>
+          <span>Settings</span>
         </button>
       </div>
     </aside>

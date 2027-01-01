@@ -1,4 +1,8 @@
 import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent } from 'electron';
+import { existsSync } from 'fs';
+import { readFile } from 'fs/promises';
+import { dirname, extname, join, basename } from 'path';
+import { parseFile } from 'music-metadata';
 import type { AppInfo } from '@shared/types/ipc';
 import { foldersRepo } from '../db/repositories/foldersRepo';
 import { libraryRepo } from '../db/repositories/libraryRepo';
@@ -121,6 +125,49 @@ export function registerIpcHandlers(deps: IpcDependencies): void {
   handleSecure('library:get-artist-detail', (_event, rawArtistId: unknown) => {
     const artistId = positiveIntSchema.parse(rawArtistId);
     return libraryRepo.getArtistDetail(artistId);
+  });
+
+  handleSecure('library:get-genres', () => libraryRepo.getGenres());
+
+  handleSecure('library:get-genre-detail', (_event, rawGenre: unknown) => {
+    const genre = searchQuerySchema.parse(rawGenre);
+    return libraryRepo.getGenreDetail(genre);
+  });
+
+  handleSecure('library:get-lyrics', async (_event, rawTrackId: unknown) => {
+    const trackId = positiveIntSchema.parse(rawTrackId);
+    const trackFile = libraryRepo.getTrackFileForStreaming(trackId);
+    if (!trackFile) {
+      return { trackId, text: null, source: 'none' as const };
+    }
+
+    // 1. Check for sidecar .lrc file next to the audio file
+    const stem = basename(trackFile.filePath, extname(trackFile.filePath));
+    const lrcPath = join(dirname(trackFile.filePath), `${stem}.lrc`);
+    if (existsSync(lrcPath)) {
+      try {
+        const lrcText = await readFile(lrcPath, 'utf-8');
+        if (lrcText.trim().length > 0) {
+          return { trackId, text: lrcText, source: 'sidecar-lrc' as const };
+        }
+      } catch {
+        // Fall through to embedded tag check
+      }
+    }
+
+    // 2. Check embedded lyrics tag via music-metadata
+    try {
+      const meta = await parseFile(trackFile.filePath, { skipCovers: true });
+      const rawLyrics = meta.common.lyrics?.[0];
+      const text = typeof rawLyrics === 'string' ? rawLyrics : rawLyrics?.text;
+      if (text && text.trim().length > 0) {
+        return { trackId, text, source: 'embedded' as const };
+      }
+    } catch {
+      // Ignore parse errors
+    }
+
+    return { trackId, text: null, source: 'none' as const };
   });
 
   handleSecure('library:search', (_event, rawQuery: unknown) => {

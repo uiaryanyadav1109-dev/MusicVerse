@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type {
   Album,
   Artist,
+  Genre,
   LibraryStats,
   MusicFolder,
   Playlist,
@@ -13,6 +14,7 @@ interface LibraryState {
   tracks: Track[];
   albums: Album[];
   artists: Artist[];
+  genres: Genre[];
   playlists: Playlist[];
   folders: MusicFolder[];
   stats: LibraryStats | null;
@@ -37,6 +39,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   tracks: [],
   albums: [],
   artists: [],
+  genres: [],
   playlists: [],
   folders: [],
   stats: null,
@@ -54,15 +57,16 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   loadLibrary: async () => {
     set({ isLoading: true });
-    const [tracks, albums, artists, playlists, folders, stats] = await Promise.all([
+    const [tracks, albums, artists, genres, playlists, folders, stats] = await Promise.all([
       window.vibeplay.library.getTracks(),
       window.vibeplay.library.getAlbums(),
       window.vibeplay.library.getArtists(),
+      window.vibeplay.library.getGenres(),
       window.vibeplay.playlists.list(),
       window.vibeplay.folders.list(),
       window.vibeplay.library.getStats()
     ]);
-    set({ tracks, albums, artists, playlists, folders, stats, isLoading: false });
+    set({ tracks, albums, artists, genres, playlists, folders, stats, isLoading: false });
     return tracks;
   },
 
