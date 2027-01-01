@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Save, X } from 'lucide-react';
 import type { Track } from '@shared/types/music';
+import { libraryService } from '@/services/libraryService';
 import './SongInfoModal.css';
 
 interface MetadataModalProps {
@@ -24,7 +25,7 @@ export function MetadataModal({ track, onClose, onSaved }: MetadataModalProps) {
     if (!title.trim()) return;
     setSaving(true);
     try {
-      await window.vibeplay.library.updateTrackMetadata({
+      await libraryService.updateTrackMetadata({
         trackId: track.id,
         title: title.trim(),
         artistName: artistName.trim() || 'Unknown Artist',

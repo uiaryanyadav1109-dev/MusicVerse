@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import type { Track } from '@shared/types/music';
 import { Artwork } from '@/components/Artwork/Artwork';
+import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { formatDuration } from '@/utils/format';
@@ -128,7 +129,7 @@ export function TrackList({
   };
 
   const handleAddToPlaylist = async (playlistId: number, trackId: number) => {
-    await window.vibeplay.playlists.addTrack(playlistId, trackId);
+    await libraryService.addTrackToPlaylist(playlistId, trackId);
     await refreshPlaylists();
     setPlaylistMenuTrackId(null);
     setContextMenu(null);

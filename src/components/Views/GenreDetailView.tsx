@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Play } from 'lucide-react';
 import type { Track } from '@shared/types/music';
 import { TrackList } from '@/components/TrackList/TrackList';
+import { libraryService } from '@/services/libraryService';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
 import './Views.css';
@@ -12,7 +13,7 @@ export function GenreDetailView({ genreName }: { genreName: string }) {
   const playTrack = usePlayerStore((s) => s.playTrack);
 
   useEffect(() => {
-    void window.vibeplay.library.getGenreDetail(genreName).then((res) => setTracks(res.tracks));
+    void libraryService.getGenreDetail(genreName).then((res) => setTracks(res.tracks));
   }, [genreName]);
 
   return (

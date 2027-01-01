@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BarChart3, Mic2, Play } from 'lucide-react';
 import type { ListeningStats } from '@shared/types/music';
 import { Artwork } from '@/components/Artwork/Artwork';
+import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
@@ -15,7 +16,7 @@ export function StatsView() {
   const openArtist = useUiStore((s) => s.openArtist);
 
   useEffect(() => {
-    void window.vibeplay.library.getListeningStats().then(setData);
+    void libraryService.getListeningStats().then(setData);
   }, []);
 
   return (

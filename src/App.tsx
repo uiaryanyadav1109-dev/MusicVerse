@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import { FolderPlus, Play } from 'lucide-react';
-import { MiniPlayer } from '@/components/MiniPlayer/MiniPlayer';
 import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
 import { PlayerBar } from '@/components/PlayerBar/PlayerBar';
 import { QueueDrawer } from '@/components/QueueDrawer/QueueDrawer';
@@ -17,6 +16,7 @@ import { HomeView } from '@/components/Views/HomeView';
 import { PlaylistDetailView } from '@/components/Views/PlaylistDetailView';
 import { SettingsView } from '@/components/Views/SettingsView';
 import { StatsView } from '@/components/Views/StatsView';
+import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { type ThemeMode, useUiStore } from '@/store/uiStore';
@@ -29,57 +29,34 @@ export function App() {
   const selectedPlaylistId = useUiStore((s) => s.selectedPlaylistId);
   const selectedGenre = useUiStore((s) => s.selectedGenre);
   const rightPanel = useUiStore((s) => s.rightPanel);
-  const isMiniPlayer = useUiStore((s) => s.isMiniPlayer);
-  const notificationsEnabled = useUiStore((s) => s.notificationsEnabled);
-
   const setTheme = useUiStore((s) => s.setTheme);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
-  const setNotificationsEnabled = useUiStore((s) => s.setNotificationsEnabled);
-  const setMinimizeToTray = useUiStore((s) => s.setMinimizeToTray);
-  const setGlobalShortcutsEnabled = useUiStore((s) => s.setGlobalShortcutsEnabled);
-  const toggleMiniPlayer = useUiStore((s) => s.toggleMiniPlayer);
 
   const tracks = useLibraryStore((s) => s.tracks);
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const searchResults = useLibraryStore((s) => s.searchResults);
   const folders = useLibraryStore((s) => s.folders);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
-  const setScanProgress = useLibraryStore((s) => s.setScanProgress);
   const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
 
   const hydratePlayer = usePlayerStore((s) => s.hydrate);
-  const currentTrack = usePlayerStore((s) => s.currentTrack);
-  const isPlaying = usePlayerStore((s) => s.isPlaying);
   const playTrack = usePlayerStore((s) => s.playTrack);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
-  const next = usePlayerStore((s) => s.next);
-  const previous = usePlayerStore((s) => s.previous);
   const seek = usePlayerStore((s) => s.seek);
   const positionSec = usePlayerStore((s) => s.positionSec);
   const volume = usePlayerStore((s) => s.volume);
   const setVolume = usePlayerStore((s) => s.setVolume);
   const persistNow = usePlayerStore((s) => s.persistNow);
 
-  const lastNotifiedTrackId = useRef<number | null>(null);
-
   useEffect(() => {
     let mounted = true;
-    void window.vibeplay.settings.getAll().then((settings) => {
+    void libraryService.getAllSettings().then((settings) => {
       if (!mounted) return;
       if (settings.theme === 'dark' || settings.theme === 'amoled' || settings.theme === 'light') {
-        setTheme(settings.theme as ThemeMode);
+        setTheme(settings.theme as ThemeMode, false);
       }
       if (typeof settings.accentColor === 'string') {
         setAccentColor(settings.accentColor, false);
-      }
-      if (typeof settings.notificationsEnabled === 'boolean') {
-        setNotificationsEnabled(settings.notificationsEnabled, false);
-      }
-      if (typeof settings.minimizeToTray === 'boolean') {
-        setMinimizeToTray(settings.minimizeToTray, false);
-      }
-      if (typeof settings.globalShortcutsEnabled === 'boolean') {
-        setGlobalShortcutsEnabled(settings.globalShortcutsEnabled, false);
       }
     });
 
@@ -89,56 +66,13 @@ export function App() {
       }
     });
 
-    const unsubProgress = window.vibeplay.library.onScanProgress((progress) => {
-      setScanProgress(progress);
-    });
-    const unsubUpdated = window.vibeplay.library.onLibraryUpdated(() => {
-      void loadLibrary();
-    });
-    const unsubGlobal = window.vibeplay.app.onGlobalCommand((cmd) => {
-      if (cmd === 'toggle-play') void togglePlay();
-      else if (cmd === 'next') void next();
-      else if (cmd === 'previous') void previous();
-    });
-
-    const onBeforeUnload = () => {
-      persistNow();
-    };
+    const onBeforeUnload = () => persistNow();
     window.addEventListener('beforeunload', onBeforeUnload);
-
     return () => {
       mounted = false;
-      unsubProgress();
-      unsubUpdated();
-      unsubGlobal();
       window.removeEventListener('beforeunload', onBeforeUnload);
     };
-  }, [
-    hydratePlayer,
-    loadLibrary,
-    next,
-    persistNow,
-    previous,
-    setAccentColor,
-    setGlobalShortcutsEnabled,
-    setMinimizeToTray,
-    setNotificationsEnabled,
-    setScanProgress,
-    setTheme,
-    togglePlay
-  ]);
-
-  useEffect(() => {
-    if (
-      notificationsEnabled &&
-      isPlaying &&
-      currentTrack &&
-      lastNotifiedTrackId.current !== currentTrack.id
-    ) {
-      lastNotifiedTrackId.current = currentTrack.id;
-      void window.vibeplay.app.notifyTrack(currentTrack.title, currentTrack.artistName);
-    }
-  }, [currentTrack, isPlaying, notificationsEnabled]);
+  }, [hydratePlayer, loadLibrary, persistNow, setAccentColor, setTheme]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -147,11 +81,6 @@ export function App() {
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
       ) {
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        void toggleMiniPlayer();
         return;
       }
       if (e.code === 'Space') {
@@ -171,7 +100,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [positionSec, seek, setVolume, toggleMiniPlayer, togglePlay, volume]);
+  }, [positionSec, seek, setVolume, togglePlay, volume]);
 
   const favoriteTracks = useMemo(() => tracks.filter((t) => t.isFavorite), [tracks]);
   const recentTracks = useMemo(
@@ -181,10 +110,6 @@ export function App() {
         .sort((a, b) => (b.lastPlayedAt ?? 0) - (a.lastPlayedAt ?? 0)),
     [tracks]
   );
-
-  if (isMiniPlayer) {
-    return <MiniPlayer />;
-  }
 
   const renderMainContent = () => {
     if (searchResults !== null) {

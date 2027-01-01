@@ -2,22 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
-  Copy,
+  Download,
   Loader2,
-  Minus,
+  Menu,
   Palette,
   Search,
   Settings,
-  Square,
   X
 } from 'lucide-react';
 import { useLibraryStore } from '@/store/libraryStore';
 import { useUiStore } from '@/store/uiStore';
 import './TitleBar.css';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export function TitleBar() {
-  const [isMaximized, setIsMaximized] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const searchQuery = useLibraryStore((s) => s.searchQuery);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
@@ -30,14 +34,18 @@ export function TitleBar() {
   const goForward = useUiStore((s) => s.goForward);
   const setView = useUiStore((s) => s.setView);
   const toggleTheme = useUiStore((s) => s.toggleTheme);
+  const toggleMobileNav = useUiStore((s) => s.toggleMobileNav);
   const theme = useUiStore((s) => s.theme);
 
   const canGoBack = historyIndex > 0;
   const canGoForward = historyIndex < historyLength - 1;
 
   useEffect(() => {
-    void window.vibeplay.window.isMaximized().then(setIsMaximized);
-    const unsub = window.vibeplay.window.onMaximizedChange(setIsMaximized);
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -47,16 +55,34 @@ export function TitleBar() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      unsub();
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const res = await installPrompt.userChoice;
+    if (res.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  };
 
   const isScanning = scanProgress.status === 'scanning';
 
   return (
     <header className="titlebar">
       <div className="titlebar-nav">
+        <button
+          type="button"
+          className="nav-circle-btn mobile-menu-btn"
+          onClick={toggleMobileNav}
+          title="Menu"
+          aria-label="Open Navigation"
+        >
+          <Menu size={16} />
+        </button>
         <button
           type="button"
           className="nav-circle-btn"
@@ -114,7 +140,7 @@ export function TitleBar() {
               className="scan-cancel-btn"
               title="Cancel scan"
               aria-label="Cancel scan"
-              onClick={() => void cancelScan()}
+              onClick={cancelScan}
             >
               <X size={12} />
             </button>
@@ -123,6 +149,18 @@ export function TitleBar() {
       </div>
 
       <div className="titlebar-right">
+        {installPrompt && (
+          <button
+            type="button"
+            className="install-pwa-btn"
+            onClick={() => void handleInstallPwa()}
+            title="Install MusicVault App"
+          >
+            <Download size={14} />
+            <span>Install App</span>
+          </button>
+        )}
+
         <div className="titlebar-shortcuts">
           <button
             type="button"
@@ -142,33 +180,6 @@ export function TitleBar() {
             }}
           >
             <Settings size={15} />
-          </button>
-        </div>
-
-        <div className="titlebar-controls">
-          <button
-            type="button"
-            className="titlebar-btn"
-            aria-label="Minimize"
-            onClick={() => void window.vibeplay.window.minimize()}
-          >
-            <Minus size={15} />
-          </button>
-          <button
-            type="button"
-            className="titlebar-btn"
-            aria-label={isMaximized ? 'Restore' : 'Maximize'}
-            onClick={() => void window.vibeplay.window.toggleMaximize()}
-          >
-            {isMaximized ? <Copy size={13} /> : <Square size={13} />}
-          </button>
-          <button
-            type="button"
-            className="titlebar-btn titlebar-btn--close"
-            aria-label="Close"
-            onClick={() => void window.vibeplay.window.close()}
-          >
-            <X size={15} />
           </button>
         </div>
       </div>

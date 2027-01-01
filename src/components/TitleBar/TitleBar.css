@@ -1,13 +1,38 @@
 .titlebar {
-  height: var(--titlebar-height);
+  height: 52px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   background-color: var(--bg-elevated);
   border-bottom: 1px solid var(--border-subtle);
-  -webkit-app-region: drag;
-  padding-left: 14px;
-  gap: 16px;
+  padding: 0 14px;
+  gap: 12px;
+}
+
+.mobile-menu-btn {
+  display: none;
+}
+
+.install-pwa-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.install-pwa-btn:hover {
+  background-color: var(--accent-hover);
+}
+
+@media (max-width: 860px) {
+  .mobile-menu-btn {
+    display: flex;
+  }
 }
 
 .titlebar-nav {

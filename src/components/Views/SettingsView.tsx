@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   CopyCheck,
   DatabaseBackup,
@@ -9,8 +9,8 @@ import {
   Upload,
   X
 } from 'lucide-react';
-import type { AppInfo } from '@shared/types/ipc';
 import type { DuplicateGroup } from '@shared/types/music';
+import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { type ThemeMode, useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
@@ -23,6 +23,7 @@ export function SettingsView() {
   const stats = useLibraryStore((s) => s.stats);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
   const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
   const removeFolder = useLibraryStore((s) => s.removeFolder);
   const scanAll = useLibraryStore((s) => s.scanAll);
   const scanFolder = useLibraryStore((s) => s.scanFolder);
@@ -34,48 +35,55 @@ export function SettingsView() {
   const setTheme = useUiStore((s) => s.setTheme);
   const accentColor = useUiStore((s) => s.accentColor);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
-  const notificationsEnabled = useUiStore((s) => s.notificationsEnabled);
-  const setNotificationsEnabled = useUiStore((s) => s.setNotificationsEnabled);
-  const minimizeToTray = useUiStore((s) => s.minimizeToTray);
-  const setMinimizeToTray = useUiStore((s) => s.setMinimizeToTray);
-  const globalShortcutsEnabled = useUiStore((s) => s.globalShortcutsEnabled);
-  const setGlobalShortcutsEnabled = useUiStore((s) => s.setGlobalShortcutsEnabled);
 
-  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
   const [duplicates, setDuplicates] = useState<DuplicateGroup[] | null>(null);
   const [statusNote, setStatusNote] = useState<string | null>(null);
-
-  useEffect(() => {
-    void window.vibeplay.app.getInfo().then(setAppInfo);
-  }, []);
+  const backupFileRef = useRef<HTMLInputElement>(null);
+  const folderFallbackRef = useRef<HTMLInputElement>(null);
 
   const isScanning = scanProgress.status === 'scanning';
 
+  const handleImportFolder = async () => {
+    if (window.showDirectoryPicker) {
+      try {
+        await addFolderViaDialog();
+      } catch {
+        // User cancelled
+      }
+    } else {
+      folderFallbackRef.current?.click();
+    }
+  };
+
   const handleFindDuplicates = async () => {
-    const res = await window.vibeplay.library.findDuplicates();
+    const res = await libraryService.findDuplicates();
     setDuplicates(res);
   };
 
   const handleBackup = async () => {
-    const savedPath = await window.vibeplay.library.backupDatabase();
-    if (savedPath) {
-      setStatusNote(`Library backup saved to ${savedPath}`);
-    }
+    const json = await libraryService.exportBackupJson();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `musicvault-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatusNote('MusicVault playlists & settings backup downloaded.');
   };
 
-  const handleRestore = async () => {
-    if (!window.confirm('Restoring a backup replaces your current library database. Continue?')) {
-      return;
-    }
+  const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
     try {
-      const ok = await window.vibeplay.library.restoreDatabase();
-      if (ok) {
-        await loadLibrary();
-        setStatusNote('Library database restored successfully.');
-      }
+      const text = await file.text();
+      await libraryService.importBackupJson(text);
+      await loadLibrary();
+      setStatusNote('Backup restored successfully.');
     } catch (err) {
       setStatusNote(err instanceof Error ? err.message : 'Failed to restore backup.');
     }
+    e.target.value = '';
   };
 
   return (
@@ -84,7 +92,7 @@ export function SettingsView() {
         <div>
           <h1 className="view-title">Settings & Library</h1>
           <p className="view-subtitle">
-            Appearance, desktop integration, local folders, duplicates, and offline backups
+            Appearance, local IndexedDB music folders, duplicate detection, and offline backups
           </p>
         </div>
       </div>
@@ -132,7 +140,8 @@ export function SettingsView() {
                   height: 24,
                   borderRadius: '999px',
                   backgroundColor: hex,
-                  border: accentColor === hex ? '2px solid var(--text-primary)' : '2px solid transparent'
+                  border:
+                    accentColor === hex ? '2px solid var(--text-primary)' : '2px solid transparent'
                 }}
               />
             ))}
@@ -147,39 +156,11 @@ export function SettingsView() {
         </section>
 
         <section className="settings-card">
-          <h2 className="settings-card-title">Desktop & Shortcuts</h2>
-          <label className="fx-toggle-row">
-            <span>Global Media Keys & Shortcuts (Ctrl+Shift+Space / Left / Right)</span>
-            <input
-              type="checkbox"
-              checked={globalShortcutsEnabled}
-              onChange={(e) => setGlobalShortcutsEnabled(e.target.checked)}
-            />
-          </label>
-          <label className="fx-toggle-row">
-            <span>Desktop Notifications on Track Change (when minimized)</span>
-            <input
-              type="checkbox"
-              checked={notificationsEnabled}
-              onChange={(e) => setNotificationsEnabled(e.target.checked)}
-            />
-          </label>
-          <label className="fx-toggle-row">
-            <span>Minimize to System Tray on Close</span>
-            <input
-              type="checkbox"
-              checked={minimizeToTray}
-              onChange={(e) => setMinimizeToTray(e.target.checked)}
-            />
-          </label>
-        </section>
-
-        <section className="settings-card">
           <div className="settings-card-header">
-            <h2 className="settings-card-title">Music Folders</h2>
+            <h2 className="settings-card-title">Music Folders (IndexedDB)</h2>
             <div className="view-actions">
               {isScanning ? (
-                <button type="button" className="danger-btn" onClick={() => void cancelScan()}>
+                <button type="button" className="danger-btn" onClick={cancelScan}>
                   <X size={14} /> Cancel Scan ({scanProgress.processedFiles}/
                   {scanProgress.totalFiles || '?'})
                 </button>
@@ -193,7 +174,7 @@ export function SettingsView() {
                   <RefreshCw size={14} /> Rescan All
                 </button>
               )}
-              <button type="button" className="primary-btn" onClick={() => void addFolderViaDialog()}>
+              <button type="button" className="primary-btn" onClick={() => void handleImportFolder()}>
                 <FolderPlus size={15} /> Import Music Folder
               </button>
             </div>
@@ -202,14 +183,14 @@ export function SettingsView() {
           <div className="folder-list">
             {folders.length === 0 ? (
               <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-                No folders added yet. Click &ldquo;Import Music Folder&rdquo; to select one or more
-                directories.
+                No folders added yet. Click &ldquo;Import Music Folder&rdquo; to select a local
+                music directory.
               </div>
             ) : (
               folders.map((folder) => (
                 <div key={folder.id} className="folder-row">
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    <div className="folder-path">{folder.path}</div>
+                    <div className="folder-path">{folder.name}</div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-muted)', marginTop: 2 }}>
                       {folder.lastScannedAt
                         ? `Last scanned: ${new Date(folder.lastScannedAt).toLocaleString()}`
@@ -217,19 +198,21 @@ export function SettingsView() {
                     </div>
                   </div>
                   <div className="view-actions">
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      disabled={isScanning}
-                      onClick={() => void scanFolder(folder.id)}
-                    >
-                      <RefreshCw size={13} /> Rescan
-                    </button>
+                    {folder.dirHandle && (
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        disabled={isScanning}
+                        onClick={() => void scanFolder(folder.id)}
+                      >
+                        <RefreshCw size={13} /> Rescan
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="danger-btn"
                       onClick={() => {
-                        if (window.confirm(`Remove folder "${folder.path}" from VibePlay?`)) {
+                        if (window.confirm(`Remove folder "${folder.name}" from MusicVault?`)) {
                           void removeFolder(folder.id);
                         }
                       }}
@@ -265,7 +248,8 @@ export function SettingsView() {
                       {grp.title} — {grp.artistName}
                     </div>
                     <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
-                      {grp.tracks.length} copies ({grp.tracks.map((t) => t.codec ?? 'Audio').join(', ')})
+                      {grp.tracks.length} copies (
+                      {grp.tracks.map((t) => t.codec ?? 'Audio').join(', ')})
                     </div>
                   </div>
                 </div>
@@ -276,26 +260,35 @@ export function SettingsView() {
 
         <section className="settings-card">
           <div className="settings-card-header">
-            <h2 className="settings-card-title">Backup, Restore & Portable Mode</h2>
+            <h2 className="settings-card-title">Offline Storage & Backup</h2>
             <div className="view-actions">
               <button type="button" className="secondary-btn" onClick={() => void handleBackup()}>
-                <DatabaseBackup size={14} /> Backup Database
+                <DatabaseBackup size={14} /> Export Backup
               </button>
-              <button type="button" className="secondary-btn" onClick={() => void handleRestore()}>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => backupFileRef.current?.click()}
+              >
                 <Upload size={14} /> Restore Backup
               </button>
             </div>
           </div>
 
-          {appInfo && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5, color: 'var(--text-secondary)' }}>
-              <HardDrive size={15} />
-              <span>
-                Mode: <strong>{appInfo.isPortable ? 'Portable Mode' : 'Standard Desktop'}</strong> • Data
-                directory: <code>{appInfo.userDataPath}</code>
-              </span>
-            </div>
-          )}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              fontSize: 12.5,
+              color: 'var(--text-secondary)'
+            }}
+          >
+            <HardDrive size={15} />
+            <span>
+              Storage: <strong>Browser IndexedDB (Dexie.js) + Workbox Offline Cache</strong>
+            </span>
+          </div>
 
           {stats && (
             <div className="stats-grid">
@@ -327,6 +320,28 @@ export function SettingsView() {
           )}
         </section>
       </div>
+
+      <input
+        ref={backupFileRef}
+        type="file"
+        accept=".json"
+        style={{ display: 'none' }}
+        onChange={(e) => void handleRestoreFile(e)}
+      />
+      <input
+        ref={folderFallbackRef}
+        type="file"
+        style={{ display: 'none' }}
+        multiple
+        // @ts-expect-error webkitdirectory is supported in Chromium/Edge
+        webkitdirectory=""
+        onChange={(e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            void importFilesFallback(e.target.files);
+            e.target.value = '';
+          }
+        }}
+      />
     </div>
   );
 }

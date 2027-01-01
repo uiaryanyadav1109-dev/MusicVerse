@@ -3,19 +3,20 @@ import { ArrowLeft, Play, Shuffle } from 'lucide-react';
 import type { Album, Track } from '@shared/types/music';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { TrackList } from '@/components/TrackList/TrackList';
+import { libraryService } from '@/services/libraryService';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
 import './Views.css';
 
-export function AlbumDetailView({ albumId }: { albumId: number }) {
+export function AlbumDetailView({ albumId }: { albumId: string }) {
   const [detail, setDetail] = useState<{ album: Album; tracks: Track[] } | null>(null);
   const setView = useUiStore((s) => s.setView);
   const playTrack = usePlayerStore((s) => s.playTrack);
   const playShuffled = usePlayerStore((s) => s.playShuffled);
 
   useEffect(() => {
-    void window.vibeplay.library.getAlbumDetail(albumId).then(setDetail);
+    void libraryService.getAlbumDetail(albumId).then(setDetail);
   }, [albumId]);
 
   if (!detail) {

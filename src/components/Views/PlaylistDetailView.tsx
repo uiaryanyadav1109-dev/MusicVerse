@@ -2,11 +2,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Check, Download, Pencil, Play, Shuffle, Trash2 } from 'lucide-react';
 import type { PlaylistDetail } from '@shared/types/music';
 import { TrackList } from '@/components/TrackList/TrackList';
+import { libraryService } from '@/services/libraryService';
 import { useLibraryStore } from '@/store/libraryStore';
 import { usePlayerStore } from '@/store/playerStore';
 import { useUiStore } from '@/store/uiStore';
 import { formatTotalDuration } from '@/utils/format';
 import './Views.css';
+
+function downloadTextFile(filename: string, content: string): void {
+  const blob = new Blob([content], { type: 'application/x-mpegurl;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
   const [playlist, setPlaylist] = useState<PlaylistDetail | null>(null);
@@ -19,7 +30,7 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
   const playShuffled = usePlayerStore((s) => s.playShuffled);
 
   const loadPlaylist = useCallback(async () => {
-    const data = await window.vibeplay.playlists.get(playlistId);
+    const data = await libraryService.getPlaylistDetail(playlistId);
     setPlaylist(data);
     if (data) setRenameValue(data.name);
   }, [playlistId]);
@@ -33,20 +44,20 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
     e.preventDefault();
     const trimmed = renameValue.trim();
     if (!trimmed) return;
-    await window.vibeplay.playlists.rename(playlistId, trimmed);
+    await libraryService.renamePlaylist(playlistId, trimmed);
     setIsRenaming(false);
     await Promise.all([loadPlaylist(), refreshPlaylists()]);
   };
 
   const handleDelete = async () => {
     if (!window.confirm(`Delete playlist "${playlist?.name ?? ''}"?`)) return;
-    await window.vibeplay.playlists.delete(playlistId);
+    await libraryService.deletePlaylist(playlistId);
     await refreshPlaylists();
     setView('tracks');
   };
 
   const handleRemoveTrack = async (trackId: number) => {
-    await window.vibeplay.playlists.removeTrack(playlistId, trackId);
+    await libraryService.removeTrackFromPlaylist(playlistId, trackId);
     await Promise.all([loadPlaylist(), refreshPlaylists()]);
   };
 
@@ -60,10 +71,15 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
     reordered.splice(targetIdx, 0, moved);
 
     setPlaylist({ ...playlist, tracks: reordered });
-    await window.vibeplay.playlists.reorder(
+    await libraryService.reorderPlaylist(
       playlistId,
       reordered.map((t) => t.id)
     );
+  };
+
+  const handleExportM3u = async () => {
+    const res = await libraryService.exportPlaylistM3u(playlistId);
+    if (res) downloadTextFile(res.filename, res.content);
   };
 
   if (!playlist) {
@@ -82,7 +98,7 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
                 className="sidebar-new-input"
-                style={{ width: 260, fontSize: 16 }}
+                style={{ width: 240, fontSize: 16 }}
               />
               <button type="submit" className="primary-btn">
                 <Check size={14} /> Save
@@ -123,11 +139,7 @@ export function PlaylistDetailView({ playlistId }: { playlistId: number }) {
               >
                 <Shuffle size={15} /> Shuffle
               </button>
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => void window.vibeplay.playlists.exportM3u(playlistId)}
-              >
+              <button type="button" className="secondary-btn" onClick={() => void handleExportM3u()}>
                 <Download size={14} /> Export M3U
               </button>
             </>

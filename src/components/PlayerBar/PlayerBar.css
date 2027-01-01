@@ -267,6 +267,24 @@
   cursor: pointer;
 }
 
+@media (max-width: 780px) {
+  .playerbar {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .playerbar-center {
+    grid-column: span 2;
+    order: -1;
+  }
+
+  .player-volume {
+    display: none;
+  }
+}
+
 .studio-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
