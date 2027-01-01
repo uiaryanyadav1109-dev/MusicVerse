@@ -221,6 +221,13 @@
   display: none;
 }
 
+@media (max-width: 1080px) and (min-width: 861px) {
+  .sidebar:not(.collapsed) {
+    width: 204px;
+    min-width: 204px;
+  }
+}
+
 @media (max-width: 860px) {
   .sidebar {
     position: fixed;

@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo } from 'react';
 import { FolderPlus, Heart, Mic2, Music, Play, Settings, Shuffle } from 'lucide-react';
 import { Artwork } from '@/components/Artwork/Artwork';
 import { MediaCard } from '@/components/Cards/MediaCard';
@@ -20,28 +20,14 @@ export function HomeView() {
   const albums = useLibraryStore((s) => s.albums);
   const artists = useLibraryStore((s) => s.artists);
   const playlists = useLibraryStore((s) => s.playlists);
-  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
-  const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
-  const folderFallbackRef = useRef<HTMLInputElement>(null);
 
   const playTrack = usePlayerStore((s) => s.playTrack);
   const playShuffled = usePlayerStore((s) => s.playShuffled);
   const setView = useUiStore((s) => s.setView);
+  const openImportModal = useUiStore((s) => s.openImportModal);
   const openAlbum = useUiStore((s) => s.openAlbum);
   const openArtist = useUiStore((s) => s.openArtist);
   const openPlaylist = useUiStore((s) => s.openPlaylist);
-
-  const handleImport = async () => {
-    if (window.showDirectoryPicker) {
-      try {
-        await addFolderViaDialog();
-      } catch {
-        // User cancelled
-      }
-    } else {
-      folderFallbackRef.current?.click();
-    }
-  };
 
   const recentlyPlayed = useMemo(
     () =>
@@ -75,27 +61,13 @@ export function HomeView() {
             your personal library.
           </p>
           <div className="home-empty-actions">
-            <button type="button" className="primary-btn" onClick={() => void handleImport()}>
-              <FolderPlus size={16} /> Import Music Folder
+            <button type="button" className="primary-btn" onClick={openImportModal}>
+              <FolderPlus size={16} /> Import Music
             </button>
             <button type="button" className="secondary-btn" onClick={() => setView('settings')}>
               <Settings size={15} /> Open Settings
             </button>
           </div>
-          <input
-            ref={folderFallbackRef}
-            type="file"
-            style={{ display: 'none' }}
-            multiple
-            // @ts-expect-error webkitdirectory is supported in Chromium/Edge
-            webkitdirectory=""
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                void importFilesFallback(e.target.files);
-                e.target.value = '';
-              }
-            }}
-          />
         </div>
       </div>
     );

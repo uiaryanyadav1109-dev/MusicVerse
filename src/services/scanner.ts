@@ -1,7 +1,8 @@
 import { parseBlob } from 'music-metadata';
-import type { ScanProgress } from '@shared/types/music';
+import type { FailedImportItem, ScanProgress } from '@shared/types/music';
 import { db, type DbFolder, type DbTrack } from '@/db/database';
 import {
+  computeFastFileHash,
   hasValidAudioSignature,
   MAX_COVER_BYTES,
   MAX_LRC_FILE_BYTES,
@@ -10,7 +11,17 @@ import {
   sanitizeText
 } from '@/utils/security';
 
-const SUPPORTED_EXTS = new Set(['.mp3', '.flac', '.wav', '.ogg', '.opus', '.m4a', '.aac', '.webm']);
+export const SUPPORTED_AUDIO_EXTS = new Set([
+  '.mp3',
+  '.flac',
+  '.wav',
+  '.ogg',
+  '.opus',
+  '.m4a',
+  '.aac',
+  '.webm'
+]);
+
 const COVER_NAMES = new Set([
   'cover.jpg',
   'cover.png',
@@ -93,16 +104,12 @@ async function walkDirectoryHandle(
 
   for (const f of filesInDir) {
     const lower = f.name.toLowerCase();
-    if (!folderCover && COVER_NAMES.has(lower)) {
-      folderCover = f.handle;
-    }
-    if (lower.endsWith('.lrc')) {
-      lrcMap.set(getStem(lower), f.handle);
-    }
+    if (!folderCover && COVER_NAMES.has(lower)) folderCover = f.handle;
+    if (lower.endsWith('.lrc')) lrcMap.set(getStem(lower), f.handle);
   }
 
   for (const f of filesInDir) {
-    if (SUPPORTED_EXTS.has(getExt(f.name))) {
+    if (SUPPORTED_AUDIO_EXTS.has(getExt(f.name))) {
       out.push({
         fileKey: `${prefix}/${f.name}`,
         fileName: f.name,
@@ -124,11 +131,16 @@ export function cancelActiveScan(): boolean {
   return true;
 }
 
+export interface ImportOptions {
+  storeAudioInDb?: boolean;
+}
+
 export async function importFolderViaPicker(
-  onProgress: (progress: ScanProgress) => void
+  onProgress: (progress: ScanProgress) => void,
+  options: ImportOptions = { storeAudioInDb: true }
 ): Promise<DbFolder | null> {
   if (!window.showDirectoryPicker) {
-    throw new Error('Directory Picker is not supported in this browser. Use the folder file input instead.');
+    throw new Error('Directory Picker is not supported in this browser.');
   }
 
   const dirHandle = await window.showDirectoryPicker({ mode: 'read' });
@@ -151,14 +163,15 @@ export async function importFolderViaPicker(
 
   const folder = await db.folders.get(folderId);
   if (folder) {
-    await scanDirectoryFolders([folder], onProgress);
+    await scanDirectoryFolders([folder], onProgress, options);
   }
   return folder ?? null;
 }
 
 export async function scanDirectoryFolders(
   folders: DbFolder[],
-  onProgress: (progress: ScanProgress) => void
+  onProgress: (progress: ScanProgress) => void,
+  options: ImportOptions = { storeAudioInDb: true }
 ): Promise<void> {
   if (activeAbortController) return;
   const controller = new AbortController();
@@ -166,15 +179,21 @@ export async function scanDirectoryFolders(
 
   let addedCount = 0;
   let updatedCount = 0;
+  let skippedCount = 0;
   let missingCount = 0;
+  const failedFiles: FailedImportItem[] = [];
 
   onProgress({
     status: 'scanning',
+    stage: 'scanning',
     totalFiles: 0,
     processedFiles: 0,
     addedCount: 0,
     updatedCount: 0,
-    missingCount: 0
+    skippedCount: 0,
+    failedCount: 0,
+    missingCount: 0,
+    failedFiles: []
   });
 
   try {
@@ -214,55 +233,87 @@ export async function scanDirectoryFolders(
 
     onProgress({
       status: 'scanning',
+      stage: 'detecting',
       totalFiles,
       processedFiles: 0,
       addedCount,
       updatedCount,
-      missingCount
+      skippedCount,
+      failedCount: 0,
+      missingCount,
+      failedFiles: []
     });
 
     for (const { folderId, item } of queue) {
       if (controller.signal.aborted) {
         onProgress({
           status: 'cancelled',
+          stage: 'cancelled',
           totalFiles,
           processedFiles,
           addedCount,
           updatedCount,
-          missingCount
+          skippedCount,
+          failedCount: failedFiles.length,
+          missingCount,
+          failedFiles
         });
         return;
       }
 
       try {
         const file = await item.handle.getFile();
-        if (file.size > MAX_SINGLE_AUDIO_FILE_BYTES || !(await hasValidAudioSignature(file))) {
+        if (file.size > MAX_SINGLE_AUDIO_FILE_BYTES) {
+          failedFiles.push({ fileName: item.fileName, reason: 'Exceeds 500 MB file size limit' });
           processedFiles += 1;
           continue;
         }
-        const existing = await db.tracks.where('fileKey').equals(item.fileKey).first();
+        if (!(await hasValidAudioSignature(file))) {
+          failedFiles.push({ fileName: item.fileName, reason: 'Invalid or unsupported audio signature' });
+          processedFiles += 1;
+          continue;
+        }
 
+        const existingByKey = await db.tracks.where('fileKey').equals(item.fileKey).first();
         if (
-          existing?.id &&
-          existing.fileSize === file.size &&
-          Math.abs(existing.mtimeMs - file.lastModified) < 1
+          existingByKey?.id &&
+          existingByKey.fileSize === file.size &&
+          Math.abs(existingByKey.mtimeMs - file.lastModified) < 1
         ) {
-          if (existing.isMissing === 1) {
-            await db.tracks.update(existing.id, { isMissing: 0, fileHandle: item.handle });
+          if (existingByKey.isMissing === 1) {
+            await db.tracks.update(existingByKey.id, {
+              isMissing: 0,
+              fileHandle: item.handle,
+              ...(options.storeAudioInDb ? { audioBlob: file } : {})
+            });
             updatedCount += 1;
+          } else {
+            skippedCount += 1;
           }
           processedFiles += 1;
-          if (processedFiles % 10 === 0 || processedFiles === totalFiles) {
+          if (processedFiles % 5 === 0 || processedFiles === totalFiles) {
             onProgress({
               status: 'scanning',
+              stage: 'metadata',
               totalFiles,
               processedFiles,
               addedCount,
               updatedCount,
+              skippedCount,
+              failedCount: failedFiles.length,
               missingCount,
-              currentFile: item.fileName
+              currentFile: item.fileName,
+              failedFiles
             });
           }
+          continue;
+        }
+
+        const contentHash = await computeFastFileHash(file);
+        const dupByHash = await db.tracks.where('contentHash').equals(contentHash).first();
+        if (dupByHash && dupByHash.isMissing === 0 && dupByHash.fileKey !== item.fileKey) {
+          skippedCount += 1;
+          processedFiles += 1;
           continue;
         }
 
@@ -310,6 +361,7 @@ export async function scanDirectoryFolders(
         const trackData: Omit<DbTrack, 'id'> = {
           folderId,
           fileKey: item.fileKey,
+          contentHash,
           fileName: sanitizeText(item.fileName, 260),
           fileSize: file.size,
           mtimeMs: file.lastModified,
@@ -331,16 +383,17 @@ export async function scanDirectoryFolders(
           lossless: Boolean(format.lossless),
           artworkHash,
           lyricsText,
-          playCount: existing?.playCount ?? 0,
-          lastPlayedAt: existing?.lastPlayedAt ?? null,
-          isFavorite: existing?.isFavorite ?? 0,
-          dateAdded: existing?.dateAdded ?? Date.now(),
+          playCount: existingByKey?.playCount ?? 0,
+          lastPlayedAt: existingByKey?.lastPlayedAt ?? null,
+          isFavorite: existingByKey?.isFavorite ?? 0,
+          dateAdded: existingByKey?.dateAdded ?? Date.now(),
           isMissing: 0,
-          fileHandle: item.handle
+          fileHandle: item.handle,
+          ...(options.storeAudioInDb ? { audioBlob: file } : {})
         };
 
-        if (existing?.id) {
-          await db.tracks.update(existing.id, trackData);
+        if (existingByKey?.id) {
+          await db.tracks.update(existingByKey.id, trackData);
           updatedCount += 1;
         } else {
           await db.tracks.add(trackData);
@@ -350,71 +403,128 @@ export async function scanDirectoryFolders(
         if (err instanceof DOMException && err.name === 'QuotaExceededError') {
           onProgress({
             status: 'error',
+            stage: 'error',
             totalFiles,
             processedFiles,
             addedCount,
             updatedCount,
+            skippedCount,
+            failedCount: failedFiles.length,
             missingCount,
-            error: 'Browser storage quota exceeded. Free up space or use folder-handle import.'
+            error: 'Browser storage quota exceeded. Free up space or use linked folder handles.',
+            failedFiles
           });
           return;
         }
-        // Skip corrupted or unreadable file safely
+        failedFiles.push({
+          fileName: item.fileName,
+          reason: err instanceof Error ? err.message : 'Corrupted or unreadable file'
+        });
       }
 
       processedFiles += 1;
-      if (processedFiles % 5 === 0 || processedFiles === totalFiles) {
-        onProgress({
-          status: 'scanning',
-          totalFiles,
-          processedFiles,
-          addedCount,
-          updatedCount,
-          missingCount,
-          currentFile: item.fileName
-        });
-      }
+      onProgress({
+        status: 'scanning',
+        stage: 'saving',
+        totalFiles,
+        processedFiles,
+        addedCount,
+        updatedCount,
+        skippedCount,
+        failedCount: failedFiles.length,
+        missingCount,
+        currentFile: item.fileName,
+        failedFiles
+      });
     }
 
     for (const f of folders) {
       if (f.id) await db.folders.update(f.id, { lastScannedAt: Date.now() });
     }
 
+    await db.importHistory.add({
+      timestamp: Date.now(),
+      sourceName: folders.map((f) => f.name).join(', ') || 'Folder Scan',
+      addedCount,
+      skippedCount,
+      failedCount: failedFiles.length
+    });
+
     onProgress({
       status: 'completed',
+      stage: 'completed',
       totalFiles,
       processedFiles,
       addedCount,
       updatedCount,
-      missingCount
+      skippedCount,
+      failedCount: failedFiles.length,
+      missingCount,
+      failedFiles
     });
   } catch (err) {
     onProgress({
       status: 'error',
+      stage: 'error',
       totalFiles: 0,
       processedFiles: 0,
       addedCount,
       updatedCount,
+      skippedCount,
+      failedCount: failedFiles.length,
       missingCount,
-      error: err instanceof Error ? err.message : 'Scan failed'
+      error: err instanceof Error ? err.message : 'Scan failed',
+      failedFiles
     });
   } finally {
     activeAbortController = null;
   }
 }
 
-export async function importFileListFallback(
-  fileList: FileList,
-  onProgress: (progress: ScanProgress) => void
+export async function importFileList(
+  fileList: FileList | File[],
+  onProgress: (progress: ScanProgress) => void,
+  sourceLabel?: string
 ): Promise<void> {
-  const files = Array.from(fileList).filter((f) => SUPPORTED_EXTS.has(getExt(f.name)));
-  if (files.length === 0) return;
+  if (activeAbortController) return;
+  const controller = new AbortController();
+  activeAbortController = controller;
 
-  const folderName = files[0].webkitRelativePath?.split('/')[0] || 'Imported Files';
+  const allFiles = Array.from(fileList);
+  const audioFiles = allFiles.filter((f) => SUPPORTED_AUDIO_EXTS.has(getExt(f.name)));
+  const unsupportedCount = allFiles.length - audioFiles.length;
+
+  const failedFiles: FailedImportItem[] = [];
+  if (unsupportedCount > 0) {
+    failedFiles.push({
+      fileName: `${unsupportedCount} unsupported file(s)`,
+      reason: 'Skipped non-audio file format'
+    });
+  }
+
+  if (audioFiles.length === 0) {
+    onProgress({
+      status: 'completed',
+      stage: 'completed',
+      totalFiles: 0,
+      processedFiles: 0,
+      addedCount: 0,
+      updatedCount: 0,
+      skippedCount: 0,
+      failedCount: failedFiles.length,
+      missingCount: 0,
+      failedFiles
+    });
+    activeAbortController = null;
+    return;
+  }
+
+  const folderName =
+    sourceLabel || audioFiles[0].webkitRelativePath?.split('/')[0] || 'Imported Music';
   const key = `upload:${folderName}`;
-  let folder = await db.folders.where('key').equals(key).first();
+  const existingFolder = await db.folders.where('key').equals(key).first();
   const folderId =
-    folder?.id ??
+    existingFolder?.id ??
     (await db.folders.add({
       key,
       name: folderName,
@@ -424,80 +534,240 @@ export async function importFileListFallback(
 
   let addedCount = 0;
   let updatedCount = 0;
-
-  for (let i = 0; i < files.length; i++) {
-    const file = files[i];
-    const relPath = file.webkitRelativePath || file.name;
-    const fileKey = `${key}/${relPath}`;
-
-    try {
-      const meta = await parseBlob(file, { duration: true });
-      const common = meta.common;
-      const format = meta.format;
-      let artworkHash: string | null = null;
-      const picture = common.picture?.[0];
-      if (picture && picture.data.length > 0) {
-        artworkHash = await cacheArtworkBlob(picture.data, picture.format || 'image/jpeg');
-      }
-
-      const existing = await db.tracks.where('fileKey').equals(fileKey).first();
-      const data: Omit<DbTrack, 'id'> = {
-        folderId,
-        fileKey,
-        fileName: file.name,
-        fileSize: file.size,
-        mtimeMs: file.lastModified,
-        title: common.title?.trim() || getStem(file.name),
-        artistName: common.artist?.trim() || common.albumartist?.trim() || 'Unknown Artist',
-        albumTitle: common.album?.trim() || 'Unknown Album',
-        albumArtist: common.albumartist?.trim() || null,
-        genre: common.genre?.[0] ?? null,
-        trackNumber: common.track?.no ?? null,
-        discNumber: common.disk?.no ?? null,
-        year: common.year ?? null,
-        durationSec: format.duration ?? 0,
-        bitrate: format.bitrate ? Math.round(format.bitrate) : null,
-        sampleRate: format.sampleRate ?? null,
-        codec: format.codec ?? getExt(file.name).slice(1).toUpperCase(),
-        lossless: Boolean(format.lossless),
-        artworkHash,
-        lyricsText: null,
-        playCount: existing?.playCount ?? 0,
-        lastPlayedAt: existing?.lastPlayedAt ?? null,
-        isFavorite: existing?.isFavorite ?? 0,
-        dateAdded: existing?.dateAdded ?? Date.now(),
-        isMissing: 0,
-        audioBlob: file
-      };
-
-      if (existing?.id) {
-        await db.tracks.update(existing.id, data);
-        updatedCount += 1;
-      } else {
-        await db.tracks.add(data);
-        addedCount += 1;
-      }
-    } catch {
-      // Skip corrupted file
-    }
-
-    onProgress({
-      status: 'scanning',
-      totalFiles: files.length,
-      processedFiles: i + 1,
-      addedCount,
-      updatedCount,
-      missingCount: 0,
-      currentFile: file.name
-    });
-  }
+  let skippedCount = 0;
 
   onProgress({
-    status: 'completed',
-    totalFiles: files.length,
-    processedFiles: files.length,
-    addedCount,
-    updatedCount,
-    missingCount: 0
+    status: 'scanning',
+    stage: 'detecting',
+    totalFiles: audioFiles.length,
+    processedFiles: 0,
+    addedCount: 0,
+    updatedCount: 0,
+    skippedCount: 0,
+    failedCount: failedFiles.length,
+    missingCount: 0,
+    failedFiles
   });
+
+  try {
+    for (let i = 0; i < audioFiles.length; i++) {
+      if (controller.signal.aborted) {
+        onProgress({
+          status: 'cancelled',
+          stage: 'cancelled',
+          totalFiles: audioFiles.length,
+          processedFiles: i,
+          addedCount,
+          updatedCount,
+          skippedCount,
+          failedCount: failedFiles.length,
+          missingCount: 0,
+          failedFiles
+        });
+        return;
+      }
+
+      const file = audioFiles[i];
+      try {
+        if (file.size > MAX_SINGLE_AUDIO_FILE_BYTES || !(await hasValidAudioSignature(file))) {
+          failedFiles.push({
+            fileName: file.name,
+            reason: 'Invalid audio signature or exceeds 500 MB'
+          });
+          continue;
+        }
+
+        const contentHash = await computeFastFileHash(file);
+        const dup = await db.tracks.where('contentHash').equals(contentHash).first();
+        if (dup && dup.isMissing === 0) {
+          skippedCount += 1;
+          onProgress({
+            status: 'scanning',
+            stage: 'metadata',
+            totalFiles: audioFiles.length,
+            processedFiles: i + 1,
+            addedCount,
+            updatedCount,
+            skippedCount,
+            failedCount: failedFiles.length,
+            missingCount: 0,
+            currentFile: file.name,
+            failedFiles
+          });
+          continue;
+        }
+
+        const relPath = file.webkitRelativePath || `${contentHash.slice(0, 12)}-${file.name}`;
+        const fileKey = `${key}/${relPath}`;
+
+        const meta = await parseBlob(file, { duration: true });
+        const common = meta.common;
+        const format = meta.format;
+
+        let artworkHash: string | null = null;
+        const picture = common.picture?.[0];
+        if (picture && picture.data.length > 0 && picture.data.length <= MAX_COVER_BYTES) {
+          artworkHash = await cacheArtworkBlob(picture.data, picture.format || 'image/jpeg');
+        }
+
+        let lyricsText: string | null = null;
+        if (common.lyrics?.[0]) {
+          const raw = common.lyrics[0];
+          const txt = sanitizeMultilineText(typeof raw === 'string' ? raw : raw.text);
+          if (txt.trim()) lyricsText = txt;
+        }
+
+        const existing = await db.tracks.where('fileKey').equals(fileKey).first();
+        const data: Omit<DbTrack, 'id'> = {
+          folderId,
+          fileKey,
+          contentHash,
+          fileName: sanitizeText(file.name, 260),
+          fileSize: file.size,
+          mtimeMs: file.lastModified,
+          title: sanitizeText(common.title, 300) || sanitizeText(getStem(file.name), 300),
+          artistName:
+            sanitizeText(common.artist, 300) ||
+            sanitizeText(common.albumartist, 300) ||
+            'Unknown Artist',
+          albumTitle: sanitizeText(common.album, 300) || 'Unknown Album',
+          albumArtist: sanitizeText(common.albumartist, 300) || null,
+          genre: sanitizeText(common.genre?.[0], 120) || null,
+          trackNumber: common.track?.no ?? null,
+          discNumber: common.disk?.no ?? null,
+          year: common.year ?? null,
+          durationSec: format.duration ?? 0,
+          bitrate: format.bitrate ? Math.round(format.bitrate) : null,
+          sampleRate: format.sampleRate ?? null,
+          codec: format.codec ?? getExt(file.name).slice(1).toUpperCase(),
+          lossless: Boolean(format.lossless),
+          artworkHash,
+          lyricsText,
+          playCount: existing?.playCount ?? 0,
+          lastPlayedAt: existing?.lastPlayedAt ?? null,
+          isFavorite: existing?.isFavorite ?? 0,
+          dateAdded: existing?.dateAdded ?? Date.now(),
+          isMissing: 0,
+          audioBlob: file
+        };
+
+        if (existing?.id) {
+          await db.tracks.update(existing.id, data);
+          updatedCount += 1;
+        } else {
+          await db.tracks.add(data);
+          addedCount += 1;
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'QuotaExceededError') {
+          onProgress({
+            status: 'error',
+            stage: 'error',
+            totalFiles: audioFiles.length,
+            processedFiles: i,
+            addedCount,
+            updatedCount,
+            skippedCount,
+            failedCount: failedFiles.length,
+            missingCount: 0,
+            error: 'Browser storage quota exceeded while saving music.',
+            failedFiles
+          });
+          return;
+        }
+        failedFiles.push({
+          fileName: file.name,
+          reason: err instanceof Error ? err.message : 'Corrupted or unreadable file'
+        });
+      }
+
+      onProgress({
+        status: 'scanning',
+        stage: 'saving',
+        totalFiles: audioFiles.length,
+        processedFiles: i + 1,
+        addedCount,
+        updatedCount,
+        skippedCount,
+        failedCount: failedFiles.length,
+        missingCount: 0,
+        currentFile: file.name,
+        failedFiles
+      });
+    }
+
+    await db.importHistory.add({
+      timestamp: Date.now(),
+      sourceName: folderName,
+      addedCount,
+      skippedCount,
+      failedCount: failedFiles.length
+    });
+
+    onProgress({
+      status: 'completed',
+      stage: 'completed',
+      totalFiles: audioFiles.length,
+      processedFiles: audioFiles.length,
+      addedCount,
+      updatedCount,
+      skippedCount,
+      failedCount: failedFiles.length,
+      missingCount: 0,
+      failedFiles
+    });
+  } finally {
+    activeAbortController = null;
+  }
+}
+
+async function readEntryFiles(entry: FileSystemEntry, out: File[]): Promise<void> {
+  if (entry.isFile) {
+    await new Promise<void>((resolve) => {
+      (entry as FileSystemFileEntry).file(
+        (file) => {
+          out.push(file);
+          resolve();
+        },
+        () => resolve()
+      );
+    });
+  } else if (entry.isDirectory) {
+    const reader = (entry as FileSystemDirectoryEntry).createReader();
+    await new Promise<void>((resolve) => {
+      const readBatch = () => {
+        reader.readEntries(
+          async (entries) => {
+            if (entries.length === 0) {
+              resolve();
+              return;
+            }
+            for (const child of entries) {
+              await readEntryFiles(child, out);
+            }
+            readBatch();
+          },
+          () => resolve()
+        );
+      };
+      readBatch();
+    });
+  }
+}
+
+export async function extractFilesFromDataTransfer(dataTransfer: DataTransfer): Promise<File[]> {
+  const files: File[] = [];
+  const items = Array.from(dataTransfer.items ?? []);
+  const entries = items
+    .map((item) => item.webkitGetAsEntry?.())
+    .filter((entry): entry is FileSystemEntry => Boolean(entry));
+
+  if (entries.length > 0) {
+    for (const entry of entries) {
+      await readEntryFiles(entry, files);
+    }
+    return files;
+  }
+
+  return Array.from(dataTransfer.files ?? []);
 }

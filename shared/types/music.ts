@@ -14,6 +14,7 @@ export interface Track {
   id: number;
   folderId: number;
   fileKey: string;
+  contentHash?: string;
   fileName: string;
   fileSize: number;
   mtimeMs: number;
@@ -97,18 +98,47 @@ export interface LibraryStats {
   totalAlbums: number;
   totalArtists: number;
   totalDurationSec: number;
+  totalBytes: number;
   missingTracks: number;
+}
+
+export type ImportStage =
+  | 'idle'
+  | 'scanning'
+  | 'detecting'
+  | 'metadata'
+  | 'saving'
+  | 'completed'
+  | 'cancelled'
+  | 'error';
+
+export interface FailedImportItem {
+  fileName: string;
+  reason: string;
 }
 
 export interface ScanProgress {
   status: 'idle' | 'scanning' | 'completed' | 'cancelled' | 'error';
+  stage?: ImportStage;
   totalFiles: number;
   processedFiles: number;
   addedCount: number;
   updatedCount: number;
+  skippedCount?: number;
+  failedCount?: number;
   missingCount: number;
   currentFile?: string;
   error?: string;
+  failedFiles?: FailedImportItem[];
+}
+
+export interface ImportHistoryEntry {
+  id: number;
+  timestamp: number;
+  sourceName: string;
+  addedCount: number;
+  skippedCount: number;
+  failedCount: number;
 }
 
 export interface ListeningStats {

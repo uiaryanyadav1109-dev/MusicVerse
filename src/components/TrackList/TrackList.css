@@ -309,12 +309,12 @@
 
 @media (max-width: 780px) {
   .tracklist-header {
-    grid-template-columns: 36px 1fr 72px 52px;
+    grid-template-columns: 32px minmax(0, 1fr) 72px 52px;
     padding: 8px 10px;
   }
 
   .track-row {
-    grid-template-columns: 36px 1fr 72px 52px;
+    grid-template-columns: 32px minmax(0, 1fr) 72px 52px;
     padding: 0 6px;
   }
 
@@ -330,5 +330,12 @@
   .row-action-btn {
     width: 34px;
     height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .tracklist-header,
+  .track-row {
+    grid-template-columns: 26px minmax(0, 1fr) 64px 44px;
   }
 }

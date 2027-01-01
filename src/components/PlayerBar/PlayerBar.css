@@ -209,7 +209,7 @@
   position: absolute;
   bottom: 44px;
   right: 0;
-  width: 360px;
+  width: min(360px, calc(100vw - 24px));
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;

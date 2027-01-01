@@ -1,7 +1,8 @@
-import { useEffect, useMemo } from 'react';
-import { FolderPlus, Play } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FolderPlus, Play, UploadCloud } from 'lucide-react';
 import { ConfirmDialog } from '@/components/Feedback/ConfirmDialog';
 import { ToastContainer } from '@/components/Feedback/ToastContainer';
+import { ImportModal } from '@/components/Import/ImportModal';
 import { PwaMiniPlayer } from '@/components/MiniPlayer/PwaMiniPlayer';
 import { MobileBottomNav } from '@/components/MobileNav/MobileBottomNav';
 import { LyricsPanel } from '@/components/PlayerBar/LyricsPanel';
@@ -40,6 +41,7 @@ export function App() {
   const rightPanel = useUiStore((s) => s.rightPanel);
   const isMiniPlayer = useUiStore((s) => s.isMiniPlayer);
   const toggleMiniPlayer = useUiStore((s) => s.toggleMiniPlayer);
+  const openImportModal = useUiStore((s) => s.openImportModal);
   const setTheme = useUiStore((s) => s.setTheme);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
   const setSidebarCollapsed = useUiStore((s) => s.setSidebarCollapsed);
@@ -47,9 +49,11 @@ export function App() {
   const tracks = useLibraryStore((s) => s.tracks);
   const isLoading = useLibraryStore((s) => s.isLoading);
   const searchResults = useLibraryStore((s) => s.searchResults);
-  const folders = useLibraryStore((s) => s.folders);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
-  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
+  const importFromDataTransfer = useLibraryStore((s) => s.importFromDataTransfer);
+
+  const [isGlobalDragging, setIsGlobalDragging] = useState(false);
+  const dragDepth = useRef(0);
 
   const hydratePlayer = usePlayerStore((s) => s.hydrate);
   const playTrack = usePlayerStore((s) => s.playTrack);
@@ -209,11 +213,9 @@ export function App() {
             <p className="view-subtitle">{tracks.length} songs in your offline library</p>
           </div>
           <div className="view-actions">
-            {folders.length === 0 && (
-              <button type="button" className="primary-btn" onClick={() => void addFolderViaDialog()}>
-                <FolderPlus size={15} /> Add Music Folder
-              </button>
-            )}
+            <button type="button" className="secondary-btn" onClick={openImportModal}>
+              <FolderPlus size={15} /> Import Music
+            </button>
             {tracks.length > 0 && (
               <button
                 type="button"
@@ -234,12 +236,39 @@ export function App() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100vh', overflow: 'hidden' }}>
+    <div
+      className="app-shell"
+      onDragEnter={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+          dragDepth.current += 1;
+          setIsGlobalDragging(true);
+        }
+      }}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+        }
+      }}
+      onDragLeave={() => {
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (dragDepth.current === 0) setIsGlobalDragging(false);
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer.types.includes('Files')) {
+          e.preventDefault();
+          dragDepth.current = 0;
+          setIsGlobalDragging(false);
+          openImportModal();
+          void importFromDataTransfer(e.dataTransfer);
+        }
+      }}
+    >
       <TitleBar />
       <PermissionBanner />
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+      <div className="app-body">
         <Sidebar />
-        <main style={{ flex: 1, display: 'flex', minWidth: 0, minHeight: 0 }}>
+        <main className="app-main">
           {renderMainContent()}
         </main>
         {rightPanel === 'queue' && <QueueDrawer />}
@@ -248,8 +277,18 @@ export function App() {
       <PlayerBar />
       <MobileBottomNav />
       {isMiniPlayer && <PwaMiniPlayer />}
+      <ImportModal />
       <ConfirmDialog />
       <ToastContainer />
+      {isGlobalDragging && (
+        <div className="global-drop-overlay">
+          <UploadCloud size={48} style={{ color: 'var(--accent-hover)' }} />
+          <div style={{ fontSize: 18, fontWeight: 700 }}>Drop music files or folders to import</div>
+          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+            Saved locally to IndexedDB for offline playback
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import type {
   Album,
   Artist,
   Genre,
+  ImportHistoryEntry,
   LibraryStats,
   MusicFolder,
   Playlist,
@@ -13,7 +14,8 @@ import { db } from '@/db/database';
 import { libraryService } from '@/services/libraryService';
 import {
   cancelActiveScan,
-  importFileListFallback,
+  extractFilesFromDataTransfer,
+  importFileList,
   importFolderViaPicker,
   scanDirectoryFolders
 } from '@/services/scanner';
@@ -25,6 +27,7 @@ interface LibraryState {
   genres: Genre[];
   playlists: Playlist[];
   folders: MusicFolder[];
+  importHistory: ImportHistoryEntry[];
   stats: LibraryStats | null;
   scanProgress: ScanProgress;
   searchQuery: string;
@@ -36,8 +39,9 @@ interface LibraryState {
   refreshFolders: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   toggleFavorite: (trackId: number) => Promise<void>;
-  addFolderViaDialog: () => Promise<void>;
-  importFilesFallback: (files: FileList) => Promise<void>;
+  addFolderViaDialog: (storeAudioInDb?: boolean) => Promise<void>;
+  importFilesFallback: (files: FileList | File[], sourceLabel?: string) => Promise<void>;
+  importFromDataTransfer: (dataTransfer: DataTransfer) => Promise<void>;
   removeFolder: (folderId: number) => Promise<void>;
   scanAll: () => Promise<void>;
   scanFolder: (folderId: number) => Promise<void>;
@@ -45,6 +49,7 @@ interface LibraryState {
   reauthorizeAllFolders: () => Promise<void>;
   cancelScan: () => void;
   purgeMissing: () => Promise<void>;
+  clearAllLibrary: () => Promise<void>;
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => ({
@@ -54,13 +59,17 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
   genres: [],
   playlists: [],
   folders: [],
+  importHistory: [],
   stats: null,
   scanProgress: {
     status: 'idle',
+    stage: 'idle',
     totalFiles: 0,
     processedFiles: 0,
     addedCount: 0,
     updatedCount: 0,
+    skippedCount: 0,
+    failedCount: 0,
     missingCount: 0
   },
   searchQuery: '',
@@ -69,16 +78,28 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   loadLibrary: async () => {
     set({ isLoading: true });
-    const [tracks, albums, artists, genres, playlists, folders, stats] = await Promise.all([
-      libraryService.getTracks(),
-      libraryService.getAlbums(),
-      libraryService.getArtists(),
-      libraryService.getGenres(),
-      libraryService.getPlaylists(),
-      libraryService.getFolders(),
-      libraryService.getStats()
-    ]);
-    set({ tracks, albums, artists, genres, playlists, folders, stats, isLoading: false });
+    const [tracks, albums, artists, genres, playlists, folders, stats, importHistory] =
+      await Promise.all([
+        libraryService.getTracks(),
+        libraryService.getAlbums(),
+        libraryService.getArtists(),
+        libraryService.getGenres(),
+        libraryService.getPlaylists(),
+        libraryService.getFolders(),
+        libraryService.getStats(),
+        libraryService.getImportHistory()
+      ]);
+    set({
+      tracks,
+      albums,
+      artists,
+      genres,
+      playlists,
+      folders,
+      stats,
+      importHistory,
+      isLoading: false
+    });
     return tracks;
   },
 
@@ -113,13 +134,27 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
     }));
   },
 
-  addFolderViaDialog: async () => {
-    await importFolderViaPicker((progress) => set({ scanProgress: progress }));
+  addFolderViaDialog: async (storeAudioInDb = true) => {
+    await importFolderViaPicker(
+      (progress) => set({ scanProgress: progress }),
+      { storeAudioInDb }
+    );
     await get().loadLibrary();
   },
 
-  importFilesFallback: async (files) => {
-    await importFileListFallback(files, (progress) => set({ scanProgress: progress }));
+  importFilesFallback: async (files, sourceLabel) => {
+    await importFileList(files, (progress) => set({ scanProgress: progress }), sourceLabel);
+    await get().loadLibrary();
+  },
+
+  importFromDataTransfer: async (dataTransfer) => {
+    const files = await extractFilesFromDataTransfer(dataTransfer);
+    if (files.length === 0) return;
+    await importFileList(
+      files,
+      (progress) => set({ scanProgress: progress }),
+      'Drag & Drop Import'
+    );
     await get().loadLibrary();
   },
 
@@ -157,6 +192,11 @@ export const useLibraryStore = create<LibraryState>((set, get) => ({
 
   purgeMissing: async () => {
     await libraryService.purgeMissing();
+    await get().loadLibrary();
+  },
+
+  clearAllLibrary: async () => {
+    await libraryService.clearAllLibrary();
     await get().loadLibrary();
   }
 }));

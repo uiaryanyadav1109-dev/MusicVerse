@@ -52,3 +52,23 @@ export async function hasValidAudioSignature(file: Blob): Promise<boolean> {
 
   return false;
 }
+
+export async function computeFastFileHash(file: Blob): Promise<string> {
+  const chunkSize = 64 * 1024;
+  const head = await file.slice(0, Math.min(chunkSize, file.size)).arrayBuffer();
+  const tailStart = Math.max(0, file.size - chunkSize);
+  const tail = file.size > chunkSize ? await file.slice(tailStart, file.size).arrayBuffer() : new ArrayBuffer(0);
+
+  const sizeBytes = new ArrayBuffer(8);
+  new DataView(sizeBytes).setFloat64(0, file.size, true);
+
+  const combined = new Uint8Array(sizeBytes.byteLength + head.byteLength + tail.byteLength);
+  combined.set(new Uint8Array(sizeBytes), 0);
+  combined.set(new Uint8Array(head), sizeBytes.byteLength);
+  combined.set(new Uint8Array(tail), sizeBytes.byteLength + head.byteLength);
+
+  const digest = await crypto.subtle.digest('SHA-256', combined);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}

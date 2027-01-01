@@ -23,22 +23,23 @@ const ACCENT_SWATCHES = ['#8b5cf6', '#6366f1', '#10b981', '#f43f5e', '#f59e0b', 
 
 export function SettingsView() {
   const folders = useLibraryStore((s) => s.folders);
+  const importHistory = useLibraryStore((s) => s.importHistory);
   const stats = useLibraryStore((s) => s.stats);
   const scanProgress = useLibraryStore((s) => s.scanProgress);
-  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
-  const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
   const removeFolder = useLibraryStore((s) => s.removeFolder);
   const scanAll = useLibraryStore((s) => s.scanAll);
   const scanFolder = useLibraryStore((s) => s.scanFolder);
   const reauthorizeFolder = useLibraryStore((s) => s.reauthorizeFolder);
   const cancelScan = useLibraryStore((s) => s.cancelScan);
   const purgeMissing = useLibraryStore((s) => s.purgeMissing);
+  const clearAllLibrary = useLibraryStore((s) => s.clearAllLibrary);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
 
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
   const accentColor = useUiStore((s) => s.accentColor);
   const setAccentColor = useUiStore((s) => s.setAccentColor);
+  const openImportModal = useUiStore((s) => s.openImportModal);
   const openConfirm = useUiStore((s) => s.openConfirm);
   const showToast = useToastStore((s) => s.showToast);
 
@@ -47,8 +48,6 @@ export function SettingsView() {
   const [storageEstimate, setStorageEstimate] = useState<{ usageMb: number; quotaMb: number } | null>(null);
   const [isPersisted, setIsPersisted] = useState<boolean | null>(null);
   const backupFileRef = useRef<HTMLInputElement>(null);
-  const folderFallbackRef = useRef<HTMLInputElement>(null);
-  const multiFileFallbackRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (navigator.storage?.estimate) {
@@ -84,16 +83,10 @@ export function SettingsView() {
 
   const isScanning = scanProgress.status === 'scanning';
 
-  const handleImportFolder = async () => {
-    if (window.showDirectoryPicker) {
-      try {
-        await addFolderViaDialog();
-      } catch {
-        // User cancelled
-      }
-    } else {
-      folderFallbackRef.current?.click();
-    }
+  const formatBytes = (bytes: number) => {
+    if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
   };
 
   const handleFindDuplicates = async () => {
@@ -116,15 +109,24 @@ export function SettingsView() {
   const handleRestoreFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    try {
-      const text = await file.text();
-      await libraryService.importBackupJson(text);
-      await loadLibrary();
-      setStatusNote('Backup restored successfully.');
-    } catch (err) {
-      setStatusNote(err instanceof Error ? err.message : 'Failed to restore backup.');
-    }
+    const text = await file.text();
     e.target.value = '';
+    openConfirm({
+      title: 'Restore Metadata Backup',
+      message:
+        'Restoring this backup replaces your current playlists and settings (your imported audio files remain intact). Continue?',
+      confirmLabel: 'Restore Backup',
+      destructive: true,
+      onConfirm: async () => {
+        try {
+          await libraryService.importBackupJson(text);
+          await loadLibrary();
+          showToast('Metadata backup restored', 'success');
+        } catch (err) {
+          showToast(err instanceof Error ? err.message : 'Failed to restore backup.', 'error');
+        }
+      }
+    });
   };
 
   return (
@@ -215,11 +217,8 @@ export function SettingsView() {
                   <RefreshCw size={14} /> Rescan All
                 </button>
               )}
-              <button type="button" className="secondary-btn" onClick={() => multiFileFallbackRef.current?.click()}>
-                <Upload size={14} /> Import Audio Files
-              </button>
-              <button type="button" className="primary-btn" onClick={() => void handleImportFolder()}>
-                <FolderPlus size={15} /> Import Music Folder
+              <button type="button" className="primary-btn" onClick={openImportModal}>
+                <FolderPlus size={15} /> Import Music
               </button>
             </div>
           </div>
@@ -327,19 +326,24 @@ export function SettingsView() {
 
         <section className="settings-card">
           <div className="settings-card-header">
-            <h2 className="settings-card-title">Offline Storage & Backup</h2>
+            <h2 className="settings-card-title">Storage, Backup & Library Cleanup</h2>
             <div className="view-actions">
               <button type="button" className="secondary-btn" onClick={() => void handleBackup()}>
-                <DatabaseBackup size={14} /> Export Backup
+                <DatabaseBackup size={14} /> Export Metadata Backup
               </button>
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() => backupFileRef.current?.click()}
               >
-                <Upload size={14} /> Restore Backup
+                <Upload size={14} /> Restore Metadata Backup
               </button>
             </div>
+          </div>
+
+          <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+            Note: Metadata backups export playlists and settings only—they do not back up audio
+            files.
           </div>
 
           <div
@@ -353,11 +357,18 @@ export function SettingsView() {
           >
             <HardDrive size={15} />
             <span>
-              Storage: <strong>Browser IndexedDB (Dexie.js) + Workbox Offline Cache</strong>
+              IndexedDB Library Size: <strong>{formatBytes(stats?.totalBytes ?? 0)}</strong>
               {storageEstimate &&
-                ` • Used: ${storageEstimate.usageMb} MB / ${storageEstimate.quotaMb} MB`}
+                ` • Browser Used: ${storageEstimate.usageMb} MB / ${storageEstimate.quotaMb} MB`}
             </span>
           </div>
+
+          {storageEstimate && storageEstimate.quotaMb > 0 && storageEstimate.usageMb / storageEstimate.quotaMb > 0.8 && (
+            <div style={{ fontSize: 12.5, color: 'var(--warning)' }}>
+              Warning: Browser storage is over 80% full. Consider removing unused tracks or linking
+              folders by handle.
+            </div>
+          )}
 
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
             <span style={{ fontSize: 12.5, color: 'var(--text-secondary)' }}>
@@ -400,14 +411,58 @@ export function SettingsView() {
             </div>
           )}
 
-          {stats && stats.missingTracks > 0 && (
-            <div>
-              <button type="button" className="danger-btn" onClick={() => void purgeMissing()}>
-                Purge {stats.missingTracks} Missing Tracks
-              </button>
+          {stats && (
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {stats.missingTracks > 0 && (
+                <button type="button" className="danger-btn" onClick={() => void purgeMissing()}>
+                  Purge {stats.missingTracks} Missing Tracks
+                </button>
+              )}
+              {stats.totalTracks > 0 && (
+                <button
+                  type="button"
+                  className="danger-btn"
+                  onClick={() => {
+                    openConfirm({
+                      title: 'Clear Entire MusicVault Library',
+                      message:
+                        'Remove all imported songs, playlists, and cached artwork from MusicVault? Your original music files on disk will not be deleted.',
+                      confirmLabel: 'Clear Library',
+                      destructive: true,
+                      onConfirm: async () => {
+                        await clearAllLibrary();
+                        showToast('MusicVault library cleared', 'info');
+                      }
+                    });
+                  }}
+                >
+                  <Trash2 size={14} /> Clear Library
+                </button>
+              )}
             </div>
           )}
         </section>
+
+        {importHistory.length > 0 && (
+          <section className="settings-card">
+            <h2 className="settings-card-title">Recent Import History</h2>
+            <div className="folder-list">
+              {importHistory.map((item) => (
+                <div key={item.id} className="folder-row">
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 600 }}>{item.sourceName}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+                      {new Date(item.timestamp).toLocaleString()}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                    +{item.addedCount} added • {item.skippedCount} skipped • {item.failedCount} failed
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="settings-card">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -443,33 +498,6 @@ export function SettingsView() {
         accept=".json"
         style={{ display: 'none' }}
         onChange={(e) => void handleRestoreFile(e)}
-      />
-      <input
-        ref={folderFallbackRef}
-        type="file"
-        style={{ display: 'none' }}
-        multiple
-        // @ts-expect-error webkitdirectory is supported in Chromium/Edge
-        webkitdirectory=""
-        onChange={(e) => {
-          if (e.target.files && e.target.files.length > 0) {
-            void importFilesFallback(e.target.files);
-            e.target.value = '';
-          }
-        }}
-      />
-      <input
-        ref={multiFileFallbackRef}
-        type="file"
-        accept="audio/*,.mp3,.flac,.wav,.ogg,.opus,.m4a,.aac,.webm"
-        multiple
-        style={{ display: 'none' }}
-        onChange={(e) => {
-          if (e.target.files && e.target.files.length > 0) {
-            void importFilesFallback(e.target.files);
-            e.target.value = '';
-          }
-        }}
       />
     </div>
   );

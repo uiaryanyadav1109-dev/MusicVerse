@@ -14,6 +14,7 @@ export interface DbTrack {
   id?: number;
   folderId: number;
   fileKey: string;
+  contentHash?: string;
   fileName: string;
   fileSize: number;
   mtimeMs: number;
@@ -75,6 +76,15 @@ export interface DbSetting {
   value: unknown;
 }
 
+export interface DbImportHistory {
+  id?: number;
+  timestamp: number;
+  sourceName: string;
+  addedCount: number;
+  skippedCount: number;
+  failedCount: number;
+}
+
 class MusicVaultDB extends Dexie {
   folders!: Table<DbFolder, number>;
   tracks!: Table<DbTrack, number>;
@@ -83,6 +93,7 @@ class MusicVaultDB extends Dexie {
   playlistTracks!: Table<DbPlaylistTrack, number>;
   playbackState!: Table<DbPlaybackState, string>;
   settings!: Table<DbSetting, string>;
+  importHistory!: Table<DbImportHistory, number>;
 
   constructor() {
     super('MusicVaultDB');
@@ -95,6 +106,17 @@ class MusicVaultDB extends Dexie {
       playlistTracks: '++id, playlistId, trackId, position, [playlistId+position]',
       playbackState: '&id',
       settings: '&key'
+    });
+    this.version(2).stores({
+      folders: '++id, &key, name, addedAt',
+      tracks:
+        '++id, folderId, &fileKey, contentHash, title, artistName, albumTitle, genre, isFavorite, lastPlayedAt, dateAdded, isMissing',
+      artworks: '&hash, createdAt',
+      playlists: '++id, name, createdAt, updatedAt',
+      playlistTracks: '++id, playlistId, trackId, position, [playlistId+position]',
+      playbackState: '&id',
+      settings: '&key',
+      importHistory: '++id, timestamp'
     });
   }
 }

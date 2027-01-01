@@ -3,6 +3,7 @@ import type {
   Artist,
   DuplicateGroup,
   Genre,
+  ImportHistoryEntry,
   LibraryStats,
   ListeningStats,
   MusicFolder,
@@ -240,8 +241,36 @@ export const libraryService = {
       totalAlbums: albums.size,
       totalArtists: artists.size,
       totalDurationSec: active.reduce((acc, t) => acc + t.durationSec, 0),
+      totalBytes: active.reduce((acc, t) => acc + (t.fileSize || 0), 0),
       missingTracks: all.length - active.length
     };
+  },
+
+  async getImportHistory(): Promise<ImportHistoryEntry[]> {
+    const rows = await db.importHistory.orderBy('timestamp').reverse().limit(15).toArray();
+    return rows.map((r) => ({
+      id: r.id!,
+      timestamp: r.timestamp,
+      sourceName: r.sourceName,
+      addedCount: r.addedCount,
+      skippedCount: r.skippedCount,
+      failedCount: r.failedCount
+    }));
+  },
+
+  async clearAllLibrary(): Promise<void> {
+    await db.transaction(
+      'rw',
+      [db.folders, db.tracks, db.artworks, db.playlists, db.playlistTracks, db.importHistory],
+      async () => {
+        await db.folders.clear();
+        await db.tracks.clear();
+        await db.artworks.clear();
+        await db.playlists.clear();
+        await db.playlistTracks.clear();
+        await db.importHistory.clear();
+      }
+    );
   },
 
   async getListeningStats(): Promise<ListeningStats> {

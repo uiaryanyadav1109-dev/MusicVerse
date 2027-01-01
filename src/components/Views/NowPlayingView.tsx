@@ -156,7 +156,9 @@ export function NowPlayingView() {
           gap: 16
         }}
       >
-        <Artwork hash={liveTrack.artworkHash} size={220} radius={16} />
+        <div style={{ width: 'clamp(130px, 28vmin, 240px)', height: 'clamp(130px, 28vmin, 240px)' }}>
+          <Artwork hash={liveTrack.artworkHash} size={240} radius={16} />
+        </div>
 
         <div>
           <h1 className="view-title" style={{ fontSize: 22 }}>

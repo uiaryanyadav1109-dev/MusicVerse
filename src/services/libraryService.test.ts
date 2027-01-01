@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { parseBlob } from 'music-metadata';
 import { db } from '@/db/database';
 import { libraryService } from '@/services/libraryService';
+import { computeFastFileHash } from '@/utils/security';
 
 function createValidWavBlob(durationSec = 0.25): Blob {
   const sampleRate = 44100;
@@ -190,5 +191,55 @@ describe('MusicVault IndexedDB & Library Integration', () => {
     expect((await libraryService.getPlaylists()).length).toBe(2);
 
     await expect(libraryService.importBackupJson('{"version":999}')).rejects.toThrow();
+  });
+
+  it('distinguishes different songs sharing the same filename via contentHash and tracks library size', async () => {
+    const songA = createValidWavBlob(0.25);
+    const songB = createValidWavBlob(0.6);
+    const hashA = await computeFastFileHash(songA);
+    const hashA2 = await computeFastFileHash(songA);
+    const hashB = await computeFastFileHash(songB);
+
+    expect(hashA).toBe(hashA2);
+    expect(hashA).not.toBe(hashB);
+
+    const folderId = await db.folders.add({
+      key: 'upload:Imports',
+      name: 'Imports',
+      addedAt: Date.now(),
+      lastScannedAt: Date.now()
+    });
+    await db.tracks.add({
+      folderId,
+      fileKey: 'upload:Imports/1/Track01.wav',
+      contentHash: hashA,
+      fileName: 'Track01.wav',
+      fileSize: songA.size,
+      mtimeMs: 1,
+      title: 'Track01 A',
+      artistName: 'Artist',
+      albumTitle: 'Album',
+      albumArtist: null,
+      genre: null,
+      trackNumber: 1,
+      discNumber: 1,
+      year: 2026,
+      durationSec: 0.25,
+      bitrate: null,
+      sampleRate: 44100,
+      codec: 'WAV',
+      lossless: true,
+      artworkHash: null,
+      lyricsText: null,
+      playCount: 0,
+      lastPlayedAt: null,
+      isFavorite: 0,
+      dateAdded: Date.now(),
+      isMissing: 0,
+      audioBlob: songA
+    });
+
+    const stats = await libraryService.getStats();
+    expect(stats.totalBytes).toBe(songA.size);
   });
 });

@@ -64,6 +64,7 @@ interface UiState {
   isMobileNavOpen: boolean;
   isSidebarCollapsed: boolean;
   isMiniPlayer: boolean;
+  isImportModalOpen: boolean;
   theme: ThemeMode;
   accentColor: string;
   confirmDialog: ConfirmDialogState | null;
@@ -85,6 +86,8 @@ interface UiState {
   toggleSidebarCollapse: () => void;
   setSidebarCollapsed: (collapsed: boolean, persist?: boolean) => void;
   toggleMiniPlayer: () => void;
+  openImportModal: () => void;
+  closeImportModal: () => void;
   openConfirm: (dialog: ConfirmDialogState) => void;
   closeConfirm: () => void;
   toggleTheme: () => void;
@@ -132,6 +135,7 @@ export const useUiStore = create<UiState>((set) => ({
   isMobileNavOpen: false,
   isSidebarCollapsed: false,
   isMiniPlayer: false,
+  isImportModalOpen: false,
   theme: 'dark',
   accentColor: '#8b5cf6',
   confirmDialog: null,
@@ -190,6 +194,8 @@ export const useUiStore = create<UiState>((set) => ({
     set({ isSidebarCollapsed: collapsed });
   },
   toggleMiniPlayer: () => set((s) => ({ isMiniPlayer: !s.isMiniPlayer })),
+  openImportModal: () => set({ isImportModalOpen: true }),
+  closeImportModal: () => set({ isImportModalOpen: false }),
   openConfirm: (confirmDialog) => set({ confirmDialog }),
   closeConfirm: () => set({ confirmDialog: null }),
 

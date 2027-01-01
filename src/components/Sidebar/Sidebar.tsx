@@ -34,35 +34,20 @@ export function Sidebar() {
   const openPlaylist = useUiStore((s) => s.openPlaylist);
   const closeMobileNav = useUiStore((s) => s.closeMobileNav);
   const toggleSidebarCollapse = useUiStore((s) => s.toggleSidebarCollapse);
+  const openImportModal = useUiStore((s) => s.openImportModal);
 
   const playlists = useLibraryStore((s) => s.playlists);
   const refreshPlaylists = useLibraryStore((s) => s.refreshPlaylists);
   const setSearchQuery = useLibraryStore((s) => s.setSearchQuery);
-  const addFolderViaDialog = useLibraryStore((s) => s.addFolderViaDialog);
-  const importFilesFallback = useLibraryStore((s) => s.importFilesFallback);
   const showToast = useToastStore((s) => s.showToast);
 
   const [isCreating, setIsCreating] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
-  const folderFallbackRef = useRef<HTMLInputElement>(null);
   const m3uInputRef = useRef<HTMLInputElement>(null);
 
   const navigate = (view: Parameters<typeof setView>[0]) => {
     void setSearchQuery('');
     setView(view);
-  };
-
-  const handleImportFolder = async () => {
-    if (window.showDirectoryPicker) {
-      try {
-        await addFolderViaDialog();
-        showToast('Music folder imported', 'success');
-      } catch {
-        // User cancelled directory picker
-      }
-    } else {
-      folderFallbackRef.current?.click();
-    }
   };
 
   const handleCreatePlaylist = async (e: React.FormEvent) => {
@@ -292,11 +277,11 @@ export function Sidebar() {
           <button
             type="button"
             className="sidebar-item"
-            title="Import Music Folder"
-            onClick={() => void handleImportFolder()}
+            title="Import Music"
+            onClick={openImportModal}
           >
             <FolderPlus size={17} />
-            <span>Import Music Folder</span>
+            <span>Import Music</span>
           </button>
           <button
             type="button"
@@ -309,20 +294,6 @@ export function Sidebar() {
           </button>
         </div>
 
-        <input
-          ref={folderFallbackRef}
-          type="file"
-          style={{ display: 'none' }}
-          multiple
-          // @ts-expect-error webkitdirectory is supported in Chromium/Edge
-          webkitdirectory=""
-          onChange={(e) => {
-            if (e.target.files && e.target.files.length > 0) {
-              void importFilesFallback(e.target.files);
-              e.target.value = '';
-            }
-          }}
-        />
         <input
           ref={m3uInputRef}
           type="file"
